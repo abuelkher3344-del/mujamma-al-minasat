@@ -1,17 +1,28 @@
 import { createContext, useContext } from 'react';
 import {
   AccountProfile,
+  AdCampaign,
+  AppearancePrefs,
   AppMode,
+  AuthUser,
   ComposerPrefill,
+  EmailLogEntry,
+  EmailMessageInput,
   HashtagSet,
+  InboxThread,
   NavTab,
+  NotificationPrefs,
   PlatformCredentials,
   PlatformId,
+  PlatformSettings,
   PostDraftInput,
   PostRecord,
   PostTemplate,
+  SettingsSection,
+  SmartLinkPage,
   ThemeMode,
   ToastItem,
+  YouTubeVideo,
 } from '../types';
 
 export interface AppContextValue {
@@ -25,6 +36,34 @@ export interface AppContextValue {
   toggleTheme: () => void;
   activeTab: NavTab;
   setActiveTab: (tab: NavTab) => void;
+  /** Platform shown when activeTab === 'platform' (and preselected in Meta/Web workspaces). */
+  activePlatform: PlatformId;
+  navigate: (tab: NavTab, options?: { platform?: PlatformId; settingsSection?: SettingsSection }) => void;
+  settingsSection: SettingsSection;
+  setSettingsSection: (section: SettingsSection) => void;
+  settingsPlatform: PlatformId;
+  setSettingsPlatform: (platform: PlatformId) => void;
+
+  // Auth & Gmail
+  authUser: AuthUser | null;
+  googleAccessToken: string | null;
+  signInModalOpen: boolean;
+  setSignInModalOpen: (open: boolean) => void;
+  signInWithGoogleAccount: (options?: { includeGmailSend?: boolean; clientId?: string }) => Promise<AuthUser>;
+  signInDemoGmail: (name: string, email: string) => AuthUser;
+  signOut: () => void;
+  sendEmailToGmail: (msg: EmailMessageInput) => Promise<EmailLogEntry>;
+  emailLogs: EmailLogEntry[];
+  notificationPrefs: NotificationPrefs;
+  updateNotificationPrefs: (partial: Partial<NotificationPrefs>) => void;
+
+  // Per-platform & appearance settings
+  platformSettings: Record<PlatformId, PlatformSettings>;
+  updatePlatformSettings: (platform: PlatformId, partial: Partial<PlatformSettings>) => void;
+  appearance: AppearancePrefs;
+  updateAppearance: (partial: Partial<AppearancePrefs>) => void;
+
+  // Posts & templates
   posts: PostRecord[];
   activeAccountPosts: PostRecord[];
   hashtagSets: HashtagSet[];
@@ -54,6 +93,23 @@ export interface AppContextValue {
   reschedulePost: (postId: string, nextIso: string) => void;
   deletePost: (postId: string) => void;
   resetSandboxData: () => void;
+
+  // Unified Inbox
+  inboxThreads: InboxThread[];
+  unreadInboxCount: number;
+  replyToThread: (threadId: string, text: string) => void;
+  toggleThreadResolved: (threadId: string) => void;
+  markThreadRead: (threadId: string) => void;
+
+  // Ads, SmartLinks, YouTube Studio
+  adCampaigns: AdCampaign[];
+  toggleCampaignStatus: (id: string) => void;
+  createCampaign: (campaign: Omit<AdCampaign, 'id' | 'spend' | 'impressions' | 'clicks' | 'conversions' | 'revenue'>) => void;
+  smartLinkPage: SmartLinkPage;
+  updateSmartLinkPage: (next: SmartLinkPage) => void;
+  youtubeVideos: YouTubeVideo[];
+  addYouTubeVideo: (video: Omit<YouTubeVideo, 'id' | 'views' | 'likes' | 'comments' | 'watchHours' | 'ctr'>) => void;
+  updateYouTubeVideo: (id: string, partial: Partial<YouTubeVideo>) => void;
 }
 
 export const AppContext = createContext<AppContextValue | null>(null);

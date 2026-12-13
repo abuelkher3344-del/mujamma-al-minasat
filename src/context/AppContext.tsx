@@ -1,5 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { PLATFORM_SPECS } from '../constants/platforms';
+import {
+  createAllDefaultPlatformSettings,
+  PLATFORM_ORDER,
+  PLATFORM_SPECS,
+} from '../constants/platforms';
 import {
   createInitialPosts,
   DEFAULT_HASHTAG_SETS,
@@ -7,30 +11,95 @@ import {
   INITIAL_ACCOUNTS,
 } from '../constants/presets';
 import {
+  resolveGoogleClientId,
+  revokeGoogleToken,
+  signInWithGoogle,
+} from '../services/authService';
+import {
+  buildGmailComposeUrl,
+  isValidEmail,
+  sendViaEmailJs,
+  sendViaGmailApi,
+  sendViaWebhook,
+  validateEmailMessage,
+} from '../services/emailService';
+import {
+  createSeedCampaigns,
+  createSeedInboxThreads,
+  createSeedSmartLinks,
+  createSeedYouTubeVideos,
+} from '../services/mockData';
+import {
   executeUnifiedPublish,
   retryFailedPostDeliveries,
 } from '../services/platformEngine';
 import { readStorage, removeStorage, writeStorage } from '../services/storage';
 import {
   AccountProfile,
+  AdCampaign,
+  AppearancePrefs,
   AppMode,
+  AuthUser,
   ComposerPrefill,
+  EmailLogEntry,
+  EmailMessageInput,
+  EmailTransport,
   HashtagSet,
+  InboxThread,
   NavTab,
+  NotificationPrefs,
   PlatformCredentials,
   PlatformId,
+  PlatformSettings,
   PostDraftInput,
   PostRecord,
   PostTemplate,
+  SettingsSection,
+  SmartLinkPage,
   ThemeMode,
   ToastItem,
+  YouTubeVideo,
 } from '../types';
 import { AppContext, AppContextValue } from './appContextStore';
+
+const NAV_TABS: NavTab[] = [
+  'summary',
+  'analytics',
+  'inbox',
+  'planning',
+  'publisher',
+  'youtube',
+  'meta',
+  'platform',
+  'websites',
+  'ai_studio',
+  'smartlinks',
+  'ads',
+  'connections',
+  'settings',
+];
+
+const DEFAULT_NOTIFICATIONS: NotificationPrefs = {
+  newComments: true,
+  newMessages: true,
+  publishResults: true,
+  weeklyReport: true,
+  adsAlerts: false,
+};
+
+const DEFAULT_APPEARANCE: AppearancePrefs = {
+  fontScale: 1,
+  direction: 'rtl',
+  compactSidebar: false,
+  reduceMotion: false,
+};
 
 function getInitialCredentials(): PlatformCredentials {
   const saved = readStorage<PlatformCredentials>('credentials', {});
   return {
+    ...saved,
     geminiApiKey: saved.geminiApiKey || import.meta.env.VITE_GEMINI_API_KEY || '',
+    googleClientId: saved.googleClientId || import.meta.env.VITE_GOOGLE_CLIENT_ID || '',
     youtubeClientId: saved.youtubeClientId || import.meta.env.VITE_YOUTUBE_CLIENT_ID || '',
     youtubeClientSecret: saved.youtubeClientSecret || '',
     youtubeApiKey: saved.youtubeApiKey || import.meta.env.VITE_YOUTUBE_API_KEY || '',
@@ -55,6 +124,12 @@ function getInitialCredentials(): PlatformCredentials {
     threadsAccessToken: saved.threadsAccessToken || '',
     pinterestAppId: saved.pinterestAppId || '',
     pinterestAccessToken: saved.pinterestAccessToken || '',
+    blueskyHandle: saved.blueskyHandle || '',
+    blueskyAppPassword: saved.blueskyAppPassword || '',
+    websiteUrl: saved.websiteUrl || '',
+    websiteApiToken: saved.websiteApiToken || '',
+    gbpLocationId: saved.gbpLocationId || '',
+    gbpAccessToken: saved.gbpAccessToken || '',
     platformUrls: saved.platformUrls || {},
   };
 }
@@ -72,7 +147,42 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [theme, setThemeState] = useState<ThemeMode>(() =>
     readStorage<ThemeMode>('theme', 'dark'),
   );
-  const [activeTab, setActiveTab] = useState<NavTab>('dashboard');
+  const [activeTab, setActiveTabState] = useState<NavTab>(() => {
+    const saved = readStorage<string>('active_tab', 'summary');
+    return (NAV_TABS as string[]).includes(saved) ? (saved as NavTab) : 'summary';
+  });
+  const [activePlatform, setActivePlatform] = useState<PlatformId>(() => {
+    const saved = readStorage<string>('active_platform', 'tiktok');
+    return (PLATFORM_ORDER as string[]).includes(saved) ? (saved as PlatformId) : 'tiktok';
+  });
+  const [settingsSection, setSettingsSection] = useState<SettingsSection>('platforms');
+  const [settingsPlatform, setSettingsPlatform] = useState<PlatformId>('youtube');
+
+  // Auth & Gmail
+  const [authUser, setAuthUser] = useState<AuthUser | null>(() =>
+    readStorage<AuthUser | null>('auth_user', null),
+  );
+  const [googleAccessToken, setGoogleAccessToken] = useState<string | null>(null);
+  const [signInModalOpen, setSignInModalOpen] = useState(false);
+  const [emailLogs, setEmailLogs] = useState<EmailLogEntry[]>(() =>
+    readStorage<EmailLogEntry[]>('email_logs', []),
+  );
+  const [notificationPrefs, setNotificationPrefs] = useState<NotificationPrefs>(() => ({
+    ...DEFAULT_NOTIFICATIONS,
+    ...readStorage<Partial<NotificationPrefs>>('notification_prefs', {}),
+  }));
+
+  // Per-platform & appearance settings
+  const [platformSettings, setPlatformSettings] = useState<Record<PlatformId, PlatformSettings>>(() => ({
+    ...createAllDefaultPlatformSettings(),
+    ...readStorage<Partial<Record<PlatformId, PlatformSettings>>>('platform_settings', {}),
+  }));
+  const [appearance, setAppearance] = useState<AppearancePrefs>(() => ({
+    ...DEFAULT_APPEARANCE,
+    ...readStorage<Partial<AppearancePrefs>>('appearance', {}),
+  }));
+
+  // Posts & studio
   const [posts, setPosts] = useState<PostRecord[]>(() =>
     readStorage<PostRecord[]>('posts', createInitialPosts()),
   );
@@ -86,11 +196,34 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [composerPrefill, setComposerPrefill] = useState<ComposerPrefill | null>(null);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
+  // Inbox, Ads, SmartLinks, YouTube
+  const [inboxThreads, setInboxThreads] = useState<InboxThread[]>(() =>
+    readStorage<InboxThread[]>('inbox_threads', createSeedInboxThreads()),
+  );
+  const [adCampaigns, setAdCampaigns] = useState<AdCampaign[]>(() =>
+    readStorage<AdCampaign[]>('ad_campaigns', createSeedCampaigns()),
+  );
+  const [smartLinkPage, setSmartLinkPage] = useState<SmartLinkPage>(() =>
+    readStorage<SmartLinkPage>('smartlink_page', createSeedSmartLinks(INITIAL_ACCOUNTS[0].handle)),
+  );
+  const [youtubeVideos, setYoutubeVideos] = useState<YouTubeVideo[]>(() =>
+    readStorage<YouTubeVideo[]>('youtube_videos', createSeedYouTubeVideos()),
+  );
+
+  // Effects
   useEffect(() => {
     const root = document.documentElement;
     root.classList.toggle('dark', theme === 'dark');
     writeStorage('theme', theme);
   }, [theme]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dir = appearance.direction;
+    root.lang = appearance.direction === 'rtl' ? 'ar' : 'en';
+    root.style.fontSize = `${Math.round(appearance.fontScale * 16)}px`;
+    writeStorage('appearance', appearance);
+  }, [appearance]);
 
   useEffect(() => {
     writeStorage('accounts', accounts);
@@ -112,6 +245,38 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     writeStorage('credentials', credentials);
   }, [credentials]);
 
+  useEffect(() => {
+    writeStorage('auth_user', authUser);
+  }, [authUser]);
+
+  useEffect(() => {
+    writeStorage('email_logs', emailLogs.slice(0, 30));
+  }, [emailLogs]);
+
+  useEffect(() => {
+    writeStorage('notification_prefs', notificationPrefs);
+  }, [notificationPrefs]);
+
+  useEffect(() => {
+    writeStorage('platform_settings', platformSettings);
+  }, [platformSettings]);
+
+  useEffect(() => {
+    writeStorage('inbox_threads', inboxThreads);
+  }, [inboxThreads]);
+
+  useEffect(() => {
+    writeStorage('ad_campaigns', adCampaigns);
+  }, [adCampaigns]);
+
+  useEffect(() => {
+    writeStorage('smartlink_page', smartLinkPage);
+  }, [smartLinkPage]);
+
+  useEffect(() => {
+    writeStorage('youtube_videos', youtubeVideos);
+  }, [youtubeVideos]);
+
   const dismissToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((item) => item.id !== id));
   }, []);
@@ -123,6 +288,25 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setToasts((prev) => prev.filter((item) => item.id !== id));
     }, 4500);
   }, []);
+
+  const setActiveTab = useCallback((tab: NavTab) => {
+    setActiveTabState(tab);
+    writeStorage('active_tab', tab);
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const navigate = useCallback(
+    (tab: NavTab, options?: { platform?: PlatformId; settingsSection?: SettingsSection }) => {
+      if (options?.platform) {
+        setActivePlatform(options.platform);
+        writeStorage('active_platform', options.platform);
+        if (tab === 'settings') setSettingsPlatform(options.platform);
+      }
+      if (options?.settingsSection) setSettingsSection(options.settingsSection);
+      setActiveTab(tab);
+    },
+    [setActiveTab],
+  );
 
   const setActiveAccountId = useCallback(
     (id: string) => {
@@ -161,8 +345,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       addToast({
         type: isCurrentlyConnected ? 'info' : 'success',
         title: isCurrentlyConnected
-          ? `تم تعطيل قناة ${PLATFORM_SPECS[platformId].nameAr}`
-          : `تم تفعيل قناة ${PLATFORM_SPECS[platformId].nameAr}`,
+          ? `تم فصل قناة ${PLATFORM_SPECS[platformId].nameAr}`
+          : `تم ربط وتفعيل ${PLATFORM_SPECS[platformId].nameAr}`,
       });
     },
     [activeAccount, addToast],
@@ -174,7 +358,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       addToast({
         type: 'success',
         title: 'تم حفظ المفاتيح والإعدادات بأمان',
-        message: 'تُحفظ المفاتيح محلياً على جهازك فقط ولا تُشارك مع أي طرف خارجي.',
+        message: 'تُحفظ المفاتيح محلياً في متصفحك فقط ولا تُشارك مع أي طرف خارجي.',
       });
     },
     [addToast],
@@ -197,7 +381,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         type: nextMode === 'sandbox' ? 'info' : 'warning',
         title:
           nextMode === 'sandbox'
-            ? 'تم تفعيل وضع المحاكاة (Sandbox Mode)'
+            ? 'تم تفعيل وضع المعاينة التجريبي (Demo Mode)'
             : 'تم تفعيل وضع التشغيل الحقيقي (Live Mode)',
         message:
           nextMode === 'sandbox'
@@ -212,6 +396,184 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setThemeState((prev) => (prev === 'light' ? 'dark' : 'light'));
   }, []);
 
+  // ── Auth & Gmail ──
+  const signInWithGoogleAccount = useCallback(
+    async (options?: { includeGmailSend?: boolean; clientId?: string }): Promise<AuthUser> => {
+      const clientId = resolveGoogleClientId(options?.clientId ?? credentials.googleClientId);
+      const session = await signInWithGoogle({
+        clientId,
+        includeGmailSend: options?.includeGmailSend ?? true,
+        loginHint: authUser?.email,
+      });
+      const user: AuthUser = {
+        id: session.profile.sub,
+        name: session.profile.name,
+        email: session.profile.email,
+        avatarUrl: session.profile.picture,
+        provider: 'google',
+        signedInAt: new Date().toISOString(),
+        gmailScopeGranted: session.gmailScopeGranted,
+      };
+      setGoogleAccessToken(session.accessToken);
+      setAuthUser(user);
+      addToast({
+        type: 'success',
+        title: `مرحباً ${user.name}`,
+        message: session.gmailScopeGranted
+          ? `تم تسجيل الدخول عبر ${user.email} مع تفعيل الإرسال المباشر عبر Gmail.`
+          : `تم تسجيل الدخول عبر ${user.email}.`,
+      });
+      return user;
+    },
+    [credentials.googleClientId, authUser?.email, addToast],
+  );
+
+  const signInDemoGmail = useCallback(
+    (name: string, email: string): AuthUser => {
+      const cleanEmail = email.trim();
+      if (!isValidEmail(cleanEmail)) {
+        throw new Error('أدخل بريد Gmail صالحاً للمتابعة.');
+      }
+      const user: AuthUser = {
+        id: `demo-${Date.now()}`,
+        name: name.trim() || cleanEmail.split('@')[0],
+        email: cleanEmail,
+        provider: 'demo',
+        signedInAt: new Date().toISOString(),
+        gmailScopeGranted: false,
+      };
+      setGoogleAccessToken(null);
+      setAuthUser(user);
+      addToast({
+        type: 'success',
+        title: `تم تسجيل الدخول (${user.email})`,
+        message: 'جلسة محلية نشطة — يمكنك اختبار إرسال الرسائل أو ربط Google OAuth للإرسال الفعلي.',
+      });
+      return user;
+    },
+    [addToast],
+  );
+
+  const signOut = useCallback(() => {
+    if (googleAccessToken) revokeGoogleToken(googleAccessToken);
+    setGoogleAccessToken(null);
+    setAuthUser(null);
+    removeStorage('auth_user');
+    addToast({ type: 'info', title: 'تم تسجيل الخروج من حساب Gmail' });
+  }, [googleAccessToken, addToast]);
+
+  const sendEmailToGmail = useCallback(
+    async (msg: EmailMessageInput): Promise<EmailLogEntry> => {
+      const errs = validateEmailMessage(msg);
+      if (errs.length > 0) {
+        throw new Error(errs[0]);
+      }
+
+      let transport: EmailTransport = 'preview';
+      let detail = '';
+
+      try {
+        if (googleAccessToken && authUser?.gmailScopeGranted) {
+          transport = 'gmail_api';
+          detail = await sendViaGmailApi(googleAccessToken, msg, authUser.email);
+        } else if (
+          credentials.emailjsServiceId?.trim() &&
+          credentials.emailjsTemplateId?.trim() &&
+          credentials.emailjsPublicKey?.trim()
+        ) {
+          transport = 'emailjs';
+          detail = await sendViaEmailJs(
+            {
+              serviceId: credentials.emailjsServiceId,
+              templateId: credentials.emailjsTemplateId,
+              publicKey: credentials.emailjsPublicKey,
+            },
+            msg,
+            authUser?.name,
+          );
+        } else if (credentials.emailWebhookUrl?.trim()) {
+          transport = 'webhook';
+          detail = await sendViaWebhook(credentials.emailWebhookUrl, msg, authUser?.email);
+        } else {
+          transport = 'preview';
+          detail =
+            'وضع المعاينة المحلية: أضف Google OAuth Client ID أو EmailJS أو Webhook للإرسال التلقائي في الخلفية.';
+        }
+
+        const entry: EmailLogEntry = {
+          id: `mail-${Date.now()}`,
+          to: msg.to.trim(),
+          subject: msg.subject.trim(),
+          body: msg.body,
+          transport,
+          status: transport === 'preview' ? 'preview' : 'sent',
+          detail,
+          createdAt: new Date().toISOString(),
+        };
+        setEmailLogs((prev) => [entry, ...prev]);
+
+        if (transport === 'preview') {
+          addToast({
+            type: 'info',
+            title: 'تم تجهيز الرسالة في وضع المعاينة',
+            message: 'يمكنك فتح مسودة Gmail الجاهزة بنقرة واحدة أو تفعيل الإرسال التلقائي من الإعدادات.',
+          });
+          // Offer instant compose URL in logs UI; don't force popup unless requested.
+          void buildGmailComposeUrl(msg);
+        } else {
+          addToast({
+            type: 'success',
+            title: `تم إرسال الرسالة إلى ${msg.to.trim()}`,
+            message: detail,
+          });
+        }
+        return entry;
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        const failedEntry: EmailLogEntry = {
+          id: `mail-${Date.now()}`,
+          to: msg.to.trim(),
+          subject: msg.subject.trim(),
+          body: msg.body,
+          transport,
+          status: 'failed',
+          detail: message,
+          createdAt: new Date().toISOString(),
+        };
+        setEmailLogs((prev) => [failedEntry, ...prev]);
+        addToast({ type: 'error', title: 'تعذر إرسال الرسالة', message });
+        throw err;
+      }
+    },
+    [googleAccessToken, authUser, credentials, addToast],
+  );
+
+  const updateNotificationPrefs = useCallback(
+    (partial: Partial<NotificationPrefs>) => {
+      setNotificationPrefs((prev) => ({ ...prev, ...partial }));
+    },
+    [],
+  );
+
+  const updatePlatformSettings = useCallback(
+    (platform: PlatformId, partial: Partial<PlatformSettings>) => {
+      setPlatformSettings((prev) => ({
+        ...prev,
+        [platform]: { ...prev[platform], ...partial },
+      }));
+      addToast({
+        type: 'success',
+        title: `تم حفظ إعدادات ${PLATFORM_SPECS[platform].nameAr}`,
+      });
+    },
+    [addToast],
+  );
+
+  const updateAppearance = useCallback((partial: Partial<AppearancePrefs>) => {
+    setAppearance((prev) => ({ ...prev, ...partial }));
+  }, []);
+
+  // ── Posts & Publisher ──
   const activeAccountPosts = useMemo(
     () =>
       posts
@@ -220,10 +582,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [posts, activeAccount.id],
   );
 
-  const openPublisherWithPrefill = useCallback((prefill: ComposerPrefill) => {
-    setComposerPrefill(prefill);
-    setActiveTab('publisher');
-  }, []);
+  const openPublisherWithPrefill = useCallback(
+    (prefill: ComposerPrefill) => {
+      setComposerPrefill(prefill);
+      setActiveTab('publisher');
+    },
+    [setActiveTab],
+  );
 
   const clearComposerPrefill = useCallback(() => {
     setComposerPrefill(null);
@@ -286,6 +651,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         hashtags: draft.hashtags,
         platforms: draft.platforms,
         platformOverrides: draft.platformOverrides,
+        platformFormats: draft.platformFormats,
         mode,
         status: 'draft',
         createdAt: nowIso,
@@ -296,7 +662,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       addToast({
         type: 'success',
         title: 'تم حفظ المسودة في السجل',
-        message: 'يمكنك استعراضها واستكمال نشرها في أي وقت من لوحة المتابعة.',
+        message: 'يمكنك استعراضها واستكمال نشرها في أي وقت من التخطيط أو الملخص.',
       });
       return newDraft;
     },
@@ -334,6 +700,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         hashtags: draft.hashtags,
         platforms: draft.platforms,
         platformOverrides: draft.platformOverrides,
+        platformFormats: draft.platformFormats,
         mode,
         status: execution.status,
         scheduledFor: draft.scheduledFor,
@@ -369,7 +736,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         addToast({
           type: 'warning',
           title: 'اكتمل النشر مع تعثر جزئي',
-          message: 'يمكنك مراجعة سبب التعثر وإعادة المحاولة بنقرة واحدة من لوحة المتابعة.',
+          message: 'يمكنك مراجعة سبب التعثر وإعادة المحاولة بنقرة واحدة.',
         });
       }
 
@@ -422,6 +789,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           hashtags: target.hashtags,
           platforms: target.platforms,
           platformOverrides: target.platformOverrides,
+          platformFormats: target.platformFormats,
           scheduledFor: undefined,
         },
         { mode, credentials },
@@ -476,10 +844,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             : p,
         ),
       );
-      addToast({
-        type: 'success',
-        title: 'تم تحديث موعد الجدولة',
-      });
+      addToast({ type: 'success', title: 'تم تحديث موعد الجدولة' });
     },
     [addToast],
   );
@@ -487,19 +852,129 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const deletePost = useCallback(
     (postId: string) => {
       setPosts((prev) => prev.filter((p) => p.id !== postId));
+      addToast({ type: 'info', title: 'تم حذف المنشور من السجل' });
+    },
+    [addToast],
+  );
+
+  // ── Unified Inbox ──
+  const unreadInboxCount = useMemo(
+    () => inboxThreads.filter((t) => t.unread && !t.resolved).length,
+    [inboxThreads],
+  );
+
+  const replyToThread = useCallback(
+    (threadId: string, text: string) => {
+      const clean = text.trim();
+      if (!clean) return;
+      const now = new Date().toISOString();
+      setInboxThreads((prev) =>
+        prev.map((t) =>
+          t.id === threadId
+            ? {
+                ...t,
+                unread: false,
+                updatedAt: now,
+                messages: [...t.messages, { id: `msg-${Date.now()}`, from: 'me', text: clean, at: now }],
+              }
+            : t,
+        ),
+      );
+      addToast({ type: 'success', title: 'تم إرسال الرد بنجاح' });
+    },
+    [addToast],
+  );
+
+  const toggleThreadResolved = useCallback((threadId: string) => {
+    setInboxThreads((prev) =>
+      prev.map((t) =>
+        t.id === threadId ? { ...t, resolved: !t.resolved, unread: false } : t,
+      ),
+    );
+  }, []);
+
+  const markThreadRead = useCallback((threadId: string) => {
+    setInboxThreads((prev) =>
+      prev.map((t) => (t.id === threadId && t.unread ? { ...t, unread: false } : t)),
+    );
+  }, []);
+
+  // ── Ads, SmartLinks, YouTube Studio ──
+  const toggleCampaignStatus = useCallback(
+    (id: string) => {
+      setAdCampaigns((prev) =>
+        prev.map((c) => {
+          if (c.id !== id) return c;
+          const next = c.status === 'active' ? 'paused' : 'active';
+          return { ...c, status: next };
+        }),
+      );
+      addToast({ type: 'info', title: 'تم تحديث حالة الحملة الإعلانية' });
+    },
+    [addToast],
+  );
+
+  const createCampaign = useCallback(
+    (campaign: Omit<AdCampaign, 'id' | 'spend' | 'impressions' | 'clicks' | 'conversions' | 'revenue'>) => {
+      const created: AdCampaign = {
+        ...campaign,
+        id: `cmp-${Date.now()}`,
+        spend: 0,
+        impressions: 0,
+        clicks: 0,
+        conversions: 0,
+        revenue: 0,
+      };
+      setAdCampaigns((prev) => [created, ...prev]);
+      addToast({ type: 'success', title: `تم إنشاء حملة "${created.name}"` });
+    },
+    [addToast],
+  );
+
+  const updateSmartLinkPage = useCallback(
+    (next: SmartLinkPage) => {
+      setSmartLinkPage(next);
+      addToast({ type: 'success', title: 'تم حفظ صفحة الروابط الذكية' });
+    },
+    [addToast],
+  );
+
+  const addYouTubeVideo = useCallback(
+    (video: Omit<YouTubeVideo, 'id' | 'views' | 'likes' | 'comments' | 'watchHours' | 'ctr'>) => {
+      const created: YouTubeVideo = {
+        ...video,
+        id: `yt-${Date.now()}`,
+        views: video.visibility === 'public' ? 140 : 0,
+        likes: video.visibility === 'public' ? 18 : 0,
+        comments: video.visibility === 'public' ? 3 : 0,
+        watchHours: video.visibility === 'public' ? 12 : 0,
+        ctr: video.visibility === 'public' ? 7.4 : 0,
+      };
+      setYoutubeVideos((prev) => [created, ...prev]);
       addToast({
-        type: 'info',
-        title: 'تم حذف المنشور من السجل',
+        type: 'success',
+        title: video.kind === 'short' ? 'تم نشر/جدولة YouTube Short' : 'تم رفع الفيديو إلى استوديو يوتيوب',
       });
     },
     [addToast],
   );
 
+  const updateYouTubeVideo = useCallback(
+    (id: string, partial: Partial<YouTubeVideo>) => {
+      setYoutubeVideos((prev) => prev.map((v) => (v.id === id ? { ...v, ...partial } : v)));
+      addToast({ type: 'success', title: 'تم تحديث بيانات الفيديو' });
+    },
+    [addToast],
+  );
+
   const resetSandboxData = useCallback(() => {
-    const fresh = createInitialPosts();
-    setPosts(fresh);
+    setPosts(createInitialPosts());
     setHashtagSets(DEFAULT_HASHTAG_SETS);
     setAccounts(INITIAL_ACCOUNTS);
+    setInboxThreads(createSeedInboxThreads());
+    setAdCampaigns(createSeedCampaigns());
+    setSmartLinkPage(createSeedSmartLinks(INITIAL_ACCOUNTS[0].handle));
+    setYoutubeVideos(createSeedYouTubeVideos());
     addToast({
       type: 'info',
       title: 'تمت استعادة البيانات التجريبية الافتراضية',
@@ -517,6 +992,27 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     toggleTheme,
     activeTab,
     setActiveTab,
+    activePlatform,
+    navigate,
+    settingsSection,
+    setSettingsSection,
+    settingsPlatform,
+    setSettingsPlatform,
+    authUser,
+    googleAccessToken,
+    signInModalOpen,
+    setSignInModalOpen,
+    signInWithGoogleAccount,
+    signInDemoGmail,
+    signOut,
+    sendEmailToGmail,
+    emailLogs,
+    notificationPrefs,
+    updateNotificationPrefs,
+    platformSettings,
+    updatePlatformSettings,
+    appearance,
+    updateAppearance,
     posts,
     activeAccountPosts,
     hashtagSets,
@@ -540,6 +1036,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     reschedulePost,
     deletePost,
     resetSandboxData,
+    inboxThreads,
+    unreadInboxCount,
+    replyToThread,
+    toggleThreadResolved,
+    markThreadRead,
+    adCampaigns,
+    toggleCampaignStatus,
+    createCampaign,
+    smartLinkPage,
+    updateSmartLinkPage,
+    youtubeVideos,
+    addYouTubeVideo,
+    updateYouTubeVideo,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

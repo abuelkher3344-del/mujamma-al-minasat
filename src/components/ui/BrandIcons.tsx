@@ -1,4 +1,5 @@
 import React from 'react';
+import { PLATFORM_SPECS } from '../../constants/platforms';
 import { PlatformId } from '../../types';
 
 export const AppBrandLogo: React.FC<{ className?: string }> = ({ className = 'w-9 h-9' }) => (
@@ -102,5 +103,77 @@ export const PlatformIcon: React.FC<{ platform: PlatformId; className?: string }
           <path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.162-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.769 1.518 1.688 0 1.029-.653 2.567-.992 3.992-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.889 2.741.099.12.112.225.085.345-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.401.165-1.495-.69-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.354-.629-2.758-1.379l-.749 2.848c-.269 1.045-1.004 2.352-1.498 3.146 1.123.345 2.306.535 3.55.535 6.607 0 11.985-5.365 11.985-11.987C23.97 5.39 18.592.026 11.985.026L12.017 0Z" />
         </svg>
       );
+    case 'bluesky':
+      return (
+        <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+          <path d="M5.202 2.857C7.954 4.922 10.913 9.11 12 11.358c1.087-2.247 4.046-6.436 6.798-8.501C20.783 1.366 24 .213 24 3.883c0 .732-.42 6.156-.667 7.037-.856 3.061-3.978 3.842-6.755 3.37 4.854.826 6.089 3.562 3.422 6.299-5.065 5.196-7.28-1.304-7.847-2.97-.104-.305-.152-.448-.153-.327 0-.121-.05.022-.153.327-.568 1.666-2.782 8.166-7.847 2.97-2.667-2.737-1.432-5.473 3.422-6.3-2.777.473-5.899-.308-6.755-3.369C.42 10.04 0 4.615 0 3.883c0-3.67 3.217-2.517 5.202-1.026" />
+        </svg>
+      );
+    case 'website':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <path d="M2 12h20" />
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z" />
+        </svg>
+      );
+    case 'gbp':
+      return (
+        <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+          <path d="M3 4.5 4.6 2h14.8L21 4.5V7a3 3 0 0 1-4.5 2.6A3 3 0 0 1 12 9.6a3 3 0 0 1-4.5 0A3 3 0 0 1 3 7V4.5Zm1 7.1a4.9 4.9 0 0 0 3.5.1A4.9 4.9 0 0 0 12 11.5a4.9 4.9 0 0 0 4.5.2 4.9 4.9 0 0 0 3.5-.1V21a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-9.4Zm9.9 3.2h-2.6v1.4h1.5c-.2.7-.8 1.1-1.5 1.1a1.6 1.6 0 0 1 0-3.2c.4 0 .8.1 1 .4l1-1a3 3 0 1 0-2 5.2c1.6 0 2.7-1.1 2.7-2.8l-.1-1.1Z" />
+        </svg>
+      );
   }
 };
+
+/** Brand-colored rounded chip with the official platform glyph (Metricool-style network badge). */
+export const PlatformChip: React.FC<{
+  platform: PlatformId;
+  size?: 'xs' | 'sm' | 'md' | 'lg';
+  className?: string;
+  muted?: boolean;
+}> = ({ platform, size = 'md', className = '', muted = false }) => {
+  const spec = PLATFORM_SPECS[platform];
+  const dims =
+    size === 'xs'
+      ? 'h-5 w-5 rounded-md'
+      : size === 'sm'
+        ? 'h-7 w-7 rounded-lg'
+        : size === 'lg'
+          ? 'h-12 w-12 rounded-2xl'
+          : 'h-9 w-9 rounded-xl';
+  const icon =
+    size === 'xs' ? 'h-3 w-3' : size === 'sm' ? 'h-3.5 w-3.5' : size === 'lg' ? 'h-6 w-6' : 'h-[18px] w-[18px]';
+  const darkGlyph = platform === 'snapchat';
+  return (
+    <span
+      className={`inline-flex shrink-0 items-center justify-center shadow-sm ring-1 ring-black/5 transition dark:ring-white/10 ${dims} ${
+        muted ? 'opacity-40 grayscale' : ''
+      } ${className}`}
+      style={{ background: spec.brandGradient ?? spec.brandColor, color: darkGlyph ? '#111111' : '#FFFFFF' }}
+    >
+      <PlatformIcon platform={platform} className={icon} />
+    </span>
+  );
+};
+
+/** Small Google "G" mark used on the Sign in with Google button. */
+export const GoogleGlyph: React.FC<{ className?: string }> = ({ className = 'h-5 w-5' }) => (
+  <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
+    <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5Z" />
+    <path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7Z" />
+    <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44Z" />
+    <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5Z" />
+  </svg>
+);
+
+/** Gmail envelope mark. */
+export const GmailGlyph: React.FC<{ className?: string }> = ({ className = 'h-5 w-5' }) => (
+  <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
+    <path fill="#4285F4" d="M5 38h7V21.5L2 14v21c0 1.7 1.3 3 3 3Z" />
+    <path fill="#34A853" d="M36 38h7c1.7 0 3-1.3 3-3V14l-10 7.5Z" />
+    <path fill="#FBBC04" d="M36 9v12.5L46 14v-4c0-3.7-4.2-5.8-7.2-3.6Z" />
+    <path fill="#EA4335" d="M12 21.5V9l12 9 12-9v12.5l-12 9Z" />
+    <path fill="#C5221F" d="M2 10v4l10 7.5V9L9.2 6.4C6.2 4.2 2 6.3 2 10Z" />
+  </svg>
+);

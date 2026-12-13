@@ -3,6 +3,7 @@ import {
   AccountProfile,
   AppMode,
   ConnectionStatusBadge,
+  ContentType,
   PlatformCredentials,
   PlatformDelivery,
   PlatformId,
@@ -14,20 +15,29 @@ import {
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/** Per-platform format wins over the global content type (e.g. TikTok short + YouTube long video). */
+export function resolvePlatformFormat(
+  draft: Pick<PostDraftInput, 'contentType' | 'platformFormats'>,
+  platformId: PlatformId,
+): ContentType {
+  return draft.platformFormats?.[platformId] ?? draft.contentType;
+}
+
 export function getEffectivePlatformText(
-  draft: Pick<PostDraftInput, 'title' | 'caption' | 'hashtags' | 'linkUrl' | 'contentType' | 'platformOverrides'>,
+  draft: Pick<PostDraftInput, 'title' | 'caption' | 'hashtags' | 'linkUrl' | 'contentType' | 'platformOverrides' | 'platformFormats'>,
   platformId: PlatformId,
 ): { title: string; caption: string; fullText: string } {
   const override = draft.platformOverrides[platformId];
   const baseTitle = (override?.title ?? draft.title).trim();
   const baseCaption = (override?.caption ?? draft.caption).trim();
   const spec = PLATFORM_SPECS[platformId];
+  const format = resolvePlatformFormat(draft, platformId);
 
   const usableTags = draft.hashtags.slice(0, spec.hashtagLimit);
   const tagLine = usableTags.join(' ').trim();
 
   if (platformId === 'youtube') {
-    const shortTag = draft.contentType === 'short_reel' && !usableTags.includes('#Shorts') ? '#Shorts ' : '';
+    const shortTag = format === 'short_reel' && !usableTags.includes('#Shorts') ? '#Shorts ' : '';
     const descParts = [baseCaption, draft.linkUrl ? `الرابط: ${draft.linkUrl}` : '', `${shortTag}${tagLine}`.trim()].filter(Boolean);
     return {
       title: baseTitle.slice(0, spec.titleLimit),
@@ -36,7 +46,7 @@ export function getEffectivePlatformText(
     };
   }
 
-  if (platformId === 'x' || platformId === 'threads') {
+  if (platformId === 'x' || platformId === 'threads' || platformId === 'bluesky') {
     const pieces = [baseTitle || baseCaption, draft.linkUrl ?? '', tagLine].filter(Boolean);
     const joined = pieces.join(' — ');
     const trimmed = joined.length > spec.captionLimit ? `${joined.slice(0, spec.captionLimit - 1)}…` : joined;
@@ -74,31 +84,32 @@ export function getEffectivePlatformText(
 export function validatePostForPlatform(
   draft: Pick<
     PostDraftInput,
-    'title' | 'caption' | 'linkUrl' | 'contentType' | 'aspectRatio' | 'media' | 'hashtags' | 'platformOverrides'
+    'title' | 'caption' | 'linkUrl' | 'contentType' | 'aspectRatio' | 'media' | 'hashtags' | 'platformOverrides' | 'platformFormats'
   >,
   platformId: PlatformId,
 ): ValidationResult {
   const spec = PLATFORM_SPECS[platformId];
   const errors: string[] = [];
   const warnings: string[] = [];
+  const format = resolvePlatformFormat(draft, platformId);
 
-  if (!spec.supportedContentTypes.includes(draft.contentType)) {
-    errors.push(`${spec.nameAr} لا يدعم نشر نوع المحتوى المحدد مباشرة (${draft.contentType}).`);
+  if (!spec.supportedContentTypes.includes(format)) {
+    errors.push(`${spec.nameAr} لا يدعم نشر نوع المحتوى المحدد مباشرة (${format}).`);
   }
 
-  if (draft.contentType === 'link' && !draft.linkUrl?.trim()) {
+  if (format === 'link' && !draft.linkUrl?.trim()) {
     errors.push(`أضف رابطاً صالحاً للنشر على ${spec.nameAr}.`);
   }
 
   if (
-    (draft.contentType === 'long_video' || draft.contentType === 'short_reel') &&
+    (format === 'long_video' || format === 'short_reel' || format === 'story') &&
     spec.requiresMediaForVideo &&
     draft.media.length === 0
   ) {
     warnings.push(`يفضل إرفاق ملف فيديو أو غلاف لـ ${spec.nameAr} قبل النشر الفعلي.`);
   }
 
-  if (draft.contentType === 'carousel' && draft.media.length < 2) {
+  if (format === 'carousel' && draft.media.length < 2) {
     warnings.push(`محتوى الكاروسيل على ${spec.nameAr} يظهر بأفضل شكل مع شريحتين على الأقل.`);
   }
 
@@ -161,6 +172,12 @@ export function hasLiveCredentialsForPlatform(
       return Boolean(credentials.threadsAppId?.trim() && credentials.threadsAccessToken?.trim());
     case 'pinterest':
       return Boolean(credentials.pinterestAppId?.trim() && credentials.pinterestAccessToken?.trim());
+    case 'bluesky':
+      return Boolean(credentials.blueskyHandle?.trim() && credentials.blueskyAppPassword?.trim());
+    case 'website':
+      return Boolean(credentials.websiteUrl?.trim() && credentials.websiteApiToken?.trim());
+    case 'gbp':
+      return Boolean(credentials.gbpLocationId?.trim() && credentials.gbpAccessToken?.trim());
   }
 }
 

@@ -56,6 +56,24 @@ export const CONTENT_TYPE_OPTIONS: SelectMeta<ContentType>[] = [
     description: 'مقال أو منتج مع معاينة رابط واضحة',
     badge: 'رابط',
   },
+  {
+    id: 'story',
+    label: 'ستوري (قصة)',
+    description: 'قصص عمودية 24 ساعة لإنستغرام وفيسبوك وسناب شات وتيك توك',
+    badge: '9:16',
+  },
+  {
+    id: 'thread',
+    label: 'ثريد متسلسل',
+    description: 'سلسلة منشورات مترابطة لـ X وثريدز وبلوسكاي',
+    badge: 'متسلسل',
+  },
+  {
+    id: 'article',
+    label: 'مقال',
+    description: 'مقال طويل للمدونة أو لينكدإن مع صورة غلاف',
+    badge: 'طويل',
+  },
 ];
 
 export const SCRIPT_TONE_OPTIONS: SelectMeta<ScriptTone>[] = [

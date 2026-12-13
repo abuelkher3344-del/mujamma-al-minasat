@@ -3,7 +3,6 @@ import {
   AlertTriangle,
   BookmarkPlus,
   CalendarClock,
-  Check,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
@@ -28,6 +27,7 @@ import {
   PLATFORM_ORDER,
   PLATFORM_SPECS,
   SHORT_VIDEO_PLATFORMS,
+  getFormatLabel,
 } from '../../constants/platforms';
 import {
   ASPECT_RATIO_OPTIONS,
@@ -53,7 +53,7 @@ import {
   PlatformOverride,
   ScriptTone,
 } from '../../types';
-import { PlatformIcon } from '../ui/BrandIcons';
+import { PlatformChip, PlatformIcon } from '../ui/BrandIcons';
 import { SmartDropdown, SmartDropdownOption } from '../ui/SmartDropdown';
 import { LiveDevicePreview } from './LiveDevicePreview';
 
@@ -102,6 +102,7 @@ export const UnifiedPublisher: React.FC = () => {
   const [platformOverrides, setPlatformOverrides] = useState<
     Partial<Record<PlatformId, PlatformOverride>>
   >({});
+  const [platformFormats, setPlatformFormats] = useState<Partial<Record<PlatformId, ContentType>>>({});
 
   const [media, setMedia] = useState<MediaItem[]>([]);
   const [thumbnailUrl, setThumbnailUrl] = useState<string | undefined>(
@@ -284,6 +285,7 @@ export const UnifiedPublisher: React.FC = () => {
         media,
         hashtags,
         platformOverrides,
+        platformFormats,
       };
       const spec = PLATFORM_SPECS[pid];
       const formatted = getEffectivePlatformText(draftSlice, pid);
@@ -306,6 +308,7 @@ export const UnifiedPublisher: React.FC = () => {
     media,
     hashtags,
     platformOverrides,
+    platformFormats,
   ]);
 
   const executeSubmit = async (forceTiming?: 'now' | 'schedule') => {
@@ -338,6 +341,7 @@ export const UnifiedPublisher: React.FC = () => {
           hashtags,
           platforms: selectedPlatforms,
           platformOverrides,
+          platformFormats,
           scheduledFor:
             activeTiming === 'schedule' ? new Date(scheduledFor).toISOString() : undefined,
         },
@@ -348,7 +352,7 @@ export const UnifiedPublisher: React.FC = () => {
           },
         },
       );
-      setActiveTab('dashboard');
+      setActiveTab('summary');
     } finally {
       setIsPublishing(false);
     }
@@ -526,60 +530,82 @@ export const UnifiedPublisher: React.FC = () => {
               </button>
             </div>
 
-            <div className="mt-3.5 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+            <div className="mt-3.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               {PLATFORM_ORDER.map((pid) => {
                 const spec = PLATFORM_SPECS[pid];
                 const selected = selectedPlatforms.includes(pid);
                 const connStatus = getPlatformConnectionStatus(pid, activeAccount, mode, credentials);
-                const supportsType = spec.supportedContentTypes.includes(contentType);
+                const activeFormat = platformFormats[pid] ?? (spec.supportedContentTypes.includes(contentType) ? contentType : spec.supportedContentTypes[0]);
+                const supportsType = spec.supportedContentTypes.includes(activeFormat);
 
                 return (
-                  <button
+                  <div
                     key={pid}
-                    type="button"
-                    onClick={() => togglePlatform(pid)}
-                    className={`flex items-center justify-between gap-2 rounded-2xl border p-2.5 text-right transition ${
+                    className={`rounded-2xl border p-2.5 transition ${
                       selected
                         ? 'border-indigo-500 bg-indigo-500/12 text-slate-900 shadow-sm dark:border-indigo-400 dark:bg-indigo-500/18 dark:text-white'
                         : 'border-slate-200/80 bg-white/75 text-slate-600 hover:border-indigo-300 dark:border-slate-700/70 dark:bg-slate-900/55 dark:text-slate-300'
                     }`}
                   >
-                    <div className="flex min-w-0 items-center gap-2">
-                      <span
-                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${spec.badgeBgClass} ${spec.badgeTextClass}`}
-                      >
-                        <PlatformIcon platform={pid} className="h-4 w-4" />
-                      </span>
-                      <div className="min-w-0">
-                        <span className="block truncate text-xs font-bold">{spec.nameAr}</span>
-                        <span
-                          className={`block text-[9px] font-bold ${
-                            connStatus === 'connected'
-                              ? 'text-emerald-600 dark:text-emerald-400'
-                              : connStatus === 'demo'
-                                ? 'text-indigo-600 dark:text-indigo-300'
-                                : 'text-slate-400'
-                          }`}
-                        >
-                          {connStatus === 'connected'
-                            ? 'متصل'
-                            : connStatus === 'demo'
-                              ? 'وضع المعاينة'
-                              : 'غير مربوط'}
-                          {!supportsType ? ' • تنبيه صيغة' : ''}
-                        </span>
-                      </div>
-                    </div>
-                    <span
-                      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
-                        selected
-                          ? 'border-indigo-500 bg-indigo-500 text-white'
-                          : 'border-slate-300 dark:border-slate-600'
-                      }`}
+                    <button
+                      type="button"
+                      onClick={() => togglePlatform(pid)}
+                      className="flex w-full items-center justify-between gap-2 text-right"
                     >
-                      {selected && <Check className="h-3 w-3" />}
-                    </span>
-                  </button>
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <PlatformChip platform={pid} size="sm" muted={!selected} />
+                        <div className="min-w-0">
+                          <span className="block truncate text-xs font-extrabold">{spec.nameAr}</span>
+                          <span
+                            className={`block text-[9px] font-bold ${
+                              connStatus === 'connected'
+                                ? 'text-emerald-600 dark:text-emerald-400'
+                                : connStatus === 'demo'
+                                  ? 'text-indigo-600 dark:text-indigo-300'
+                                  : 'text-slate-400'
+                            }`}
+                          >
+                            {connStatus === 'connected'
+                              ? 'متصل'
+                              : connStatus === 'demo'
+                                ? 'تجريبي'
+                                : 'غير مربوط'}
+                            {!supportsType ? ' • تنبيه صيغة' : ''}
+                          </span>
+                        </div>
+                      </div>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+                          selected
+                            ? 'bg-indigo-600 text-white'
+                            : 'bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
+                        }`}
+                      >
+                        {selected ? 'ON' : 'OFF'}
+                      </span>
+                    </button>
+
+                    {selected && (
+                      <div className="mt-2.5 flex flex-wrap gap-1 border-t border-indigo-500/15 pt-2">
+                        {spec.supportedContentTypes.map((ct) => (
+                          <button
+                            key={ct}
+                            type="button"
+                            onClick={() =>
+                              setPlatformFormats((prev) => ({ ...prev, [pid]: ct }))
+                            }
+                            className={`rounded-lg px-2 py-0.5 text-[10px] font-extrabold transition ${
+                              activeFormat === ct
+                                ? 'bg-indigo-600 text-white'
+                                : 'bg-white/80 text-slate-600 hover:bg-indigo-500/15 dark:bg-slate-900/80 dark:text-slate-300'
+                            }`}
+                          >
+                            {getFormatLabel(pid, ct)}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 );
               })}
             </div>

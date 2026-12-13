@@ -9,7 +9,10 @@ export type PlatformId =
   | 'whatsapp'
   | 'linkedin'
   | 'threads'
-  | 'pinterest';
+  | 'bluesky'
+  | 'pinterest'
+  | 'website'
+  | 'gbp';
 
 export type ContentType =
   | 'long_video'
@@ -17,7 +20,10 @@ export type ContentType =
   | 'image'
   | 'carousel'
   | 'text'
-  | 'link';
+  | 'link'
+  | 'story'
+  | 'thread'
+  | 'article';
 
 export type ScriptTone =
   | 'professional'
@@ -62,7 +68,25 @@ export type AppMode = 'sandbox' | 'live';
 
 export type ThemeMode = 'light' | 'dark';
 
-export type NavTab = 'dashboard' | 'publisher' | 'calendar' | 'ai_studio' | 'settings';
+export type NavTab =
+  | 'summary'
+  | 'analytics'
+  | 'inbox'
+  | 'planning'
+  | 'publisher'
+  | 'youtube'
+  | 'meta'
+  | 'platform'
+  | 'websites'
+  | 'ai_studio'
+  | 'smartlinks'
+  | 'ads'
+  | 'connections'
+  | 'settings';
+
+export type SettingsSection = 'platforms' | 'account' | 'appearance' | 'security';
+
+export type TextDirection = 'rtl' | 'ltr';
 
 export type PostStatus = 'published' | 'scheduled' | 'failed' | 'draft' | 'publishing';
 
@@ -78,6 +102,9 @@ export interface PlatformSpec {
   apiLabel: string;
   oauthStandard: string;
   brandColor: string;
+  /** Optional CSS gradient used for icon chips (e.g. Instagram). */
+  brandGradient?: string;
+  group: 'video' | 'social' | 'messaging' | 'web';
   badgeBgClass: string;
   badgeTextClass: string;
   titleLimit: number;
@@ -168,6 +195,7 @@ export interface PostRecord {
   hashtags: string[];
   platforms: PlatformId[];
   platformOverrides: Partial<Record<PlatformId, PlatformOverride>>;
+  platformFormats?: Partial<Record<PlatformId, ContentType>>;
   mode: AppMode;
   status: PostStatus;
   scheduledFor?: string;
@@ -191,6 +219,8 @@ export interface PostDraftInput {
   hashtags: string[];
   platforms: PlatformId[];
   platformOverrides: Partial<Record<PlatformId, PlatformOverride>>;
+  /** Per-platform content format (e.g. TikTok = short_reel, YouTube = long_video). */
+  platformFormats?: Partial<Record<PlatformId, ContentType>>;
   scheduledFor?: string;
 }
 
@@ -220,6 +250,17 @@ export interface PlatformCredentials {
   threadsAccessToken?: string;
   pinterestAppId?: string;
   pinterestAccessToken?: string;
+  blueskyHandle?: string;
+  blueskyAppPassword?: string;
+  websiteUrl?: string;
+  websiteApiToken?: string;
+  gbpLocationId?: string;
+  gbpAccessToken?: string;
+  googleClientId?: string;
+  emailjsServiceId?: string;
+  emailjsTemplateId?: string;
+  emailjsPublicKey?: string;
+  emailWebhookUrl?: string;
   platformUrls?: Partial<Record<PlatformId, string>>;
 }
 
@@ -312,6 +353,156 @@ export interface ComposerPrefill {
   platforms?: PlatformId[];
   scheduledFor?: string;
   thumbnailUrl?: string;
+}
+
+// ───────────────────────── Auth & Gmail ─────────────────────────
+
+export type AuthProvider = 'google' | 'demo';
+
+export interface AuthUser {
+  id: string;
+  name: string;
+  email: string;
+  avatarUrl?: string;
+  provider: AuthProvider;
+  signedInAt: string;
+  /** True when the session holds a live Gmail API (gmail.send) access token in memory. */
+  gmailScopeGranted?: boolean;
+}
+
+export type EmailTransport = 'gmail_api' | 'emailjs' | 'webhook' | 'preview';
+
+export interface EmailMessageInput {
+  to: string;
+  subject: string;
+  body: string;
+}
+
+export interface EmailLogEntry extends EmailMessageInput {
+  id: string;
+  transport: EmailTransport;
+  status: 'sent' | 'preview' | 'failed';
+  detail?: string;
+  createdAt: string;
+}
+
+export interface NotificationPrefs {
+  newComments: boolean;
+  newMessages: boolean;
+  publishResults: boolean;
+  weeklyReport: boolean;
+  adsAlerts: boolean;
+}
+
+// ───────────────────────── Per-platform settings ─────────────────────────
+
+export interface AutoReplyRule {
+  id: string;
+  keyword: string;
+  reply: string;
+}
+
+export interface PlatformSettings {
+  defaultFormat: ContentType;
+  autoHashtags: boolean;
+  defaultHashtags: string;
+  signature: string;
+  watermark: boolean;
+  scheduleWindowStart: string; // HH:mm
+  scheduleWindowEnd: string; // HH:mm
+  autoReplyEnabled: boolean;
+  autoReplyRules: AutoReplyRule[];
+  notifyOnComment: boolean;
+}
+
+export interface AppearancePrefs {
+  fontScale: number; // 0.9 – 1.2
+  direction: TextDirection;
+  compactSidebar: boolean;
+  reduceMotion: boolean;
+}
+
+// ───────────────────────── Inbox ─────────────────────────
+
+export type InboxKind = 'dm' | 'comment';
+export type Sentiment = 'positive' | 'neutral' | 'negative';
+
+export interface InboxMessage {
+  id: string;
+  from: 'them' | 'me';
+  text: string;
+  at: string;
+}
+
+export interface InboxThread {
+  id: string;
+  platform: PlatformId;
+  kind: InboxKind;
+  authorName: string;
+  authorHandle: string;
+  avatarColor: string;
+  /** For comments: the post/video the comment was left on. */
+  postTitle?: string;
+  messages: InboxMessage[];
+  unread: boolean;
+  resolved: boolean;
+  sentiment: Sentiment;
+  updatedAt: string;
+}
+
+// ───────────────────────── Ads & SmartLinks ─────────────────────────
+
+export type AdNetwork = 'meta' | 'google' | 'tiktok' | 'snapchat';
+export type AdObjective = 'awareness' | 'traffic' | 'engagement' | 'leads' | 'sales' | 'app_installs';
+
+export interface AdCampaign {
+  id: string;
+  network: AdNetwork;
+  name: string;
+  objective: AdObjective;
+  status: 'active' | 'paused' | 'ended';
+  dailyBudget: number;
+  spend: number;
+  impressions: number;
+  clicks: number;
+  conversions: number;
+  revenue: number;
+  startDate: string;
+}
+
+export interface SmartLinkItem {
+  id: string;
+  label: string;
+  url: string;
+  clicks: number;
+  enabled: boolean;
+  platform?: PlatformId;
+}
+
+export interface SmartLinkPage {
+  slug: string;
+  title: string;
+  bio: string;
+  theme: 'midnight' | 'aurora' | 'sand' | 'ocean';
+  links: SmartLinkItem[];
+  views: number;
+}
+
+export interface YouTubeVideo {
+  id: string;
+  title: string;
+  description: string;
+  tags: string[];
+  kind: 'video' | 'short';
+  visibility: 'public' | 'unlisted' | 'private' | 'scheduled';
+  playlist: string;
+  thumbnailUrl?: string;
+  views: number;
+  likes: number;
+  comments: number;
+  watchHours: number;
+  ctr: number;
+  publishedAt: string;
 }
 
 export interface ToastItem {
