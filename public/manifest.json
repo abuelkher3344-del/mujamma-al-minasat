@@ -1,0 +1,41 @@
+{
+  "id": "/?source=pwa",
+  "name": "مُجمِّع المنصات — Mujamma Al-Minasat",
+  "short_name": "مُجمِّع المنصات",
+  "description": "المنصة الموحدة لإدارة وكتابة السكربت وتصميم الصور المصغرة ونشر ومتابعة جميع منصات التواصل الاجتماعي من مكان واحد.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#0F2942",
+  "background_color": "#F3F6FA",
+  "categories": ["productivity", "social", "business"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

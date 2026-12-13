@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.abuelkher3344_del.mujamma_alminasat",
+      "sha256_cert_fingerprints": [
+        "DF:55:5B:8E:83:BF:93:E5:C7:65:4A:C0:BB:2E:8A:A4:7B:6E:F9:84:93:9D:BE:1B:22:5F:9A:4A:27:46:73:34"
+      ]
+    }
+  }
+]
