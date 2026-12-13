@@ -1,11 +1,15 @@
 export type PlatformId =
   | 'youtube'
-  | 'facebook'
-  | 'instagram'
   | 'tiktok'
+  | 'instagram'
+  | 'facebook'
   | 'x'
   | 'snapchat'
-  | 'telegram';
+  | 'telegram'
+  | 'whatsapp'
+  | 'linkedin'
+  | 'threads'
+  | 'pinterest';
 
 export type ContentType =
   | 'long_video'
@@ -18,11 +22,41 @@ export type ContentType =
 export type ScriptTone =
   | 'professional'
   | 'energetic'
-  | 'storytelling'
   | 'educational'
-  | 'marketing';
+  | 'storytelling'
+  | 'marketing'
+  | 'modern_youth';
 
-export type AspectRatio = '16:9' | '9:16' | '1:1';
+export type ContentLength =
+  | '15s'
+  | '30s'
+  | '60s'
+  | '3m'
+  | 'long_post'
+  | 'thread';
+
+export type TargetAudience =
+  | 'entrepreneurs'
+  | 'shoppers'
+  | 'students'
+  | 'creators'
+  | 'general_gulf_arab';
+
+export type ContentDialect =
+  | 'modern_arabic'
+  | 'gulf_saudi'
+  | 'egyptian'
+  | 'english';
+
+export type ContentCategory =
+  | 'tech_ai'
+  | 'marketing_sales'
+  | 'education'
+  | 'lifestyle'
+  | 'news_trends'
+  | 'ecommerce';
+
+export type AspectRatio = '16:9' | '9:16' | '1:1' | '4:5';
 
 export type AppMode = 'sandbox' | 'live';
 
@@ -33,6 +67,8 @@ export type NavTab = 'dashboard' | 'publisher' | 'calendar' | 'ai_studio' | 'set
 export type PostStatus = 'published' | 'scheduled' | 'failed' | 'draft' | 'publishing';
 
 export type DeliveryStatus = 'published' | 'scheduled' | 'failed' | 'publishing';
+
+export type ConnectionStatusBadge = 'connected' | 'demo' | 'disconnected';
 
 export interface PlatformSpec {
   id: PlatformId;
@@ -51,6 +87,7 @@ export interface PlatformSpec {
   recommendedRatios: AspectRatio[];
   requiresMediaForVideo: boolean;
   capabilitySummary: string;
+  setupSteps: string[];
 }
 
 export interface AccountProfile {
@@ -123,6 +160,7 @@ export interface PostRecord {
   caption: string;
   linkUrl?: string;
   contentType: ContentType;
+  category?: ContentCategory;
   tone: ScriptTone;
   aspectRatio: AspectRatio;
   media: MediaItem[];
@@ -145,6 +183,7 @@ export interface PostDraftInput {
   caption: string;
   linkUrl?: string;
   contentType: ContentType;
+  category?: ContentCategory;
   tone: ScriptTone;
   aspectRatio: AspectRatio;
   media: MediaItem[];
@@ -173,6 +212,15 @@ export interface PlatformCredentials {
   snapchatAccessToken?: string;
   telegramBotToken?: string;
   telegramChannelId?: string;
+  whatsappPhoneId?: string;
+  whatsappAccessToken?: string;
+  linkedinClientId?: string;
+  linkedinAccessToken?: string;
+  threadsAppId?: string;
+  threadsAccessToken?: string;
+  pinterestAppId?: string;
+  pinterestAccessToken?: string;
+  platformUrls?: Partial<Record<PlatformId, string>>;
 }
 
 export interface AIScriptResult {
@@ -201,13 +249,23 @@ export interface AIVisualPrompt {
   recommendedRatio: AspectRatio;
 }
 
+export interface AIHookIdea {
+  id: string;
+  style: string;
+  text: string;
+}
+
 export interface AIGeneratedPackage {
   topic: string;
   tone: ScriptTone;
   contentType: ContentType;
   aspectRatio: AspectRatio;
+  length: ContentLength;
+  audience: TargetAudience;
+  dialect: ContentDialect;
   source: 'gemini' | 'local_engine';
   script: AIScriptResult;
+  hookIdeas: AIHookIdea[];
   platformTitles: AIPlatformTitles;
   seoDescription: {
     youtube: string;
@@ -216,6 +274,24 @@ export interface AIGeneratedPackage {
   keywords: string[];
   hashtags: string[];
   visualPrompts: AIVisualPrompt[];
+}
+
+export interface AIRepurposedShort {
+  id: string;
+  title: string;
+  hook: string;
+  script: string;
+  duration: string;
+}
+
+export interface AIRepurposedPack {
+  sourceSummary: string;
+  shorts: AIRepurposedShort[];
+  authorityPost: string;
+  threadPosts: string[];
+  broadcastMessage: string;
+  hashtags: string[];
+  source: 'gemini' | 'local_engine';
 }
 
 export interface ValidationResult {
@@ -229,6 +305,7 @@ export interface ComposerPrefill {
   caption?: string;
   linkUrl?: string;
   contentType?: ContentType;
+  category?: ContentCategory;
   tone?: ScriptTone;
   aspectRatio?: AspectRatio;
   hashtags?: string[];

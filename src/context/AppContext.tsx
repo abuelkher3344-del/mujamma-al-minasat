@@ -47,6 +47,15 @@ function getInitialCredentials(): PlatformCredentials {
     snapchatAccessToken: saved.snapchatAccessToken || '',
     telegramBotToken: saved.telegramBotToken || import.meta.env.VITE_TELEGRAM_BOT_TOKEN || '',
     telegramChannelId: saved.telegramChannelId || import.meta.env.VITE_TELEGRAM_CHANNEL_ID || '',
+    whatsappPhoneId: saved.whatsappPhoneId || '',
+    whatsappAccessToken: saved.whatsappAccessToken || '',
+    linkedinClientId: saved.linkedinClientId || '',
+    linkedinAccessToken: saved.linkedinAccessToken || '',
+    threadsAppId: saved.threadsAppId || '',
+    threadsAccessToken: saved.threadsAccessToken || '',
+    pinterestAppId: saved.pinterestAppId || '',
+    pinterestAccessToken: saved.pinterestAccessToken || '',
+    platformUrls: saved.platformUrls || {},
   };
 }
 
@@ -61,7 +70,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     readStorage<AppMode>('app_mode', 'sandbox'),
   );
   const [theme, setThemeState] = useState<ThemeMode>(() =>
-    readStorage<ThemeMode>('theme', 'light'),
+    readStorage<ThemeMode>('theme', 'dark'),
   );
   const [activeTab, setActiveTab] = useState<NavTab>('dashboard');
   const [posts, setPosts] = useState<PostRecord[]>(() =>
@@ -70,7 +79,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [hashtagSets, setHashtagSets] = useState<HashtagSet[]>(() =>
     readStorage<HashtagSet[]>('hashtag_sets', DEFAULT_HASHTAG_SETS),
   );
-  const [templates] = useState<PostTemplate[]>(DEFAULT_POST_TEMPLATES);
+  const [templates, setTemplates] = useState<PostTemplate[]>(() =>
+    readStorage<PostTemplate[]>('post_templates', DEFAULT_POST_TEMPLATES),
+  );
   const [credentials, setCredentials] = useState<PlatformCredentials>(() => getInitialCredentials());
   const [composerPrefill, setComposerPrefill] = useState<ComposerPrefill | null>(null);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
@@ -92,6 +103,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     writeStorage('hashtag_sets', hashtagSets);
   }, [hashtagSets]);
+
+  useEffect(() => {
+    writeStorage('post_templates', templates);
+  }, [templates]);
 
   useEffect(() => {
     writeStorage('credentials', credentials);
@@ -236,6 +251,58 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [addToast],
   );
 
+  const addPostTemplate = useCallback(
+    (template: Omit<PostTemplate, 'id'>): PostTemplate => {
+      const created: PostTemplate = {
+        ...template,
+        id: `tpl-${Date.now()}`,
+      };
+      setTemplates((prev) => [created, ...prev]);
+      addToast({
+        type: 'success',
+        title: 'تم حفظ القالب الجديد',
+        message: `"${created.name}" متاح الآن في قائمة القوالب الجاهزة.`,
+      });
+      return created;
+    },
+    [addToast],
+  );
+
+  const saveDraftPost = useCallback(
+    (draft: PostDraftInput): PostRecord => {
+      const nowIso = new Date().toISOString();
+      const newDraft: PostRecord = {
+        id: `draft-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        accountId: draft.accountId,
+        title: draft.title.trim() || 'مسودة بدون عنوان',
+        caption: draft.caption.trim(),
+        linkUrl: draft.linkUrl?.trim() || undefined,
+        contentType: draft.contentType,
+        category: draft.category,
+        tone: draft.tone,
+        aspectRatio: draft.aspectRatio,
+        media: draft.media,
+        thumbnailUrl: draft.thumbnailUrl,
+        hashtags: draft.hashtags,
+        platforms: draft.platforms,
+        platformOverrides: draft.platformOverrides,
+        mode,
+        status: 'draft',
+        createdAt: nowIso,
+        deliveries: [],
+        metrics: { views: 0, likes: 0, comments: 0, shares: 0 },
+      };
+      setPosts((prev) => [newDraft, ...prev]);
+      addToast({
+        type: 'success',
+        title: 'تم حفظ المسودة في السجل',
+        message: 'يمكنك استعراضها واستكمال نشرها في أي وقت من لوحة المتابعة.',
+      });
+      return newDraft;
+    },
+    [mode, addToast],
+  );
+
   const publishOrSchedulePost = useCallback(
     async (
       draft: PostDraftInput,
@@ -259,6 +326,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         caption: draft.caption.trim(),
         linkUrl: draft.linkUrl?.trim() || undefined,
         contentType: draft.contentType,
+        category: draft.category,
         tone: draft.tone,
         aspectRatio: draft.aspectRatio,
         media: draft.media,
@@ -453,6 +521,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     activeAccountPosts,
     hashtagSets,
     templates,
+    addPostTemplate,
     credentials,
     hasGeminiKey: Boolean(credentials.geminiApiKey?.trim()),
     updateCredentials,
@@ -464,6 +533,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     addToast,
     dismissToast,
     addHashtagSet,
+    saveDraftPost,
     publishOrSchedulePost,
     retryPost,
     publishScheduledNow,

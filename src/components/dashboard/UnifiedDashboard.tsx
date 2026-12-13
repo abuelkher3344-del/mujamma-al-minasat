@@ -5,21 +5,25 @@ import {
   CheckCircle2,
   Copy,
   Eye,
+  FileEdit,
   Heart,
   Layers,
   Loader2,
   MessageSquare,
   Plus,
+  Radio,
   RefreshCw,
   RotateCcw,
   Search,
   Send,
   Share2,
+  TestTube2,
   Trash2,
   TrendingUp,
 } from 'lucide-react';
 import { PLATFORM_ORDER, PLATFORM_SPECS } from '../../constants/platforms';
 import { useApp } from '../../context/appContextStore';
+import { getPlatformConnectionStatus } from '../../services/platformEngine';
 import { PlatformId, PostRecord, PostStatus } from '../../types';
 import { PlatformIcon } from '../ui/BrandIcons';
 
@@ -49,6 +53,8 @@ export const UnifiedDashboard: React.FC = () => {
     activeAccountPosts,
     posts,
     mode,
+    setMode,
+    credentials,
     setActiveTab,
     openPublisherWithPrefill,
     retryPost,
@@ -75,8 +81,9 @@ export const UnifiedDashboard: React.FC = () => {
     const scheduled = scopedPosts.filter((p) => p.status === 'scheduled').length;
     const failed = scopedPosts.filter((p) => p.status === 'failed').length;
     const published = scopedPosts.filter((p) => p.status === 'published').length;
+    const drafts = scopedPosts.filter((p) => p.status === 'draft').length;
     const engagementRate = views > 0 ? (((likes + comments + shares) / views) * 100).toFixed(1) : '0.0';
-    return { views, likes, comments, shares, scheduled, failed, published, engagementRate };
+    return { views, likes, comments, shares, scheduled, failed, published, drafts, engagementRate };
   }, [scopedPosts]);
 
   const platformPerformance = useMemo(() => {
@@ -106,11 +113,12 @@ export const UnifiedDashboard: React.FC = () => {
       const data = totals.get(id)!;
       return {
         spec: PLATFORM_SPECS[id],
+        connStatus: getPlatformConnectionStatus(id, activeAccount, mode, credentials),
         ...data,
         percent: Math.round((data.views / maxViews) * 100),
       };
     });
-  }, [scopedPosts]);
+  }, [scopedPosts, activeAccount, mode, credentials]);
 
   const filteredPosts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -149,6 +157,7 @@ export const UnifiedDashboard: React.FC = () => {
       caption: post.caption,
       linkUrl: post.linkUrl,
       contentType: post.contentType,
+      category: post.category,
       tone: post.tone,
       aspectRatio: post.aspectRatio,
       hashtags: post.hashtags,
@@ -159,32 +168,51 @@ export const UnifiedDashboard: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Top Hero Header */}
-      <section className="glass-panel flex flex-col justify-between gap-4 rounded-3xl p-5 sm:flex-row sm:items-center sm:p-6">
+      {/* Demo Mode vs Live Mode Clarity Banner */}
+      <section className="glass-panel gradient-border-card flex flex-col justify-between gap-4 rounded-3xl p-5 sm:flex-row sm:items-center sm:p-6">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-sky-500/12 px-3 py-1 text-xs font-bold text-sky-700 dark:bg-sky-400/15 dark:text-sky-300">
-              {mode === 'sandbox' ? 'وضع المحاكاة التفاعلي' : 'وضع التشغيل الحقيقي'}
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold ${
+                mode === 'sandbox'
+                  ? 'bg-indigo-500/18 text-indigo-700 dark:text-indigo-300'
+                  : 'bg-emerald-500/18 text-emerald-700 dark:text-emerald-300'
+              }`}
+            >
+              {mode === 'sandbox' ? <TestTube2 className="h-3.5 w-3.5" /> : <Radio className="h-3.5 w-3.5" />}
+              {mode === 'sandbox'
+                ? 'وضع المعاينة التجريبي (Demo Mode) — أرقام المحاكاة'
+                : 'البيانات الفعلية (Live Mode) — مربوط بمفاتيحك'}
             </span>
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              {activeAccount.connectedPlatforms.length} منصات متصلة للحساب النشط
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+              {activeAccount.connectedPlatforms.length} من {PLATFORM_ORDER.length} منصات مفعّلة
             </span>
           </div>
           <h2 className="font-heading mt-2 text-2xl font-extrabold text-slate-900 dark:text-white">
             لوحة المتابعة والأداء الموحدة
           </h2>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-            راقب جميع منشوراتك، الإحصاءات التفاعلية، وحالة الإرسال لكل منصة من شاشة واحدة.
+            {mode === 'sandbox'
+              ? 'أنت تستعرض الآن أرقاماً تجريبية تفاعلية لاختبار السكربت والجدولة والنشر قبل إدخال مفاتيح API.'
+              : 'تعرض اللوحة نتائج المنشورات الفعلية المرسلة عبر مفاتيح OAuth 2.0 المربوطة في الإعدادات.'}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
+            onClick={() => setMode(mode === 'sandbox' ? 'live' : 'sandbox')}
+            className="rounded-2xl border border-indigo-400/35 bg-indigo-500/12 px-3.5 py-2.5 text-xs font-bold text-indigo-700 transition hover:bg-indigo-500/20 dark:text-indigo-200"
+          >
+            {mode === 'sandbox' ? 'التبديل للبيانات الفعلية' : 'العودة لوضع المعاينة'}
+          </button>
+
+          <button
+            type="button"
             onClick={() => setScopeAllAccounts((prev) => !prev)}
             className={`flex items-center gap-2 rounded-2xl border px-3.5 py-2.5 text-xs font-bold transition ${
               scopeAllAccounts
-                ? 'border-sky-500/40 bg-sky-500/12 text-sky-700 dark:text-sky-300'
+                ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                 : 'border-slate-200/80 bg-white/80 text-slate-700 hover:bg-white dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-200'
             }`}
           >
@@ -206,7 +234,7 @@ export const UnifiedDashboard: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveTab('publisher')}
-            className="flex items-center gap-2 rounded-2xl bg-[#0F2942] px-4 py-2.5 text-xs font-bold text-white shadow-md transition hover:bg-[#163A5F] dark:bg-sky-500 dark:text-slate-950 dark:hover:bg-sky-400"
+            className="studio-gradient-btn flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-extrabold"
           >
             <Plus className="h-4 w-4" />
             <span>منشور موحد جديد</span>
@@ -219,7 +247,7 @@ export const UnifiedDashboard: React.FC = () => {
         <div className="glass-panel rounded-3xl p-4 sm:p-5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-500 dark:text-slate-400">إجمالي المشاهدات</span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-sky-500/12 text-sky-600 dark:text-sky-400">
+            <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">
               <Eye className="h-4 w-4" />
             </span>
           </div>
@@ -235,7 +263,7 @@ export const UnifiedDashboard: React.FC = () => {
         <div className="glass-panel rounded-3xl p-4 sm:p-5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-500 dark:text-slate-400">الإعجابات والمشاركات</span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-rose-500/12 text-rose-600 dark:text-rose-400">
+            <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-rose-500/15 text-rose-500">
               <Heart className="h-4 w-4" />
             </span>
           </div>
@@ -251,8 +279,8 @@ export const UnifiedDashboard: React.FC = () => {
 
         <div className="glass-panel rounded-3xl p-4 sm:p-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 dark:text-slate-400">التعليقات الواردة</span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-indigo-500/12 text-indigo-600 dark:text-indigo-400">
+            <span className="text-xs font-bold text-slate-500 dark:text-slate-400">التعليقات والمسودات</span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-500">
               <MessageSquare className="h-4 w-4" />
             </span>
           </div>
@@ -260,14 +288,14 @@ export const UnifiedDashboard: React.FC = () => {
             {formatNumber(stats.comments)}
           </p>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            عبر {stats.published} منشوراً ناجحاً
+            {stats.published} منشور • {stats.drafts} مسودة محفوظة
           </p>
         </div>
 
         <div className="glass-panel rounded-3xl p-4 sm:p-5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-500 dark:text-slate-400">الجدولة والتنبيهات</span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-amber-500/12 text-amber-600 dark:text-amber-400">
+            <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-amber-500/15 text-amber-500">
               <CalendarClock className="h-4 w-4" />
             </span>
           </div>
@@ -276,88 +304,93 @@ export const UnifiedDashboard: React.FC = () => {
           </p>
           <p className="mt-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
             {stats.failed > 0 ? (
-              <span className="text-rose-600 dark:text-rose-400">{stats.failed} بحاجة لإعادة محاولة</span>
+              <span className="text-rose-500">{stats.failed} بحاجة لإعادة محاولة</span>
             ) : (
-              <span className="text-emerald-600 dark:text-emerald-400">جميع المنصات مستقرة</span>
+              <span className="text-emerald-500">جميع المنصات مستقرة</span>
             )}
           </p>
         </div>
       </section>
 
-      {/* Platform Breakdown & Activity Queue */}
+      {/* 11-Platform Performance & Activity Queue */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-        {/* Per-Platform Summary */}
         <section className="glass-panel rounded-3xl p-5 xl:col-span-4">
           <div className="flex items-center justify-between">
             <h3 className="font-heading text-base font-extrabold text-slate-900 dark:text-white">
-              أداء المنصات المتصلة
+              أداء وحالة الـ 11 منصة
             </h3>
             <button
               type="button"
               onClick={() => setActiveTab('settings')}
-              className="text-xs font-bold text-sky-600 hover:underline dark:text-sky-400"
+              className="text-xs font-bold text-indigo-600 hover:underline dark:text-emerald-400"
             >
               إدارة الربط
             </button>
           </div>
 
-          <div className="mt-4 space-y-3.5">
-            {platformPerformance.map((item) => {
-              const isConnected = activeAccount.connectedPlatforms.includes(item.spec.id);
-              return (
-                <div
-                  key={item.spec.id}
-                  className="rounded-2xl border border-slate-200/70 bg-white/70 p-3 dark:border-slate-700/60 dark:bg-slate-900/50"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2.5">
-                      <span
-                        className={`flex h-8 w-8 items-center justify-center rounded-xl ${item.spec.badgeBgClass} ${item.spec.badgeTextClass}`}
-                      >
-                        <PlatformIcon platform={item.spec.id} className="h-4 w-4" />
-                      </span>
-                      <div>
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-sm font-bold text-slate-900 dark:text-white">
-                            {item.spec.nameAr}
-                          </span>
-                          <span
-                            className={`h-2 w-2 rounded-full ${
-                              isConnected ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'
-                            }`}
-                            title={isConnected ? 'متصل' : 'غير مفعل'}
-                          />
-                        </div>
-                        <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                          {item.posts} عملية • {formatNumber(item.views)} مشاهدة
+          <div className="mt-4 max-h-[600px] space-y-2.5 overflow-y-auto pl-1">
+            {platformPerformance.map((item) => (
+              <div
+                key={item.spec.id}
+                className="rounded-2xl border border-slate-200/70 bg-white/70 p-3 dark:border-slate-700/60 dark:bg-slate-900/55"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${item.spec.badgeBgClass} ${item.spec.badgeTextClass}`}
+                    >
+                      <PlatformIcon platform={item.spec.id} className="h-4 w-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className="truncate text-xs font-extrabold text-slate-900 dark:text-white">
+                          {item.spec.nameAr}
+                        </span>
+                        <span
+                          className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold ${
+                            item.connStatus === 'connected'
+                              ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'
+                              : item.connStatus === 'demo'
+                                ? 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300'
+                                : 'bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
+                          }`}
+                        >
+                          {item.connStatus === 'connected'
+                            ? 'متصل'
+                            : item.connStatus === 'demo'
+                              ? 'وضع المعاينة'
+                              : 'غير مربوط'}
                         </span>
                       </div>
+                      <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                        {item.posts} عملية • {formatNumber(item.views)} مشاهدة
+                      </span>
                     </div>
-                    <span className="text-xs font-extrabold text-slate-700 dark:text-slate-200">
-                      {item.published}/{item.posts || 0}
-                    </span>
                   </div>
-
-                  <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200/70 dark:bg-slate-800">
-                    <div
-                      className="h-full rounded-full transition-all duration-500"
-                      style={{
-                        width: `${Math.max(item.views > 0 ? 12 : 0, item.percent)}%`,
-                        backgroundColor: item.spec.brandColor,
-                      }}
-                    />
-                  </div>
+                  <span className="text-xs font-extrabold text-slate-700 dark:text-slate-200">
+                    {item.published}/{item.posts || 0}
+                  </span>
                 </div>
-              );
-            })}
+
+                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200/70 dark:bg-slate-800">
+                  <div
+                    className="h-full rounded-full transition-all duration-500"
+                    style={{
+                      width: `${Math.max(item.views > 0 ? 12 : 0, item.percent)}%`,
+                      backgroundColor: item.spec.brandColor,
+                    }}
+                  />
+                </div>
+              </div>
+            ))}
           </div>
         </section>
 
-        {/* Unified Publication Queue */}
+        {/* Activity Queue */}
         <section className="glass-panel rounded-3xl p-5 xl:col-span-8">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <h3 className="font-heading text-base font-extrabold text-slate-900 dark:text-white">
-              سجل النشر والجدولة الموحد
+              سجل النشر والجدولة والمسودات
             </h3>
 
             <div className="flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-white/80 px-3 py-2 dark:border-slate-700/70 dark:bg-slate-900/60">
@@ -372,13 +405,13 @@ export const UnifiedDashboard: React.FC = () => {
             </div>
           </div>
 
-          {/* Status Filter Pills */}
           <div className="mt-4 flex flex-wrap gap-2">
             {(
               [
                 { id: 'all', label: `الكل (${scopedPosts.length})` },
                 { id: 'published', label: `تم النشر (${stats.published})` },
                 { id: 'scheduled', label: `مجدول (${stats.scheduled})` },
+                { id: 'draft', label: `مسودات (${stats.drafts})` },
                 { id: 'failed', label: `يحتاج معالجة (${stats.failed})` },
               ] as { id: StatusFilter; label: string }[]
             ).map((pill) => (
@@ -388,7 +421,7 @@ export const UnifiedDashboard: React.FC = () => {
                 onClick={() => setStatusFilter(pill.id)}
                 className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
                   statusFilter === pill.id
-                    ? 'bg-[#0F2942] text-white dark:bg-sky-500 dark:text-slate-950'
+                    ? 'studio-gradient-btn'
                     : 'bg-slate-200/70 text-slate-700 hover:bg-slate-200 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-800'
                 }`}
               >
@@ -397,7 +430,6 @@ export const UnifiedDashboard: React.FC = () => {
             ))}
           </div>
 
-          {/* Posts List */}
           <div className="mt-4 space-y-3.5">
             {filteredPosts.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-slate-300/80 p-8 text-center dark:border-slate-700">
@@ -407,10 +439,10 @@ export const UnifiedDashboard: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setActiveTab('publisher')}
-                  className="mt-3 inline-flex items-center gap-2 rounded-xl bg-sky-600 px-4 py-2 text-xs font-bold text-white"
+                  className="studio-gradient-btn mt-3 inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold"
                 >
                   <Plus className="h-4 w-4" />
-                  <span>أنشئ منشورك الأول</span>
+                  <span>أنشئ منشورك الآن</span>
                 </button>
               </div>
             ) : (
@@ -421,7 +453,7 @@ export const UnifiedDashboard: React.FC = () => {
                 return (
                   <article
                     key={post.id}
-                    className="rounded-2xl border border-slate-200/80 bg-white/85 p-4 transition hover:border-sky-400/50 dark:border-slate-700/70 dark:bg-slate-900/65"
+                    className="rounded-2xl border border-slate-200/80 bg-white/85 p-4 transition hover:border-indigo-400/60 dark:border-slate-700/70 dark:bg-slate-900/65"
                   >
                     <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
                       <div className="flex min-w-0 gap-3.5">
@@ -433,7 +465,7 @@ export const UnifiedDashboard: React.FC = () => {
                           />
                         ) : (
                           <div className="flex h-16 w-24 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-xs font-bold text-slate-400 dark:bg-slate-800">
-                            نصي
+                            {post.status === 'draft' ? 'مسودة' : 'نصي'}
                           </div>
                         )}
 
@@ -442,21 +474,26 @@ export const UnifiedDashboard: React.FC = () => {
                             <span
                               className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                                 post.status === 'published'
-                                  ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                                   : post.status === 'scheduled'
-                                    ? 'bg-sky-500/12 text-sky-700 dark:text-sky-300'
-                                    : 'bg-rose-500/12 text-rose-700 dark:text-rose-300'
+                                    ? 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300'
+                                    : post.status === 'draft'
+                                      ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                                      : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
                               }`}
                             >
                               {post.status === 'published' && <CheckCircle2 className="h-3 w-3" />}
                               {post.status === 'scheduled' && <CalendarClock className="h-3 w-3" />}
+                              {post.status === 'draft' && <FileEdit className="h-3 w-3" />}
                               {post.status === 'failed' && <AlertCircle className="h-3 w-3" />}
                               <span>
                                 {post.status === 'published'
                                   ? 'تم النشر'
                                   : post.status === 'scheduled'
                                     ? 'قيد الجدولة'
-                                    : 'فشل جزئي'}
+                                    : post.status === 'draft'
+                                      ? 'مسودة'
+                                      : 'فشل جزئي'}
                               </span>
                             </span>
                             <span className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -475,7 +512,6 @@ export const UnifiedDashboard: React.FC = () => {
                         </div>
                       </div>
 
-                      {/* Quick Action Buttons */}
                       <div className="flex shrink-0 flex-wrap items-center gap-1.5">
                         {post.status === 'failed' && (
                           <button
@@ -484,12 +520,8 @@ export const UnifiedDashboard: React.FC = () => {
                             onClick={() => handleRetry(post.id)}
                             className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-rose-500 disabled:opacity-60"
                           >
-                            {isBusy ? (
-                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                            ) : (
-                              <RefreshCw className="h-3.5 w-3.5" />
-                            )}
-                            <span>إعادة المحاولة الآن</span>
+                            {isBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
+                            <span>إعادة المحاولة</span>
                           </button>
                         )}
 
@@ -498,22 +530,29 @@ export const UnifiedDashboard: React.FC = () => {
                             type="button"
                             disabled={isBusy}
                             onClick={() => handlePublishNow(post.id)}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-sky-500 disabled:opacity-60"
+                            className="studio-gradient-btn inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold disabled:opacity-60"
                           >
-                            {isBusy ? (
-                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                            ) : (
-                              <Send className="h-3.5 w-3.5" />
-                            )}
+                            {isBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
                             <span>نشر الآن</span>
+                          </button>
+                        )}
+
+                        {post.status === 'draft' && (
+                          <button
+                            type="button"
+                            onClick={() => duplicateToPublisher(post)}
+                            className="studio-gradient-btn inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold"
+                          >
+                            <FileEdit className="h-3.5 w-3.5" />
+                            <span>إكمال النشر</span>
                           </button>
                         )}
 
                         <button
                           type="button"
                           onClick={() => duplicateToPublisher(post)}
-                          title="فتح نسخة في محرك النشر"
-                          className="rounded-xl border border-slate-200/80 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                          title="فتح نسخة في شاشة النشر"
+                          className="rounded-xl border border-slate-200/80 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                         >
                           <Copy className="h-3.5 w-3.5" />
                         </button>
@@ -522,55 +561,51 @@ export const UnifiedDashboard: React.FC = () => {
                           type="button"
                           onClick={() => deletePost(post.id)}
                           title="حذف المنشور"
-                          className="rounded-xl border border-slate-200/80 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-500 transition hover:border-rose-300 hover:text-rose-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400"
+                          className="rounded-xl border border-slate-200/80 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-500 hover:text-rose-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
                       </div>
                     </div>
 
-                    {/* Platform Delivery Chips */}
-                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/60 pt-2.5 dark:border-slate-800">
-                      <div className="flex flex-wrap gap-1.5">
-                        {post.deliveries.map((delivery) => {
-                          const spec = PLATFORM_SPECS[delivery.platform];
-                          return (
-                            <span
-                              key={delivery.platform}
-                              className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1 text-[11px] font-bold ${
-                                delivery.status === 'published'
-                                  ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                                  : delivery.status === 'scheduled'
-                                    ? 'bg-sky-500/10 text-sky-700 dark:text-sky-300'
-                                    : 'bg-rose-500/12 text-rose-700 dark:text-rose-300'
-                              }`}
-                            >
-                              <PlatformIcon platform={delivery.platform} className="h-3.5 w-3.5" />
-                              <span>{spec.nameAr}</span>
-                              <span>
-                                {delivery.status === 'published'
-                                  ? '✓'
-                                  : delivery.status === 'scheduled'
-                                    ? '⏱'
-                                    : '!'}
+                    {post.deliveries.length > 0 && (
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/60 pt-2.5 dark:border-slate-800">
+                        <div className="flex flex-wrap gap-1.5">
+                          {post.deliveries.map((delivery) => {
+                            const spec = PLATFORM_SPECS[delivery.platform];
+                            return (
+                              <span
+                                key={delivery.platform}
+                                className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1 text-[11px] font-bold ${
+                                  delivery.status === 'published'
+                                    ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                                    : delivery.status === 'scheduled'
+                                      ? 'bg-indigo-500/12 text-indigo-700 dark:text-indigo-300'
+                                      : 'bg-rose-500/12 text-rose-700 dark:text-rose-300'
+                                }`}
+                              >
+                                <PlatformIcon platform={delivery.platform} className="h-3.5 w-3.5" />
+                                <span>{spec.nameAr}</span>
+                                <span>
+                                  {delivery.status === 'published' ? '✓' : delivery.status === 'scheduled' ? '⏱' : '!'}
+                                </span>
                               </span>
-                            </span>
-                          );
-                        })}
-                      </div>
-
-                      {post.status === 'published' && (
-                        <div className="flex items-center gap-3 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                          <span>{formatNumber(post.metrics.views)} مشاهدة</span>
-                          <span>{formatNumber(post.metrics.likes)} إعجاب</span>
-                          <span>{formatNumber(post.metrics.comments)} تعليق</span>
+                            );
+                          })}
                         </div>
-                      )}
-                    </div>
 
-                    {/* Explicit Failure Diagnostics */}
+                        {post.status === 'published' && (
+                          <div className="flex items-center gap-3 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                            <span>{formatNumber(post.metrics.views)} مشاهدة</span>
+                            <span>{formatNumber(post.metrics.likes)} إعجاب</span>
+                            <span>{formatNumber(post.metrics.comments)} تعليق</span>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
                     {failedDeliveries.length > 0 && (
-                      <div className="mt-2.5 rounded-xl border border-rose-200/80 bg-rose-50/80 px-3 py-2 text-xs text-rose-800 dark:border-rose-500/30 dark:bg-rose-950/35 dark:text-rose-200">
+                      <div className="mt-2.5 rounded-xl border border-rose-300/60 bg-rose-500/10 px-3 py-2 text-xs text-rose-700 dark:text-rose-200">
                         {failedDeliveries.map((d) => (
                           <div key={d.platform} className="flex items-start gap-1.5">
                             <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />

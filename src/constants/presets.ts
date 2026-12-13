@@ -1,11 +1,15 @@
 import {
   AccountProfile,
   AspectRatio,
+  ContentCategory,
+  ContentDialect,
+  ContentLength,
   ContentType,
   HashtagSet,
   PostRecord,
   PostTemplate,
   ScriptTone,
+  TargetAudience,
 } from '../types';
 
 export interface SelectMeta<T extends string> {
@@ -19,31 +23,31 @@ export const CONTENT_TYPE_OPTIONS: SelectMeta<ContentType>[] = [
   {
     id: 'long_video',
     label: 'فيديو طويل',
-    description: 'حلقات يوتيوب الكاملة وشروحات فيسبوك وتيليجرام',
+    description: 'حلقات يوتيوب الكاملة وشروحات فيسبوك ولينكدإن',
     badge: '16:9',
   },
   {
     id: 'short_reel',
     label: 'ريلز وشورتس',
-    description: 'مقاطع عمودية سريعة لـ Shorts وتيك توك وريلز',
+    description: 'مقاطع عمودية سريعة لـ TikTok وReels وShorts وSpotlight',
     badge: '9:16',
   },
   {
     id: 'image',
     label: 'صورة مفردة',
-    description: 'تصميم بصري أو غلاف إعلاني مع تعليق مخصص',
-    badge: '1:1 / 9:16',
+    description: 'تصميم بصري أو بنر مع تعليق مخصص',
+    badge: '1:1 / 4:5',
   },
   {
     id: 'carousel',
     label: 'كاروسيل (شرائح)',
-    description: 'ألبوم صور متسلسل لإنستقرام وتيك توك وفيسبوك',
+    description: 'ألبوم صور متسلسل لإنستغرام وتيك توك ولينكدإن',
     badge: 'متعدد',
   },
   {
     id: 'text',
-    label: 'منشور نصي',
-    description: 'محتوى فكري أو نقاشي سريع لفيسبوك وX وتيليجرام',
+    label: 'منشور نصي / ثريد',
+    description: 'محتوى فكري أو نقاشي سريع لـ X وثريدز ولينكدإن وواتساب',
     badge: 'نصي',
   },
   {
@@ -57,18 +61,13 @@ export const CONTENT_TYPE_OPTIONS: SelectMeta<ContentType>[] = [
 export const SCRIPT_TONE_OPTIONS: SelectMeta<ScriptTone>[] = [
   {
     id: 'professional',
-    label: 'احترافي موثوق',
-    description: 'أسلوب رصين وواضح يناسب العلامات التجارية والشركات',
+    label: 'احترافي',
+    description: 'أسلوب رصين وموثوق يناسب العلامات التجارية ولينكدإن',
   },
   {
     id: 'energetic',
-    label: 'حماسي سريع',
-    description: 'إيقاع حيوي يجذب الانتباه في أول 3 ثوانٍ للريلز',
-  },
-  {
-    id: 'storytelling',
-    label: 'قصصي مؤثر',
-    description: 'سرد إنساني يبني ارتباطاً عاطفياً مع الجمهور',
+    label: 'مشوق وحماسي',
+    description: 'إيقاع سريع جذاب يخطف الانتباه في أول 3 ثوانٍ',
   },
   {
     id: 'educational',
@@ -76,32 +75,113 @@ export const SCRIPT_TONE_OPTIONS: SelectMeta<ScriptTone>[] = [
     description: 'خطوات عملية واضحة تزيد الحفظ والمشاركة',
   },
   {
+    id: 'storytelling',
+    label: 'قصصي درامي',
+    description: 'سرد مشوّق يبني ارتباطاً عاطفياً عميقاً مع الجمهور',
+  },
+  {
     id: 'marketing',
-    label: 'تسويقي إقناعي',
-    description: 'يركز على القيمة المضافة ودعوة اتخاذ الإجراء CTA',
+    label: 'تسويقي بيعي',
+    description: 'يركز على القيمة وحل المشكلة ودعوة الشراء أو الاشتراك',
+  },
+  {
+    id: 'modern_youth',
+    label: 'شبابي عصري',
+    description: 'لغة حيوية خفيفة قريبة من جمهور تيك توك وريلز وثريدز',
   },
 ];
 
+export const CONTENT_LENGTH_OPTIONS: SelectMeta<ContentLength>[] = [
+  { id: '15s', label: '15 ثانية (سريع خاطف)', description: 'مناسب لهوك تيك توك وستوري سناب', badge: '~35 كلمة' },
+  { id: '30s', label: '30 ثانية (ريلز قياسي)', description: 'مثالي لـ Reels وShorts عالية الإكمال', badge: '~70 كلمة' },
+  { id: '60s', label: '60 ثانية (دقيقة كاملة)', description: 'شرح مركز متكامل لفيديو عمودي أو مربع', badge: '~135 كلمة' },
+  { id: '3m', label: '3 دقائق (فيديو متوسط)', description: 'حلقة تعليمية عميقة ليوتيوب وفيسبوك', badge: '~400 كلمة' },
+  { id: 'long_post', label: 'بوست طويل احترافي', description: 'منشور تفصيلي للينكدإن وفيسبوك وتيليجرام', badge: 'مقال' },
+  { id: 'thread', label: 'ثريد متسلسل (Thread)', description: 'سلسلة منشورات مرقمة لـ X وثريدز', badge: '5-7 أجزاء' },
+];
+
+export const TARGET_AUDIENCE_OPTIONS: SelectMeta<TargetAudience>[] = [
+  { id: 'entrepreneurs', label: 'رواد الأعمال وأصحاب المشاريع', description: 'يركز على العائد، النمو، والكفاءة التشغيلية' },
+  { id: 'shoppers', label: 'المتسوقون والعملاء', description: 'يركز على الفوائد، العروض، وسهولة الشراء' },
+  { id: 'students', label: 'الطلاب والمتعلمون', description: 'يركز على التبسيط، الأمثلة، والخطوات العملية' },
+  { id: 'creators', label: 'صناع المحتوى والمسوقون', description: 'يركز على الانتشار، الخوارزميات، والأدوات' },
+  { id: 'general_gulf_arab', label: 'جمهور عام خليجي وعربي', description: 'خطاب دافئ شامل يناسب مختلف الفئات' },
+];
+
+export const CONTENT_DIALECT_OPTIONS: SelectMeta<ContentDialect>[] = [
+  { id: 'modern_arabic', label: 'عربية فصحى عصرية', description: 'سلسة ومفهومة في كل العالم العربي', badge: 'فصحى' },
+  { id: 'gulf_saudi', label: 'لهجة سعودية / خليجية', description: 'أسلوب خليجي طبيعي قريب وجذاب', badge: 'خليجي' },
+  { id: 'egyptian', label: 'لهجة مصرية عصرية', description: 'أسلوب مصري ودود وحيوي عالي التفاعل', badge: 'مصري' },
+  { id: 'english', label: 'الإنجليزية (English)', description: 'محتوى عالمي احترافي للجمهور الدولي', badge: 'EN' },
+];
+
 export const ASPECT_RATIO_OPTIONS: SelectMeta<AspectRatio>[] = [
+  { id: '9:16', label: '9:16 عمودي (Reels / Shorts / TikTok)', description: 'ملء الشاشة للهواتف ومنصات الفيديو القصير', badge: '1080×1920' },
+  { id: '16:9', label: '16:9 أفقي عريض (YouTube)', description: 'المقاس القياسي لفيديوهات يوتيوب وصفحات فيسبوك', badge: '1280×720' },
+  { id: '1:1', label: '1:1 مربع متوازن (Instagram / X)', description: 'ممتاز للكاروسيل والمنشورات السريعة', badge: '1080×1080' },
+  { id: '4:5', label: '4:5 بورتريه (Portrait)', description: 'يأخذ أكبر مساحة في تغذية إنستغرام ولينكدإن', badge: '1080×1350' },
+];
+
+export const CONTENT_CATEGORY_OPTIONS: SelectMeta<ContentCategory>[] = [
+  { id: 'tech_ai', label: 'تقنية وذكاء اصطناعي', description: 'شروحات أدوات، تطبيقات، وتطورات تقنية' },
+  { id: 'marketing_sales', label: 'تسويق ومبيعات', description: 'استراتيجيات نمو وجذب العملاء' },
+  { id: 'education', label: 'تعليم وتطوير مهارات', description: 'دروس مركزة ونصائح عملية' },
+  { id: 'ecommerce', label: 'تجارة إلكترونية وعروض', description: 'إطلاق منتجات وعروض موسمية' },
+  { id: 'lifestyle', label: 'أسلوب حياة وإلهام', description: 'قصص وتجارب يومية ملهمة' },
+  { id: 'news_trends', label: 'أخبار وترند', description: 'تغطيات سريعة للأحداث الرائجة' },
+];
+
+export const CTA_TEMPLATE_OPTIONS: { id: string; label: string; description: string; text: string }[] = [
   {
-    id: '16:9',
-    label: '16:9 أفقي عريض',
-    description: 'المقاس القياسي لفيديوهات يوتيوب وصفحات فيسبوك',
-    badge: '1920×1080',
+    id: 'cta-save',
+    label: 'دعوة للحفظ والمشاركة',
+    description: 'ترفع إشارات الخوارزميات في إنستغرام وتيك توك',
+    text: '📌 احفظ هذا المنشور للعودة إليه لاحقاً، وشاركه مع صديق يحتاجه اليوم!',
   },
   {
-    id: '9:16',
-    label: '9:16 عمودي كامل',
-    description: 'المقاس المثالي لـ TikTok وReels وShorts وSnapchat',
-    badge: '1080×1920',
+    id: 'cta-comment',
+    label: 'دعوة للنقاش في التعليقات',
+    description: 'تزيد التعليقات والتفاعل الفوري',
+    text: '💬 شاركنا رأيك في التعليقات: ما أكثر نقطة أثارت اهتمامك؟',
   },
   {
-    id: '1:1',
-    label: '1:1 مربع متوازن',
-    description: 'الأفضل لمنشورات إنستقرام والكاروسيل والصور',
-    badge: '1080×1080',
+    id: 'cta-link',
+    label: 'دعوة لزيارة الرابط أو المتجر',
+    description: 'تحوّل المشاهدين نحو موقعك أو عرضك',
+    text: '🚀 ابدأ الآن عبر الرابط المرفق واستفد من المزايا فوراً!',
+  },
+  {
+    id: 'cta-follow',
+    label: 'دعوة للاشتراك والمتابعة',
+    description: 'تنمّي قاعدة المتابعين عبر كل المنصات',
+    text: '🔔 تابع الحساب وفعّل التنبيهات ليصلك المحتوى الجديد أولاً بأول.',
+  },
+  {
+    id: 'cta-dm',
+    label: 'دعوة لإرسال كلمة مفتاحية',
+    description: 'ممتازة لأتمتة الرسائل في إنستغرام وواتساب',
+    text: '📩 اكتب كلمة "تفاصيل" في التعليقات لنرسل لك الدليل الكامل مباشرة.',
   },
 ];
+
+export function getBestTimePresets(): { id: string; label: string; description: string; badge: string; getIsoLocal: () => string }[] {
+  const makeFuture = (daysAhead: number, hour: number, minute = 0) => {
+    const d = new Date();
+    d.setDate(d.getDate() + daysAhead);
+    d.setHours(hour, minute, 0, 0);
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}T${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+  };
+
+  return [
+    { id: 'peak-evening', label: 'ذروة المساء (8:00 م)', description: 'أعلى تفاعل على تيك توك وإنستغرام ويوتيوب', badge: 'موصى به', getIsoLocal: () => makeFuture(1, 20, 0) },
+    { id: 'peak-afternoon', label: 'وقت العصر (4:30 م)', description: 'ممتاز لمحتوى يوتيوب وفيسبوك وتيليجرام', badge: 'تفاعل ثابت', getIsoLocal: () => makeFuture(1, 16, 30) },
+    { id: 'peak-morning', label: 'صباح الأعمال (9:30 ص)', description: 'مثالي للينكدإن وX ورواد الأعمال', badge: 'B2B', getIsoLocal: () => makeFuture(1, 9, 30) },
+    { id: 'peak-weekend', label: 'نهاية الأسبوع (9:00 م)', description: 'مثالي للفيديوهات الطويلة والقصص', badge: 'أسبوعي', getIsoLocal: () => makeFuture(3, 21, 0) },
+  ];
+}
 
 export const DEFAULT_HASHTAG_SETS: HashtagSet[] = [
   {
@@ -148,7 +228,7 @@ export const DEFAULT_POST_TEMPLATES: PostTemplate[] = [
     caption:
       'بعد أسابيع من العمل المتواصل، نكشف اليوم عن النسخة الجديدة المصممة لتوفير نصف وقتك اليومي.\n\nأبرز 3 مزايا ستحصل عليها فوراً:\n1️⃣ سرعة إنجاز مضاعفة بواجهة عربية صافية\n2️⃣ جدولة ونشر متزامن لجميع حساباتك\n3️⃣ تقارير أداء واضحة في شاشة واحدة',
     cta: 'جرّب النسخة الآن وأخبرنا بأكثر ميزة أعجبتك في التعليقات!',
-    suggestedPlatforms: ['youtube', 'instagram', 'tiktok', 'facebook'],
+    suggestedPlatforms: ['youtube', 'instagram', 'tiktok', 'facebook', 'threads'],
     tags: ['#إطلاق_جديد', '#إنتاجية', '#صناعة_المحتوى'],
   },
   {
@@ -162,21 +242,21 @@ export const DEFAULT_POST_TEMPLATES: PostTemplate[] = [
     caption:
       'في هذا الشرح العملي نستعرض أهم 3 أخطاء يقع فيها صناع المحتوى عند النشر المتعدد، مع خطوات تطبيقية سريعة لرفع معدل المشاهدات والاحتفاظ بالجمهور.',
     cta: 'احفظ المنشور للعودة إليه لاحقاً وشاركه مع صديق مهتم.',
-    suggestedPlatforms: ['youtube', 'facebook', 'telegram'],
+    suggestedPlatforms: ['youtube', 'facebook', 'telegram', 'linkedin'],
     tags: ['#شروحات', '#صناعة_المحتوى', '#نمو_الحسابات'],
   },
   {
     id: 'tpl-carousel-tips',
     name: 'قالب كاروسيل خطوات متسلسلة',
-    category: 'إنستقرام',
+    category: 'إنستغرام',
     contentType: 'carousel',
     tone: 'professional',
-    aspectRatio: '1:1',
-    title: 'خارطة النشر الأسبوعي الذكي لـ 5 منصات',
+    aspectRatio: '4:5',
+    title: 'خارطة النشر الأسبوعي الذكي لـ 11 منصة',
     caption:
       'اسحب الشرائح لاكتشاف كيف توزع فكرة واحدة على مدار الأسبوع بدون إرهاق:\n• السبت: فيديو رئيسي عميق\n• الإثنين: مقطع ريلز مركز\n• الأربعاء: كاروسيل تلخيصي\n• الجمعة: سؤال تفاعلي للجمهور',
     cta: 'أي يوم تفضل فيه النشر عادة؟ شاركنا جدولك!',
-    suggestedPlatforms: ['instagram', 'facebook', 'tiktok'],
+    suggestedPlatforms: ['instagram', 'facebook', 'tiktok', 'linkedin'],
     tags: ['#تسويق_رقمي', '#سوشيال_ميديا', '#تنظيم_الوقت'],
   },
   {
@@ -190,7 +270,7 @@ export const DEFAULT_POST_TEMPLATES: PostTemplate[] = [
     caption:
       'عندما بدأنا لم تكن الأدوات مثالية ولا التفاعل فورياً، لكن الالتزام بالتحسين البسيط كل أسبوع صنع الفارق الحقيقي.\n\nالاستمرارية الهادئة تتفوق دائماً على الحماس المؤقت.',
     cta: 'ما العادة التي تتمنى الاستمرار عليها هذا الشهر؟',
-    suggestedPlatforms: ['facebook', 'x', 'telegram'],
+    suggestedPlatforms: ['facebook', 'x', 'threads', 'telegram', 'whatsapp'],
     tags: ['#قصة_نجاح', '#إلهام', '#محتوى_هادف'],
   },
 ];
@@ -198,12 +278,12 @@ export const DEFAULT_POST_TEMPLATES: PostTemplate[] = [
 export const SANDBOX_SAMPLE_COVERS: { id: string; label: string; url: string; ratio: AspectRatio }[] = [
   {
     id: 'cover-navy-studio',
-    label: 'استوديو صناعة المحتوى (كحلي وسماوي)',
+    label: 'استوديو إنديجو وزمردي 16:9',
     ratio: '16:9',
     url:
       'data:image/svg+xml;utf8,' +
       encodeURIComponent(
-        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0F2942"/><stop offset="60%" stop-color="#1A456E"/><stop offset="100%" stop-color="#0284C7"/></linearGradient></defs><rect width="1280" height="720" fill="url(#g)"/><circle cx="1050" cy="140" r="210" fill="#38BDF8" fill-opacity="0.16"/><circle cx="220" cy="600" r="240" fill="#7DD3FC" fill-opacity="0.1"/><rect x="110" y="130" width="1060" height="460" rx="38" fill="#FFFFFF" fill-opacity="0.06" stroke="#7DD3FC" stroke-opacity="0.3" stroke-width="2"/><text x="640" y="340" text-anchor="middle" fill="#F8FAFC" font-family="Cairo, sans-serif" font-size="62" font-weight="700">مُجمِّع المنصات الاحترافي</text><text x="640" y="425" text-anchor="middle" fill="#BAE6FD" font-family="Tajawal, sans-serif" font-size="34">نشر موحد • معاينة ذكية • إنتاجية فائقة</text></svg>`
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#070B14"/><stop offset="55%" stop-color="#312E81"/><stop offset="100%" stop-color="#059669"/></linearGradient></defs><rect width="1280" height="720" fill="url(#g)"/><circle cx="1050" cy="140" r="210" fill="#818CF8" fill-opacity="0.18"/><circle cx="220" cy="600" r="240" fill="#34D399" fill-opacity="0.14"/><rect x="110" y="130" width="1060" height="460" rx="38" fill="#FFFFFF" fill-opacity="0.06" stroke="#A5B4FC" stroke-opacity="0.32" stroke-width="2"/><text x="640" y="340" text-anchor="middle" fill="#F8FAFC" font-family="Cairo, sans-serif" font-size="62" font-weight="700">مُجمِّع المنصات Studio Pro</text><text x="640" y="425" text-anchor="middle" fill="#A7F3D0" font-family="Tajawal, sans-serif" font-size="34">نشر موحد • 11 منصة • ذكاء اصطناعي متكامل</text></svg>`,
       ),
   },
   {
@@ -213,17 +293,17 @@ export const SANDBOX_SAMPLE_COVERS: { id: string; label: string; url: string; ra
     url:
       'data:image/svg+xml;utf8,' +
       encodeURIComponent(
-        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1280"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0B1E33"/><stop offset="55%" stop-color="#143D66"/><stop offset="100%" stop-color="#0369A1"/></linearGradient></defs><rect width="720" height="1280" fill="url(#g)"/><circle cx="360" cy="480" r="220" fill="#38BDF8" fill-opacity="0.18"/><rect x="70" y="380" width="580" height="420" rx="44" fill="#FFFFFF" fill-opacity="0.08" stroke="#7DD3FC" stroke-opacity="0.32" stroke-width="2"/><text x="360" y="565" text-anchor="middle" fill="#FFFFFF" font-family="Cairo, sans-serif" font-size="54" font-weight="700">3 أسرار للنمو السريع</text><text x="360" y="645" text-anchor="middle" fill="#BAE6FD" font-family="Tajawal, sans-serif" font-size="30">في 45 ثانية فقط</text></svg>`
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1280"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#070B14"/><stop offset="55%" stop-color="#3730A3"/><stop offset="100%" stop-color="#047857"/></linearGradient></defs><rect width="720" height="1280" fill="url(#g)"/><circle cx="360" cy="480" r="220" fill="#34D399" fill-opacity="0.18"/><rect x="70" y="380" width="580" height="420" rx="44" fill="#FFFFFF" fill-opacity="0.08" stroke="#A5B4FC" stroke-opacity="0.32" stroke-width="2"/><text x="360" y="565" text-anchor="middle" fill="#FFFFFF" font-family="Cairo, sans-serif" font-size="54" font-weight="700">3 أسرار للنمو السريع</text><text x="360" y="645" text-anchor="middle" fill="#A7F3D0" font-family="Tajawal, sans-serif" font-size="30">في 45 ثانية فقط</text></svg>`,
       ),
   },
   {
     id: 'cover-square-carousel',
-    label: 'غلاف كاروسيل لؤلؤي مربع 1:1',
-    ratio: '1:1',
+    label: 'غلاف كاروسيل 1:1 / 4:5',
+    ratio: '4:5',
     url:
       'data:image/svg+xml;utf8,' +
       encodeURIComponent(
-        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 900"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E0F2FE"/><stop offset="100%" stop-color="#F8FAFC"/></linearGradient></defs><rect width="900" height="900" fill="url(#g)"/><rect x="64" y="64" width="772" height="772" rx="48" fill="#0F2942"/><circle cx="720" cy="200" r="140" fill="#38BDF8" fill-opacity="0.2"/><text x="450" y="420" text-anchor="middle" fill="#F8FAFC" font-family="Cairo, sans-serif" font-size="54" font-weight="700">دليل المحتوى المتكامل</text><text x="450" y="505" text-anchor="middle" fill="#7DD3FC" font-family="Tajawal, sans-serif" font-size="32">اسحب لليمين لقراءة الخطوات</text></svg>`
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1125"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1E1B4B"/><stop offset="100%" stop-color="#065F46"/></linearGradient></defs><rect width="900" height="1125" fill="url(#g)"/><rect x="64" y="64" width="772" height="997" rx="48" fill="#0B1120" fill-opacity="0.55" stroke="#818CF8" stroke-opacity="0.35" stroke-width="2"/><circle cx="720" cy="200" r="140" fill="#34D399" fill-opacity="0.2"/><text x="450" y="520" text-anchor="middle" fill="#F8FAFC" font-family="Cairo, sans-serif" font-size="54" font-weight="700">دليل المحتوى المتكامل</text><text x="450" y="605" text-anchor="middle" fill="#A7F3D0" font-family="Tajawal, sans-serif" font-size="32">اسحب لليمين لقراءة الخطوات</text></svg>`,
       ),
   },
 ];
@@ -235,10 +315,10 @@ export const INITIAL_ACCOUNTS: AccountProfile[] = [
     handle: '@afaq.digital',
     role: 'القناة الرئيسية للتقنية وصناعة المحتوى',
     avatarInitials: 'آف',
-    accentColor: '#0284C7',
-    connectedPlatforms: ['youtube', 'facebook', 'instagram', 'tiktok', 'telegram'],
-    followersCount: 184500,
-    monthlyViews: 942000,
+    accentColor: '#4F46E5',
+    connectedPlatforms: ['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'telegram', 'threads', 'linkedin'],
+    followersCount: 214500,
+    monthlyViews: 1280000,
   },
   {
     id: 'acc-academy',
@@ -246,10 +326,10 @@ export const INITIAL_ACCOUNTS: AccountProfile[] = [
     handle: '@masar.academy',
     role: 'حساب الدورات والشروحات التعليمية',
     avatarInitials: 'مس',
-    accentColor: '#0F2942',
-    connectedPlatforms: ['youtube', 'instagram', 'facebook', 'x'],
-    followersCount: 67200,
-    monthlyViews: 318400,
+    accentColor: '#10B981',
+    connectedPlatforms: ['youtube', 'instagram', 'facebook', 'whatsapp', 'pinterest'],
+    followersCount: 84200,
+    monthlyViews: 418400,
   },
 ];
 
@@ -269,6 +349,7 @@ export function createInitialPosts(): PostRecord[] {
       caption:
         'في هذه الحلقة نشرح منهجية العمل الموحد لتحويل الفكرة الواحدة إلى فيديو يوتيوب، ومقطع ريلز، ومنشور تفاعلي متزامن مع الحفاظ على أعلى جودة.',
       contentType: 'long_video',
+      category: 'tech_ai',
       tone: 'educational',
       aspectRatio: '16:9',
       media: [
@@ -282,7 +363,7 @@ export function createInitialPosts(): PostRecord[] {
       ],
       thumbnailUrl: SANDBOX_SAMPLE_COVERS[0].url,
       hashtags: ['#صناعة_المحتوى', '#إنتاجية', '#يوتيوب'],
-      platforms: ['youtube', 'facebook', 'telegram'],
+      platforms: ['youtube', 'facebook', 'telegram', 'linkedin'],
       platformOverrides: {},
       mode: 'sandbox',
       status: 'published',
@@ -314,6 +395,14 @@ export function createInitialPosts(): PostRecord[] {
           retryCount: 0,
           updatedAt: isoRelativeDays(-2, 19, 30),
         },
+        {
+          platform: 'linkedin',
+          status: 'published',
+          formattedText: 'كيف تبني نظام نشر يومي لفرق المحتوى الحديثة...',
+          externalUrl: 'https://linkedin.com/feed/sandbox-1',
+          retryCount: 0,
+          updatedAt: isoRelativeDays(-2, 19, 30),
+        },
       ],
     },
     {
@@ -323,6 +412,7 @@ export function createInitialPosts(): PostRecord[] {
       caption:
         'الخطاف البصري في أول 3 ثوانٍ هو سر تضاعف المشاهدات في TikTok وInstagram Reels. طبّق هذه القاعدة في الفيديو القادم!',
       contentType: 'short_reel',
+      category: 'marketing_sales',
       tone: 'energetic',
       aspectRatio: '9:16',
       media: [
@@ -336,7 +426,7 @@ export function createInitialPosts(): PostRecord[] {
       ],
       thumbnailUrl: SANDBOX_SAMPLE_COVERS[1].url,
       hashtags: ['#ريلز', '#تيك_توك', '#نمو_الحسابات'],
-      platforms: ['tiktok', 'instagram', 'youtube', 'facebook'],
+      platforms: ['tiktok', 'instagram', 'youtube', 'facebook', 'threads'],
       platformOverrides: {},
       mode: 'sandbox',
       status: 'scheduled',
@@ -344,34 +434,11 @@ export function createInitialPosts(): PostRecord[] {
       createdAt: isoRelativeDays(-1, 14, 0),
       metrics: { views: 0, likes: 0, comments: 0, shares: 0 },
       deliveries: [
-        {
-          platform: 'tiktok',
-          status: 'scheduled',
-          formattedText: 'الخطاف البصري في أول 3 ثوانٍ هو سر تضاعف المشاهدات...',
-          retryCount: 0,
-          updatedAt: isoRelativeDays(-1, 14, 0),
-        },
-        {
-          platform: 'instagram',
-          status: 'scheduled',
-          formattedText: 'الخطاف البصري في أول 3 ثوانٍ هو سر تضاعف المشاهدات...',
-          retryCount: 0,
-          updatedAt: isoRelativeDays(-1, 14, 0),
-        },
-        {
-          platform: 'youtube',
-          status: 'scheduled',
-          formattedText: '3 أسرار تجعل المشاهد يكمل الفيديو للنهاية #Shorts',
-          retryCount: 0,
-          updatedAt: isoRelativeDays(-1, 14, 0),
-        },
-        {
-          platform: 'facebook',
-          status: 'scheduled',
-          formattedText: '3 أسرار تجعل المشاهد يكمل الفيديو للنهاية',
-          retryCount: 0,
-          updatedAt: isoRelativeDays(-1, 14, 0),
-        },
+        { platform: 'tiktok', status: 'scheduled', formattedText: 'الخطاف البصري في أول 3 ثوانٍ...', retryCount: 0, updatedAt: isoRelativeDays(-1, 14, 0) },
+        { platform: 'instagram', status: 'scheduled', formattedText: 'الخطاف البصري في أول 3 ثوانٍ...', retryCount: 0, updatedAt: isoRelativeDays(-1, 14, 0) },
+        { platform: 'youtube', status: 'scheduled', formattedText: '3 أسرار تجعل المشاهد يكمل الفيديو للنهاية #Shorts', retryCount: 0, updatedAt: isoRelativeDays(-1, 14, 0) },
+        { platform: 'facebook', status: 'scheduled', formattedText: '3 أسرار تجعل المشاهد يكمل الفيديو للنهاية', retryCount: 0, updatedAt: isoRelativeDays(-1, 14, 0) },
+        { platform: 'threads', status: 'scheduled', formattedText: 'الخطاف البصري في أول 3 ثوانٍ هو سر تضاعف المشاهدات...', retryCount: 0, updatedAt: isoRelativeDays(-1, 14, 0) },
       ],
     },
     {
@@ -381,23 +448,12 @@ export function createInitialPosts(): PostRecord[] {
       caption:
         'كيف تحول فكرة رئيسية واحدة إلى جدول متكامل يغطي كل المنصات بدون ضغط أو تكرار ممل.',
       contentType: 'carousel',
+      category: 'education',
       tone: 'professional',
-      aspectRatio: '1:1',
+      aspectRatio: '4:5',
       media: [
-        {
-          id: 'm-seed-3a',
-          name: 'شريحة-1.png',
-          kind: 'image',
-          url: SANDBOX_SAMPLE_COVERS[2].url,
-          sizeLabel: '1.2 MB',
-        },
-        {
-          id: 'm-seed-3b',
-          name: 'شريحة-2.png',
-          kind: 'image',
-          url: SANDBOX_SAMPLE_COVERS[0].url,
-          sizeLabel: '1.1 MB',
-        },
+        { id: 'm-seed-3a', name: 'شريحة-1.png', kind: 'image', url: SANDBOX_SAMPLE_COVERS[2].url, sizeLabel: '1.2 MB' },
+        { id: 'm-seed-3b', name: 'شريحة-2.png', kind: 'image', url: SANDBOX_SAMPLE_COVERS[0].url, sizeLabel: '1.1 MB' },
       ],
       thumbnailUrl: SANDBOX_SAMPLE_COVERS[2].url,
       hashtags: ['#كاروسيل', '#تسويق_رقمي', '#سوشيال_ميديا'],
@@ -442,12 +498,13 @@ export function createInitialPosts(): PostRecord[] {
         'مقال تفاعلي يجمع أفضل الأدوات المجانية والاحترافية لكتابة السكربت وتوليد الصور المصغرة بدقة عالية.',
       linkUrl: 'https://afaq.digital/ai-tools-2026',
       contentType: 'link',
+      category: 'tech_ai',
       tone: 'marketing',
       aspectRatio: '16:9',
       media: [],
       thumbnailUrl: SANDBOX_SAMPLE_COVERS[0].url,
       hashtags: ['#الذكاء_الاصطناعي', '#أدوات_رقمية'],
-      platforms: ['facebook', 'x', 'telegram'],
+      platforms: ['facebook', 'x', 'telegram', 'linkedin'],
       platformOverrides: {},
       mode: 'sandbox',
       status: 'scheduled',
@@ -455,27 +512,10 @@ export function createInitialPosts(): PostRecord[] {
       createdAt: isoRelativeDays(0, 9, 0),
       metrics: { views: 0, likes: 0, comments: 0, shares: 0 },
       deliveries: [
-        {
-          platform: 'facebook',
-          status: 'scheduled',
-          formattedText: 'ملخص أدوات الذكاء الاصطناعي لصناع المحتوى 2026',
-          retryCount: 0,
-          updatedAt: isoRelativeDays(0, 9, 0),
-        },
-        {
-          platform: 'x',
-          status: 'scheduled',
-          formattedText: 'ملخص أدوات الذكاء الاصطناعي لصناع المحتوى 2026 #الذكاء_الاصطناعي',
-          retryCount: 0,
-          updatedAt: isoRelativeDays(0, 9, 0),
-        },
-        {
-          platform: 'telegram',
-          status: 'scheduled',
-          formattedText: 'ملخص أدوات الذكاء الاصطناعي لصناع المحتوى 2026',
-          retryCount: 0,
-          updatedAt: isoRelativeDays(0, 9, 0),
-        },
+        { platform: 'facebook', status: 'scheduled', formattedText: 'ملخص أدوات الذكاء الاصطناعي لصناع المحتوى 2026', retryCount: 0, updatedAt: isoRelativeDays(0, 9, 0) },
+        { platform: 'x', status: 'scheduled', formattedText: 'ملخص أدوات الذكاء الاصطناعي لصناع المحتوى 2026 #الذكاء_الاصطناعي', retryCount: 0, updatedAt: isoRelativeDays(0, 9, 0) },
+        { platform: 'telegram', status: 'scheduled', formattedText: 'ملخص أدوات الذكاء الاصطناعي لصناع المحتوى 2026', retryCount: 0, updatedAt: isoRelativeDays(0, 9, 0) },
+        { platform: 'linkedin', status: 'scheduled', formattedText: 'ملخص أدوات الذكاء الاصطناعي لصناع المحتوى 2026', retryCount: 0, updatedAt: isoRelativeDays(0, 9, 0) },
       ],
     },
     {
@@ -485,20 +525,15 @@ export function createInitialPosts(): PostRecord[] {
       caption:
         'الدرس الافتتاحي للدورة الجديدة: كيف تصمم هوية بصرية متماسكة تجعل محتواك معروفاً من النظرة الأولى.',
       contentType: 'long_video',
+      category: 'education',
       tone: 'educational',
       aspectRatio: '16:9',
       media: [
-        {
-          id: 'm-seed-5',
-          name: 'الدرس-الأول.mp4',
-          kind: 'video',
-          url: SANDBOX_SAMPLE_COVERS[0].url,
-          sizeLabel: '62.0 MB',
-        },
+        { id: 'm-seed-5', name: 'الدرس-الأول.mp4', kind: 'video', url: SANDBOX_SAMPLE_COVERS[0].url, sizeLabel: '62.0 MB' },
       ],
       thumbnailUrl: SANDBOX_SAMPLE_COVERS[0].url,
       hashtags: ['#تعلم_بذكاء', '#تصميم', '#مهارات_المستقبل'],
-      platforms: ['youtube', 'facebook'],
+      platforms: ['youtube', 'facebook', 'whatsapp'],
       platformOverrides: {},
       mode: 'sandbox',
       status: 'published',
@@ -506,22 +541,9 @@ export function createInitialPosts(): PostRecord[] {
       createdAt: isoRelativeDays(-4, 15, 20),
       metrics: { views: 22900, likes: 1850, comments: 204, shares: 310 },
       deliveries: [
-        {
-          platform: 'youtube',
-          status: 'published',
-          formattedText: 'مقدمة مسار احتراف التصميم والمونتاج السريع',
-          externalUrl: 'https://youtube.com/watch?v=sandbox-academy-1',
-          retryCount: 0,
-          updatedAt: isoRelativeDays(-4, 16, 0),
-        },
-        {
-          platform: 'facebook',
-          status: 'published',
-          formattedText: 'الدرس الافتتاحي للدورة الجديدة...',
-          externalUrl: 'https://facebook.com/sandbox-academy-1',
-          retryCount: 0,
-          updatedAt: isoRelativeDays(-4, 16, 0),
-        },
+        { platform: 'youtube', status: 'published', formattedText: 'مقدمة مسار احتراف التصميم والمونتاج السريع', externalUrl: 'https://youtube.com/watch?v=sandbox-academy-1', retryCount: 0, updatedAt: isoRelativeDays(-4, 16, 0) },
+        { platform: 'facebook', status: 'published', formattedText: 'الدرس الافتتاحي للدورة الجديدة...', externalUrl: 'https://facebook.com/sandbox-academy-1', retryCount: 0, updatedAt: isoRelativeDays(-4, 16, 0) },
+        { platform: 'whatsapp', status: 'published', formattedText: 'إشعار الدرس الافتتاحي للدورة الجديدة', externalUrl: 'https://whatsapp.com/channel/sandbox-1', retryCount: 0, updatedAt: isoRelativeDays(-4, 16, 0) },
       ],
     },
   ];

@@ -29,6 +29,7 @@ export interface AppContextValue {
   activeAccountPosts: PostRecord[];
   hashtagSets: HashtagSet[];
   templates: PostTemplate[];
+  addPostTemplate: (template: Omit<PostTemplate, 'id'>) => PostTemplate;
   credentials: PlatformCredentials;
   hasGeminiKey: boolean;
   updateCredentials: (partial: Partial<PlatformCredentials>) => void;
@@ -40,6 +41,7 @@ export interface AppContextValue {
   addToast: (toast: Omit<ToastItem, 'id'>) => void;
   dismissToast: (id: string) => void;
   addHashtagSet: (name: string, category: string, tags: string[]) => HashtagSet;
+  saveDraftPost: (draft: PostDraftInput) => PostRecord;
   publishOrSchedulePost: (
     draft: PostDraftInput,
     options?: {

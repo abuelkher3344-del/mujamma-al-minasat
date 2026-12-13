@@ -1,6 +1,8 @@
 import { PLATFORM_SPECS } from '../constants/platforms';
 import {
+  AccountProfile,
   AppMode,
+  ConnectionStatusBadge,
   PlatformCredentials,
   PlatformDelivery,
   PlatformId,
@@ -34,7 +36,7 @@ export function getEffectivePlatformText(
     };
   }
 
-  if (platformId === 'x') {
+  if (platformId === 'x' || platformId === 'threads') {
     const pieces = [baseTitle || baseCaption, draft.linkUrl ?? '', tagLine].filter(Boolean);
     const joined = pieces.join(' — ');
     const trimmed = joined.length > spec.captionLimit ? `${joined.slice(0, spec.captionLimit - 1)}…` : joined;
@@ -151,7 +153,30 @@ export function hasLiveCredentialsForPlatform(
       return Boolean(credentials.snapchatClientId?.trim());
     case 'telegram':
       return Boolean(credentials.telegramBotToken?.trim() && credentials.telegramChannelId?.trim());
+    case 'whatsapp':
+      return Boolean(credentials.whatsappPhoneId?.trim() && credentials.whatsappAccessToken?.trim());
+    case 'linkedin':
+      return Boolean(credentials.linkedinClientId?.trim() && credentials.linkedinAccessToken?.trim());
+    case 'threads':
+      return Boolean(credentials.threadsAppId?.trim() && credentials.threadsAccessToken?.trim());
+    case 'pinterest':
+      return Boolean(credentials.pinterestAppId?.trim() && credentials.pinterestAccessToken?.trim());
   }
+}
+
+export function getPlatformConnectionStatus(
+  platform: PlatformId,
+  account: AccountProfile,
+  mode: AppMode,
+  credentials: PlatformCredentials,
+): ConnectionStatusBadge {
+  if (hasLiveCredentialsForPlatform(platform, credentials)) {
+    return 'connected';
+  }
+  if (mode === 'sandbox' && account.connectedPlatforms.includes(platform)) {
+    return 'demo';
+  }
+  return 'disconnected';
 }
 
 async function withRetry<T>(
