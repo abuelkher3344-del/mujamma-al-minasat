@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { BarChart3, Globe2, Heart, MessageSquare, TrendingUp, Users } from 'lucide-react';
+import { Download, BarChart3, Globe2, Heart, MessageSquare, TrendingUp, Users } from 'lucide-react';
 import { PLATFORM_ORDER, PLATFORM_SPECS, getFormatLabel } from '../../constants/platforms';
 import { useApp } from '../../context/appContextStore';
 import {
@@ -20,7 +20,7 @@ import { PlatformChip } from '../ui/BrandIcons';
 type AnalyticsTab = 'overview' | 'demographics' | 'content' | 'website';
 
 export const AnalyticsView: React.FC = () => {
-  const { activeAccount } = useApp();
+  const { activeAccount, addToast } = useApp();
   const [selectedPlatform, setSelectedPlatform] = useState<PlatformId | 'all'>('all');
   const [rangeDays, setRangeDays] = useState<7 | 30 | 90>(30);
   const [subTab, setSubTab] = useState<AnalyticsTab>('overview');
@@ -30,6 +30,29 @@ export const AnalyticsView: React.FC = () => {
     [selectedPlatform, rangeDays, activeAccount.id],
   );
   const web = useMemo(() => getWebsiteAnalytics(rangeDays), [rangeDays]);
+
+  const handleExportCsv = () => {
+    const rows = [
+      ['المحتوى', 'المنصة', 'المشاهدات', 'الإعجابات', 'التعليقات', 'معدل التفاعل (%)'],
+      ...data.topContent.map((item) => [
+        `"${item.title.replace(/"/g, '""')}"`,
+        PLATFORM_SPECS[item.platform].nameAr,
+        String(item.views),
+        String(item.likes),
+        String(item.comments),
+        item.engagementRate.toFixed(2),
+      ]),
+    ];
+    const csv = '\uFEFF' + rows.map((r) => r.join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `mujamma-analytics-${selectedPlatform}-${rangeDays}d.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    addToast({ type: 'success', title: 'تم تصدير تقرير التحليلات (CSV)' });
+  };
 
   return (
     <div className="space-y-6">
@@ -45,22 +68,32 @@ export const AnalyticsView: React.FC = () => {
             </p>
           </div>
 
-          {/* Date Range */}
-          <div className="inline-flex rounded-2xl border border-slate-200/80 bg-slate-100/80 p-1 dark:border-slate-800 dark:bg-slate-900">
-            {([7, 30, 90] as const).map((d) => (
-              <button
-                key={d}
-                type="button"
-                onClick={() => setRangeDays(d)}
-                className={`rounded-xl px-3 py-1.5 text-xs font-extrabold transition ${
-                  rangeDays === d
-                    ? 'bg-indigo-600 text-white shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                }`}
-              >
-                {d} يوماً
-              </button>
-            ))}
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Date Range */}
+            <div className="inline-flex rounded-2xl border border-slate-200/80 bg-slate-100/80 p-1 dark:border-slate-800 dark:bg-slate-900">
+              {([7, 30, 90] as const).map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  onClick={() => setRangeDays(d)}
+                  className={`rounded-xl px-3 py-1.5 text-xs font-extrabold transition ${
+                    rangeDays === d
+                      ? 'bg-indigo-600 text-white shadow-sm'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                  }`}
+                >
+                  {d} يوماً
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={handleExportCsv}
+              className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-extrabold text-slate-700 shadow-sm transition hover:border-indigo-400 hover:text-indigo-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span>تصدير CSV</span>
+            </button>
           </div>
         </div>
 

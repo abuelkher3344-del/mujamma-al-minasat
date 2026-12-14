@@ -27,20 +27,31 @@ npm.cmd run verify
 
 ---
 
-## 3. النشر على GitHub Pages ثم التحويل إلى تطبيق أندرويد (TWA / `.aab`)
-1. تأكد أن `git status` نظيف وأن `git ls-files` لا يحتوي إطلاقاً على `security_keys/` أو `.env` أو `*.jks`.
-2. أنشئ مستودعاً على GitHub (مثلاً `mujamma-al-minasat`) وارفع إليه فرع `main`.
-3. انشر محتويات مجلد `dist/` (أو عبر GitHub Actions Pages) بحيث يصبح الرابط متاحاً عبر HTTPS مع ملفات:
-   - `manifest.json`
-   - `sw.js`
-   - `.well-known/assetlinks.json`
-   - `privacy-policy.html`
-4. استخدم أداة **Bubblewrap** لتحويل PWA إلى حزمة Android App Bundle (`.aab`):
+## 3. النشر على الويب (GitHub Pages وموقع أبو الخير للتقنية)
+1. تأكد أن المستودع نظيف ولا يحتوي إطلاقاً على `security_keys/` أو `.env` أو `*.jks`.
+2. **النشر التلقائي عبر GitHub Pages:**
+   - تم تجهيز ملف `.github/workflows/deploy-pages.yml` ليعمل تلقائياً عند الدفع إلى فرع `main`، حيث ينفّذ `npm run verify` ثم ينشر مجلد `dist/`.
+   - بفضل إعداد `base: './'` في `vite.config.ts`، تعمل جميع المسارات والأصول (`manifest.json`, `sw.js`, `icons/`) بسلاسة سواء على نطاق جذري أو مسار فرعي مثل `https://abuelkher3344-del.github.io/mujamma-al-minasat/`.
+3. **الربط والرفع على موقع أبو الخير للتقنية:**
+   - **الطريقة الأولى (استضافة مباشرة):** ارفع محتويات مجلد `dist/` بالكامل إلى المجلد المخصص في استضافة موقع أبو الخير للتقنية (مثلاً `/mujamma-al-minasat/` أو نطاق فرعي مثل `app.abuelkher-tech...`).
+   - **الطريقة الثانية (ربط نطاق مخصص مع GitHub Pages):** أضف ملف `CNAME` في `public/CNAME` يحتوي النطاق الفرعي المربوط بموقع أبو الخير للتقنية مع سجل DNS من نوع `CNAME` يشير إلى `abuelkher3344-del.github.io`.
+   - تأكد من توفر هذه الملفات عبر HTTPS:
+     - `manifest.json`
+     - `sw.js`
+     - `.well-known/assetlinks.json`
+     - `privacy-policy.html`
+
+---
+
+## 4. إخراج نسخة الموبايل (PWA / Android TWA `.aab`)
+1. **تطبيق ويب تقدمي (PWA):** يعمل مباشرة على أندرويد وآيفون عبر المتصفح مع خيار "إضافة إلى الشاشة الرئيسية" ودعم العمل دون اتصال عبر `public/sw.js`.
+2. **حزمة أندرويد للمتجر (TWA / `.aab`) عبر Bubblewrap:**
    ```powershell
-   bubblewrap.cmd init --manifest=https://<username>.github.io/mujamma-al-minasat/manifest.json
+   bubblewrap.cmd init --manifest=https://abuelkher3344-del.github.io/mujamma-al-minasat/manifest.json
    bubblewrap.cmd build
    ```
    مع الإشارة إلى مفتاح التوقيع المحلي `D:\MujammaAlMinasat_App\security_keys\keystore.jks` والاسم المستعار `mujamma_alminasat`.
+3. **في حال الرغبة بغلاف Capacitor لاحقاً:** البنية جاهزة عبر `dist/` ويمكن تهيئته مباشرة بـ `npx cap init` مع `webDir: "dist"`.
 
 ---
 

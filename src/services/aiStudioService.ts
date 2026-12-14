@@ -894,3 +894,46 @@ export async function verifyGeminiConnection(
     };
   }
 }
+
+export async function generateSmartInboxReplies(params: {
+  authorName: string;
+  platformName: string;
+  kind: 'dm' | 'comment';
+  lastMessage: string;
+  postTitle?: string;
+  geminiApiKey?: string;
+}): Promise<string[]> {
+  const fallback = [
+    `أهلاً بك ${params.authorName}، يسعدنا تواصلك معنا عبر ${params.platformName}! ${params.kind === 'dm' ? 'تم استلام رسالتك وسنوافيك بالتفاصيل كاملة حالاً.' : 'شكراً لتفاعلك الجميل، رأيك يهمنا جداً.'}`,
+    `مرحباً ${params.authorName} 🌟 شكراً لتواصلك${params.postTitle ? ` بخصوص "${params.postTitle}"` : ''}. تواصل معنا بأي استفسار إضافي وسنخدمك فوراً.`,
+    `حياك الله ${params.authorName}! تم تسجيل طلبك بنجاح، هل تفضل استلام التفاصيل هنا أم عبر رابط الموقع الرسمي؟`,
+  ];
+
+  const cleanKey = params.geminiApiKey?.trim();
+  if (!cleanKey) {
+    return fallback;
+  }
+
+  try {
+    const ai = new GoogleGenAI({ apiKey: cleanKey });
+    const interaction = await ai.interactions.create({
+      model: 'gemini-4-hydrogen',
+      input: `اكتب 3 ردود عربية احترافية ومختصرة (كل رد في سطر منفصل بدون ترقيم) للرد على ${params.kind === 'dm' ? 'رسالة خاصة' : 'تعليق'} من "${params.authorName}" على منصة ${params.platformName}${params.postTitle ? ` بخصوص "${params.postTitle}"` : ''}.\nنص الرسالة: "${params.lastMessage}"\nاجعل الردود ودودة، عملية، ومناسبة لخدمة العملاء.`,
+      store: false,
+    });
+    const text = extractTextFromInteraction(
+      interaction as unknown as {
+        output_text?: string | null;
+        steps?: Array<{ type?: string; content?: Array<{ type?: string; text?: string }> }>;
+      },
+    );
+    const lines = text
+      .split(/\r?\n/)
+      .map((l) => l.replace(/^[\d\-*•.)\s]+/, '').trim())
+      .filter((l) => l.length > 8)
+      .slice(0, 3);
+    return lines.length > 0 ? lines : fallback;
+  } catch {
+    return fallback;
+  }
+}

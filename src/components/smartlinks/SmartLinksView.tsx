@@ -148,7 +148,7 @@ export const SmartLinksView: React.FC = () => {
                   {item.platform && <PlatformChip platform={item.platform} size="sm" />}
                   <div className="min-w-0">
                     <p className="truncate text-xs font-extrabold">{item.label}</p>
-                    <p className="truncate text-[11px] text-slate-400" dir="ltr">{item.url}</p>
+                    <p className="truncate text-[11px] text-slate-500 dark:text-slate-400" dir="ltr">{item.url}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
@@ -207,6 +207,14 @@ export const SmartLinksView: React.FC = () => {
                       href={l.url}
                       target="_blank"
                       rel="noreferrer"
+                      onClick={() =>
+                        updateSmartLinkPage({
+                          ...smartLinkPage,
+                          links: smartLinkPage.links.map((item) =>
+                            item.id === l.id ? { ...item, clicks: item.clicks + 1 } : item,
+                          ),
+                        })
+                      }
                       className="flex items-center justify-between rounded-2xl bg-white/15 px-3.5 py-2.5 text-xs font-bold backdrop-blur-md transition hover:bg-white/25"
                     >
                       <span className="truncate">{l.label}</span>

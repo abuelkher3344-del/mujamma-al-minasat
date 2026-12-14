@@ -56,8 +56,8 @@ export const AreaLineChart: React.FC<{
           const val = maxVal - t * span;
           return (
             <g key={t}>
-              <line x1={padL} y1={y} x2={w - padR} y2={y} className="stroke-slate-200/70 dark:stroke-slate-800" strokeDasharray="3 3" />
-              <text x={padL - 6} y={y + 3} textAnchor="end" className="fill-slate-400 text-[10px]">
+              <line x1={padL} y1={y} x2={w - padR} y2={y} className="stroke-slate-200 dark:stroke-slate-800" strokeDasharray="3 3" />
+              <text x={padL - 6} y={y + 3} textAnchor="end" className="fill-slate-600 text-[10px] font-medium dark:fill-slate-400">
                 {formatCompact(val)}
               </text>
             </g>
@@ -86,7 +86,7 @@ export const AreaLineChart: React.FC<{
         {labels.map((lbl, i) => {
           if (i % labelStep !== 0 && i !== labels.length - 1) return null;
           return (
-            <text key={i} x={xAt(i)} y={h - 6} textAnchor="middle" className="fill-slate-400 text-[10px]">
+            <text key={i} x={xAt(i)} y={h - 6} textAnchor="middle" className="fill-slate-600 text-[10px] font-medium dark:fill-slate-400">
               {lbl}
             </text>
           );
@@ -215,7 +215,7 @@ export const DonutChart: React.FC<{
               </span>
             )}
             {centerLabel && (
-              <span className="text-[10px] font-bold text-slate-400">{centerLabel}</span>
+              <span className="text-[10px] font-bold text-slate-600 dark:text-slate-400">{centerLabel}</span>
             )}
           </div>
         )}
@@ -278,7 +278,7 @@ const SLOTS_AR = ['12ص', '3ص', '6ص', '9ص', '12م', '3م', '6م', '9م'];
 export const BestTimeHeatmap: React.FC<{ matrix: number[][] }> = ({ matrix }) => (
   <div className="overflow-x-auto">
     <div className="min-w-[420px]">
-      <div className="mb-1.5 grid grid-cols-[64px_repeat(8,1fr)] gap-1 text-center text-[10px] font-bold text-slate-400">
+      <div className="mb-1.5 grid grid-cols-[64px_repeat(8,1fr)] gap-1 text-center text-[10px] font-bold text-slate-600 dark:text-slate-400">
         <span />
         {SLOTS_AR.map((s) => (
           <span key={s}>{s}</span>
@@ -287,12 +287,12 @@ export const BestTimeHeatmap: React.FC<{ matrix: number[][] }> = ({ matrix }) =>
       <div className="space-y-1">
         {matrix.map((row, d) => (
           <div key={d} className="grid grid-cols-[64px_repeat(8,1fr)] items-center gap-1">
-            <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300">{DAYS_AR[d]}</span>
+            <span className="text-[11px] font-bold text-slate-700 dark:text-slate-300">{DAYS_AR[d]}</span>
             {row.map((val, s) => (
               <div
                 key={s}
                 title={`${DAYS_AR[d]} ${SLOTS_AR[s]} — تفاعل ${Math.round(val * 100)}%`}
-                className="h-6 rounded-md transition"
+                className="h-6 rounded-md ring-1 ring-inset ring-indigo-500/10 transition dark:ring-white/5"
                 style={{
                   backgroundColor: `rgba(99, 102, 241, ${(0.12 + val * 0.85).toFixed(2)})`,
                 }}

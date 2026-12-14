@@ -3,6 +3,7 @@ import {
   BookmarkPlus,
   Check,
   Clock,
+  Code2,
   Copy,
   FileCheck2,
   FileText,
@@ -46,8 +47,9 @@ import {
 } from '../../types';
 import { SmartDropdown } from '../ui/SmartDropdown';
 import { ThumbnailStudio } from './ThumbnailStudio';
+import { CodeArchitectureHelper } from './CodeArchitectureHelper';
 
-type StudioTabId = 'script' | 'thumbnail' | 'repurpose';
+type StudioTabId = 'script' | 'thumbnail' | 'repurpose' | 'architecture';
 
 export const AIStudioView: React.FC = () => {
   const {
@@ -396,9 +398,24 @@ export const AIStudioView: React.FC = () => {
               <Repeat className="h-4 w-4" />
               <span>إعادة التدوير الذكي</span>
             </button>
+
+            <button
+              type="button"
+              onClick={() => setStudioTab('architecture')}
+              className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-extrabold transition ${
+                studioTab === 'architecture'
+                  ? 'studio-gradient-btn'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+              }`}
+            >
+              <Code2 className="h-4 w-4" />
+              <span>أدوات الكود والـ API</span>
+            </button>
           </div>
         </div>
       </section>
+
+      {studioTab === 'architecture' && <CodeArchitectureHelper />}
 
       {studioTab === 'thumbnail' && (
         <ThumbnailStudio

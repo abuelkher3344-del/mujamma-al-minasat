@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import {
   CheckCheck,
   Inbox,
+  Loader2,
   MailOpen,
   MessageCircle,
   Search,
@@ -10,6 +11,7 @@ import {
 } from 'lucide-react';
 import { PLATFORM_ORDER, PLATFORM_SPECS } from '../../constants/platforms';
 import { useApp } from '../../context/appContextStore';
+import { generateSmartInboxReplies } from '../../services/aiStudioService';
 import {
   QUICK_REPLY_TEMPLATES,
   generateReplySuggestions,
@@ -25,6 +27,8 @@ export const UnifiedInboxView: React.FC<{ lockedPlatform?: PlatformId }> = ({ lo
     toggleThreadResolved,
     markThreadRead,
     unreadInboxCount,
+    credentials,
+    addToast,
   } = useApp();
 
   const [platformFilter, setPlatformFilter] = useState<PlatformId | 'all'>(lockedPlatform ?? 'all');
@@ -33,6 +37,8 @@ export const UnifiedInboxView: React.FC<{ lockedPlatform?: PlatformId }> = ({ lo
   const [query, setQuery] = useState('');
   const [selectedId, setSelectedId] = useState<string>(() => inboxThreads[0]?.id ?? '');
   const [replyText, setReplyText] = useState('');
+  const [aiCustomReplies, setAiCustomReplies] = useState<Record<string, string[]>>({});
+  const [generatingAiReply, setGeneratingAiReply] = useState(false);
 
   const effectivePlatform = lockedPlatform ?? platformFilter;
 
@@ -56,10 +62,30 @@ export const UnifiedInboxView: React.FC<{ lockedPlatform?: PlatformId }> = ({ lo
     [filteredThreads, selectedId],
   );
 
-  const aiSuggestions = useMemo(
-    () => (activeThread ? generateReplySuggestions(activeThread) : []),
-    [activeThread],
-  );
+  const aiSuggestions = useMemo(() => {
+    if (!activeThread) return [];
+    return aiCustomReplies[activeThread.id] ?? generateReplySuggestions(activeThread);
+  }, [activeThread, aiCustomReplies]);
+
+  const handleGenerateAiReplies = async () => {
+    if (!activeThread) return;
+    setGeneratingAiReply(true);
+    try {
+      const lastMsg = activeThread.messages[activeThread.messages.length - 1]?.text ?? '';
+      const replies = await generateSmartInboxReplies({
+        authorName: activeThread.authorName,
+        platformName: PLATFORM_SPECS[activeThread.platform].nameAr,
+        kind: activeThread.kind,
+        lastMessage: lastMsg,
+        postTitle: activeThread.postTitle,
+        geminiApiKey: credentials.geminiApiKey,
+      });
+      setAiCustomReplies((prev) => ({ ...prev, [activeThread.id]: replies }));
+      addToast({ type: 'success', title: 'تم توليد ردود ذكية مخصصة للمحادثة' });
+    } finally {
+      setGeneratingAiReply(false);
+    }
+  };
 
   const handleSelectThread = (id: string) => {
     setSelectedId(id);
@@ -306,10 +332,25 @@ export const UnifiedInboxView: React.FC<{ lockedPlatform?: PlatformId }> = ({ lo
               {/* AI Suggestions + Quick Replies + Input */}
               <div className="space-y-3 border-t border-slate-200/70 pt-3 dark:border-slate-800">
                 <div>
-                  <p className="mb-1.5 flex items-center gap-1.5 text-[11px] font-extrabold text-indigo-600 dark:text-indigo-300">
-                    <Sparkles className="h-3.5 w-3.5" />
-                    <span>اقتراحات رد ذكية</span>
-                  </p>
+                  <div className="mb-1.5 flex items-center justify-between gap-2">
+                    <p className="flex items-center gap-1.5 text-[11px] font-extrabold text-indigo-700 dark:text-indigo-300">
+                      <Sparkles className="h-3.5 w-3.5" />
+                      <span>اقتراحات رد ذكية</span>
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => void handleGenerateAiReplies()}
+                      disabled={generatingAiReply}
+                      className="inline-flex items-center gap-1 rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-1 text-[11px] font-extrabold text-indigo-700 transition hover:bg-indigo-500/20 disabled:opacity-60 dark:text-indigo-300"
+                    >
+                      {generatingAiReply ? (
+                        <Loader2 className="h-3 w-3 animate-spin" />
+                      ) : (
+                        <Sparkles className="h-3 w-3" />
+                      )}
+                      <span>توليد بالـ AI</span>
+                    </button>
+                  </div>
                   <div className="flex flex-wrap gap-1.5">
                     {aiSuggestions.map((sug, i) => (
                       <button

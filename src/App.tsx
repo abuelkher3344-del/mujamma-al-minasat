@@ -1,23 +1,69 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { AppProvider } from './context/AppContext';
 import { useApp } from './context/appContextStore';
 import { AppShell } from './components/layout/AppShell';
-import { SignInModal } from './components/auth/SignInModal';
-import { SummaryView } from './components/dashboard/SummaryView';
-import { AnalyticsView } from './components/analytics/AnalyticsView';
-import { UnifiedInboxView } from './components/inbox/UnifiedInboxView';
-import { ContentCalendar } from './components/calendar/ContentCalendar';
-import { UnifiedPublisher } from './components/publisher/UnifiedPublisher';
-import { YouTubeStudioView } from './components/platforms/YouTubeStudioView';
-import { MetaSuiteView } from './components/platforms/MetaSuiteView';
-import { PlatformWorkspaceView } from './components/platforms/PlatformWorkspaceView';
-import { WebsitesView } from './components/platforms/WebsitesView';
-import { AIStudioView } from './components/studio/AIStudioView';
-import { SmartLinksView } from './components/smartlinks/SmartLinksView';
-import { AdsManagerView } from './components/ads/AdsManagerView';
-import { ConnectionsView } from './components/settings/ConnectionsView';
-import { SettingsView } from './components/settings/SettingsView';
 import { ToastContainer } from './components/ui/ToastContainer';
+
+const SignInModal = lazy(() =>
+  import('./components/auth/SignInModal').then((m) => ({ default: m.SignInModal })),
+);
+const SummaryView = lazy(() =>
+  import('./components/dashboard/SummaryView').then((m) => ({ default: m.SummaryView })),
+);
+const AnalyticsView = lazy(() =>
+  import('./components/analytics/AnalyticsView').then((m) => ({ default: m.AnalyticsView })),
+);
+const UnifiedInboxView = lazy(() =>
+  import('./components/inbox/UnifiedInboxView').then((m) => ({ default: m.UnifiedInboxView })),
+);
+const ContentCalendar = lazy(() =>
+  import('./components/calendar/ContentCalendar').then((m) => ({ default: m.ContentCalendar })),
+);
+const UnifiedPublisher = lazy(() =>
+  import('./components/publisher/UnifiedPublisher').then((m) => ({ default: m.UnifiedPublisher })),
+);
+const YouTubeStudioView = lazy(() =>
+  import('./components/platforms/YouTubeStudioView').then((m) => ({ default: m.YouTubeStudioView })),
+);
+const MetaSuiteView = lazy(() =>
+  import('./components/platforms/MetaSuiteView').then((m) => ({ default: m.MetaSuiteView })),
+);
+const PlatformWorkspaceView = lazy(() =>
+  import('./components/platforms/PlatformWorkspaceView').then((m) => ({
+    default: m.PlatformWorkspaceView,
+  })),
+);
+const WebsitesView = lazy(() =>
+  import('./components/platforms/WebsitesView').then((m) => ({ default: m.WebsitesView })),
+);
+const AIStudioView = lazy(() =>
+  import('./components/studio/AIStudioView').then((m) => ({ default: m.AIStudioView })),
+);
+const SmartLinksView = lazy(() =>
+  import('./components/smartlinks/SmartLinksView').then((m) => ({ default: m.SmartLinksView })),
+);
+const AdsManagerView = lazy(() =>
+  import('./components/ads/AdsManagerView').then((m) => ({ default: m.AdsManagerView })),
+);
+const ConnectionsView = lazy(() =>
+  import('./components/settings/ConnectionsView').then((m) => ({ default: m.ConnectionsView })),
+);
+const SettingsView = lazy(() =>
+  import('./components/settings/SettingsView').then((m) => ({ default: m.SettingsView })),
+);
+
+const ViewFallback: React.FC = () => (
+  <div className="space-y-4 animate-pulse" aria-busy="true" aria-label="جاري تحميل القسم">
+    <div className="glass-panel h-28 rounded-3xl" />
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="glass-panel h-24 rounded-3xl" />
+      <div className="glass-panel h-24 rounded-3xl" />
+      <div className="glass-panel h-24 rounded-3xl" />
+      <div className="glass-panel h-24 rounded-3xl" />
+    </div>
+    <div className="glass-panel h-64 rounded-3xl" />
+  </div>
+);
 
 const ActiveView: React.FC = () => {
   const { activeTab, activePlatform } = useApp();
@@ -58,9 +104,13 @@ export function App() {
   return (
     <AppProvider>
       <AppShell>
-        <ActiveView />
+        <Suspense fallback={<ViewFallback />}>
+          <ActiveView />
+        </Suspense>
       </AppShell>
-      <SignInModal />
+      <Suspense fallback={null}>
+        <SignInModal />
+      </Suspense>
       <ToastContainer />
     </AppProvider>
   );
