@@ -1,5 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ALL_OUR_PLATFORM_IDS, DEFAULT_PLATFORM_URLS } from '../constants/ourPlatforms';
+import {
+  CustomPlatformLink,
+  DEMO_PLATFORM_LINKS,
+  parseCustomPlatformLinksJson,
+} from '../constants/platformLinks';
 import {
   createAllDefaultPlatformSettings,
   PLATFORM_ORDER,
@@ -131,10 +135,7 @@ function getInitialCredentials(): PlatformCredentials {
     websiteApiToken: saved.websiteApiToken || '',
     gbpLocationId: saved.gbpLocationId || '',
     gbpAccessToken: saved.gbpAccessToken || '',
-    platformUrls: {
-      ...DEFAULT_PLATFORM_URLS,
-      ...(saved.platformUrls || {}),
-    },
+    platformUrls: saved.platformUrls || {},
   };
 }
 
@@ -198,8 +199,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
   const [credentials, setCredentials] = useState<PlatformCredentials>(() => getInitialCredentials());
   const [composerPrefill, setComposerPrefill] = useState<ComposerPrefill | null>(null);
+  const [platformLinks, setPlatformLinks] = useState<CustomPlatformLink[]>(() => {
+    const saved = readStorage<CustomPlatformLink[] | null>('custom_platform_links_v1', null);
+    return Array.isArray(saved) ? saved : DEMO_PLATFORM_LINKS;
+  });
+  const [platformLinksSource, setPlatformLinksSource] = useState<'demo' | 'custom'>(() => {
+    const saved = readStorage<string>('custom_platform_links_source_v1', 'demo');
+    return saved === 'custom' ? 'custom' : 'demo';
+  });
   const [newPostModalOpen, setNewPostModalOpen] = useState(false);
-  const [newPostModalTargets, setNewPostModalTargets] = useState<string[]>(ALL_OUR_PLATFORM_IDS);
+  const [newPostModalTargets, setNewPostModalTargets] = useState<string[]>(() =>
+    DEMO_PLATFORM_LINKS.map((item) => item.id),
+  );
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
   // Inbox, Ads, SmartLinks, YouTube
@@ -210,7 +221,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     readStorage<AdCampaign[]>('ad_campaigns', createSeedCampaigns()),
   );
   const [smartLinkPage, setSmartLinkPage] = useState<SmartLinkPage>(() =>
-    readStorage<SmartLinkPage>('smartlink_page', createSeedSmartLinks(INITIAL_ACCOUNTS[0].handle)),
+    readStorage<SmartLinkPage>('smartlink_page_v2', createSeedSmartLinks(INITIAL_ACCOUNTS[0].handle)),
   );
   const [youtubeVideos, setYoutubeVideos] = useState<YouTubeVideo[]>(() =>
     readStorage<YouTubeVideo[]>('youtube_videos', createSeedYouTubeVideos()),
@@ -276,8 +287,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [adCampaigns]);
 
   useEffect(() => {
-    writeStorage('smartlink_page', smartLinkPage);
+    writeStorage('smartlink_page_v2', smartLinkPage);
   }, [smartLinkPage]);
+
+  useEffect(() => {
+    writeStorage('custom_platform_links_v1', platformLinks);
+  }, [platformLinks]);
+
+  useEffect(() => {
+    writeStorage('custom_platform_links_source_v1', platformLinksSource);
+  }, [platformLinksSource]);
 
   useEffect(() => {
     writeStorage('youtube_videos', youtubeVideos);
@@ -600,12 +619,72 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setComposerPrefill(null);
   }, []);
 
-  const openNewPostModal = useCallback((targetIds?: string[]) => {
-    setNewPostModalTargets(
-      targetIds && targetIds.length > 0 ? targetIds : ALL_OUR_PLATFORM_IDS,
-    );
-    setNewPostModalOpen(true);
-  }, []);
+  const importPlatformLinksJson = useCallback(
+    (rawJson: string): { ok: boolean; count: number; message: string } => {
+      const result = parseCustomPlatformLinksJson(rawJson);
+      if (!result.ok) {
+        addToast({ type: 'error', title: 'تعذر استيراد الملف', message: result.message });
+        return { ok: false, count: 0, message: result.message };
+      }
+      setPlatformLinks(result.links);
+      setPlatformLinksSource('custom');
+      addToast({
+        type: 'success',
+        title: `تم استيراد ${result.links.length} رابطاً محلياً`,
+        message: 'حُفظت في متصفحك فقط (localStorage) ولن تُرفع إلى الإنترنت أو GitHub.',
+      });
+      return { ok: true, count: result.links.length, message: result.message };
+    },
+    [addToast],
+  );
+
+  const addPlatformLink = useCallback(
+    (link: Omit<CustomPlatformLink, 'id'>) => {
+      const created: CustomPlatformLink = {
+        ...link,
+        id: `custom-${link.platform}-${Date.now()}`,
+      };
+      setPlatformLinks((prev) => [created, ...prev]);
+      setPlatformLinksSource('custom');
+      addToast({ type: 'success', title: `تمت إضافة "${created.title}" محلياً` });
+    },
+    [addToast],
+  );
+
+  const removePlatformLink = useCallback(
+    (id: string) => {
+      setPlatformLinks((prev) => prev.filter((item) => item.id !== id));
+      setPlatformLinksSource('custom');
+      addToast({ type: 'info', title: 'تم حذف الرابط من القائمة المحلية' });
+    },
+    [addToast],
+  );
+
+  const clearPlatformLinks = useCallback(() => {
+    setPlatformLinks([]);
+    setPlatformLinksSource('custom');
+    addToast({
+      type: 'info',
+      title: 'تم إفراغ قائمة الروابط',
+      message: 'يمكنك استيراد ملف JSON محلي أو استعادة القائمة التجريبية في أي وقت.',
+    });
+  }, [addToast]);
+
+  const resetDemoPlatformLinks = useCallback(() => {
+    setPlatformLinks(DEMO_PLATFORM_LINKS);
+    setPlatformLinksSource('demo');
+    addToast({ type: 'info', title: 'تمت استعادة القائمة التجريبية العامة' });
+  }, [addToast]);
+
+  const openNewPostModal = useCallback(
+    (targetIds?: string[]) => {
+      setNewPostModalTargets(
+        targetIds && targetIds.length > 0 ? targetIds : platformLinks.map((item) => item.id),
+      );
+      setNewPostModalOpen(true);
+    },
+    [platformLinks],
+  );
 
   const closeNewPostModal = useCallback(() => {
     setNewPostModalOpen(false);
@@ -991,6 +1070,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setInboxThreads(createSeedInboxThreads());
     setAdCampaigns(createSeedCampaigns());
     setSmartLinkPage(createSeedSmartLinks(INITIAL_ACCOUNTS[0].handle));
+    setPlatformLinks(DEMO_PLATFORM_LINKS);
+    setPlatformLinksSource('demo');
     setYoutubeVideos(createSeedYouTubeVideos());
     addToast({
       type: 'info',
@@ -1042,6 +1123,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     composerPrefill,
     clearComposerPrefill,
     openPublisherWithPrefill,
+    platformLinks,
+    platformLinksSource,
+    importPlatformLinksJson,
+    addPlatformLink,
+    removePlatformLink,
+    clearPlatformLinks,
+    resetDemoPlatformLinks,
     newPostModalOpen,
     newPostModalTargets,
     openNewPostModal,

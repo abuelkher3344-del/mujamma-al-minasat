@@ -93,7 +93,7 @@ export const UnifiedPublisher: React.FC = () => {
   const [caption, setCaption] = useState(() => composerPrefill?.caption ?? '');
   const [linkUrl, setLinkUrl] = useState(() => composerPrefill?.linkUrl ?? '');
   const [hashtags, setHashtags] = useState<string[]>(
-    () => composerPrefill?.hashtags ?? ['#صناعة_المحتوى', '#مُجمِّع_المنصات'],
+    () => composerPrefill?.hashtags ?? ['#صناعة_المحتوى', '#مجمع_المنصات'],
   );
   const [tagDraft, setTagDraft] = useState('');
 

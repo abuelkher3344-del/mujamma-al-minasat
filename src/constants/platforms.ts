@@ -297,7 +297,7 @@ export const PLATFORM_SPECS: Record<PlatformId, PlatformSpec> = {
     capabilitySummary: 'منشورات لامركزية بحد 300 حرف، ثريدات وصور وروابط مع بطاقات معاينة',
     setupSteps: [
       'من إعدادات Bluesky افتح Privacy & Security ثم App Passwords.',
-      'أنشئ App Password جديدة خاصة بمُجمِّع المنصات.',
+      'أنشئ App Password جديدة خاصة بمجمع المنصات.',
       'أدخل المعرّف (handle.bsky.social) وكلمة مرور التطبيق ثم اختبر الاتصال.',
     ],
   },
@@ -516,7 +516,7 @@ export function createDefaultPlatformSettings(platform: PlatformId): PlatformSet
   return {
     defaultFormat: spec.supportedContentTypes[0],
     autoHashtags: spec.hashtagLimit > 0,
-    defaultHashtags: spec.hashtagLimit > 0 ? '#مُجمِّع_المنصات' : '',
+    defaultHashtags: spec.hashtagLimit > 0 ? '#مجمع_المنصات' : '',
     signature: '',
     watermark: spec.group === 'video',
     scheduleWindowStart: '09:00',

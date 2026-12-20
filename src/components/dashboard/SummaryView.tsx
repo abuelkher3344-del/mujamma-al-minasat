@@ -81,7 +81,7 @@ export const SummaryView: React.FC = () => {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-full bg-indigo-500/15 px-3 py-0.5 text-[11px] font-extrabold text-indigo-700 dark:text-indigo-300">
-                مُجمِّع المنصات • Mujamma Al-Minasat
+                مجمع المنصات • Mujamma Al-Minasat
               </span>
               <span className="rounded-full bg-emerald-500/15 px-3 py-0.5 text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300">
                 {activeAccount.connectedPlatforms.length} / {PLATFORM_ORDER.length} منصات متصلة

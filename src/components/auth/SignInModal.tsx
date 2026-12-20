@@ -133,7 +133,7 @@ export const SignInModal: React.FC = () => {
           <AppBrandLogo className="h-12 w-12 shrink-0 rounded-2xl shadow-lg shadow-indigo-500/20" />
           <div>
             <h2 className="font-heading text-lg font-extrabold text-slate-900 dark:text-white">
-              مُجمِّع المنصات | Mujamma Al-Minasat
+              مجمع المنصات | Mujamma Al-Minasat
             </h2>
             <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
               تسجيل الدخول بحساب Gmail وإدارة التنبيهات والرسائل البريدية

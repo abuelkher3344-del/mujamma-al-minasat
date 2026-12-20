@@ -1,6 +1,6 @@
 import React from 'react';
 import { CheckCircle2, ExternalLink, Plug, Settings } from 'lucide-react';
-import { getOurPlatformsByType } from '../../constants/ourPlatforms';
+import { getLinksByPlatformType } from '../../constants/platformLinks';
 import { PLATFORM_ORDER, PLATFORM_SPECS } from '../../constants/platforms';
 import { useApp } from '../../context/appContextStore';
 import { getPlatformConnectionStatus } from '../../services/platformEngine';
@@ -8,7 +8,7 @@ import { OurPlatformsDirectory } from '../platforms/OurPlatformsDirectory';
 import { PlatformChip } from '../ui/BrandIcons';
 
 export const ConnectionsView: React.FC = () => {
-  const { activeAccount, mode, credentials, togglePlatformConnection, navigate } = useApp();
+  const { activeAccount, mode, credentials, togglePlatformConnection, navigate, platformLinks } = useApp();
 
   return (
     <div className="space-y-6">
@@ -73,9 +73,9 @@ export const ConnectionsView: React.FC = () => {
                   {spec.capabilitySummary}
                 </p>
 
-                {getOurPlatformsByType(pid).length > 0 && (
+                {getLinksByPlatformType(platformLinks, pid).length > 0 && (
                   <div className="mt-3 flex flex-wrap gap-1.5">
-                    {getOurPlatformsByType(pid).map((link) => (
+                    {getLinksByPlatformType(platformLinks, pid).map((link) => (
                       <a
                         key={link.id}
                         href={link.url}
@@ -117,7 +117,7 @@ export const ConnectionsView: React.FC = () => {
         })}
       </div>
 
-      <OurPlatformsDirectory title="جميع روابطنا وقنواتنا الرسمية الـ 23 (فتح مباشر)" />
+      <OurPlatformsDirectory title="دليل الروابط والمنصات (فتح مباشر)" />
     </div>
   );
 };

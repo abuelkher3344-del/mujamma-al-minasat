@@ -1,4 +1,4 @@
-# 📚 توثيق مشروع مُجمِّع المنصات — Mujamma Al-Minasat
+# 📚 توثيق مشروع مجمع المنصات — Mujamma Al-Minasat
 
 **اسم الحزمة (Package ID):** `io.github.abuelkher3344_del.mujamma_alminasat`  
 **النوع:** تطبيق ويب متقدم (PWA) جاهز للتحويل إلى حزمة أندرويد (TWA / `.aab`) للنشر على Google Play.

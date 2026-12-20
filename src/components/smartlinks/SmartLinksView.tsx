@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Copy, ExternalLink, Link2, Plus, RefreshCw, Trash2 } from 'lucide-react';
-import { OUR_PLATFORMS } from '../../constants/ourPlatforms';
 import { useApp } from '../../context/appContextStore';
 import { formatCompact } from '../../services/mockData';
 import { SmartLinkPage } from '../../types';
@@ -14,7 +13,7 @@ const THEMES: { id: SmartLinkPage['theme']; label: string; cls: string }[] = [
 ];
 
 export const SmartLinksView: React.FC = () => {
-  const { smartLinkPage, updateSmartLinkPage, addToast } = useApp();
+  const { smartLinkPage, updateSmartLinkPage, platformLinks, addToast } = useApp();
   const [newLabel, setNewLabel] = useState('');
   const [newUrl, setNewUrl] = useState('');
 
@@ -35,11 +34,19 @@ export const SmartLinksView: React.FC = () => {
   };
 
   const handleImportOurPlatforms = () => {
+    if (platformLinks.length === 0) {
+      addToast({
+        type: 'warning',
+        title: 'دليل المنصات فارغ حالياً',
+        message: 'استورد ملف قنواتك بصيغة JSON محلياً من دليل المنصات أولاً.',
+      });
+      return;
+    }
     updateSmartLinkPage({
       ...smartLinkPage,
-      title: 'منظومة أبو الخير للتقنية | مُجمِّع المنصات',
-      bio: `جميع منصاتنا وقنواتنا ومواقعنا الرسمية الـ ${OUR_PLATFORMS.length} في مكان واحد ✨`,
-      links: OUR_PLATFORMS.map((item) => ({
+      title: 'مجمع المنصات | Mujamma Al-Minasat',
+      bio: `روابطنا المضافة (${platformLinks.length} رابط) في صفحة واحدة ✨`,
+      links: platformLinks.map((item) => ({
         id: `sl-${item.id}`,
         label: item.title,
         url: item.url,
@@ -50,7 +57,7 @@ export const SmartLinksView: React.FC = () => {
     });
     addToast({
       type: 'success',
-      title: `تم استيراد جميع منصاتنا الـ ${OUR_PLATFORMS.length} بنجاح`,
+      title: `تمت مزامنة ${platformLinks.length} رابطاً من دليل المنصات`,
     });
   };
 
@@ -79,7 +86,7 @@ export const SmartLinksView: React.FC = () => {
               className="studio-gradient-btn inline-flex items-center gap-2 rounded-2xl px-4 py-2 text-xs font-extrabold"
             >
               <RefreshCw className="h-4 w-4" />
-              <span>استيراد منصاتنا الـ {OUR_PLATFORMS.length}</span>
+              <span>مزامنة من دليل المنصات ({platformLinks.length})</span>
             </button>
 
             <button

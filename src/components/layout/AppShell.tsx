@@ -20,7 +20,6 @@ import {
   TestTube2,
   X,
 } from 'lucide-react';
-import { OUR_PLATFORMS } from '../../constants/ourPlatforms';
 import { PLATFORM_SPECS } from '../../constants/platforms';
 import { useApp } from '../../context/appContextStore';
 import { getPlatformConnectionStatus } from '../../services/platformEngine';
@@ -69,6 +68,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     authUser,
     setSignInModalOpen,
     openNewPostModal,
+    platformLinks,
   } = useApp();
 
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -125,7 +125,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             <AppBrandLogo className="h-10 w-10 shrink-0 rounded-2xl shadow-lg shadow-indigo-500/20" />
             <div className="min-w-0">
               <h1 className="font-heading truncate text-base font-extrabold tracking-tight text-slate-900 dark:text-white">
-                مُجمِّع المنصات
+                مجمع المنصات
               </h1>
               <p className="truncate text-[11px] font-bold text-indigo-600 dark:text-emerald-400">
                 Mujamma Al-Minasat
@@ -331,9 +331,9 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           </span>
         </div>
         <div className="flex items-center justify-between text-[11px] font-bold">
-          <span className="text-slate-500 dark:text-slate-400">روابطنا الرسمية</span>
+          <span className="text-slate-500 dark:text-slate-400">الروابط المضافة</span>
           <span className="rounded-full bg-indigo-500/15 px-2 py-0.5 text-[10px] font-extrabold text-indigo-600 dark:text-indigo-300">
-            {OUR_PLATFORMS.length} رابطاً
+            {platformLinks.length} رابط
           </span>
         </div>
       </div>
@@ -389,7 +389,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 <AppBrandLogo className="h-8 w-8 rounded-xl" />
                 <div className="leading-tight">
                   <span className="font-heading block text-xs font-extrabold text-slate-900 dark:text-white">
-                    مُجمِّع المنصات
+                    مجمع المنصات
                   </span>
                   <span className="block text-[10px] font-bold text-indigo-600 dark:text-emerald-400">
                     Mujamma Al-Minasat

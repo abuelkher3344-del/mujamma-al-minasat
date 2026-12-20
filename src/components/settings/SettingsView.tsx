@@ -69,11 +69,11 @@ export const SettingsView: React.FC = () => {
   const [mailSubjectDraft, setMailSubjectDraft] = useState<string | null>(null);
   const [mailBodyDraft, setMailBodyDraft] = useState<string | null>(null);
   const mailTo = mailToDraft ?? welcomeDefaults?.to ?? '';
-  const mailSubject = mailSubjectDraft ?? welcomeDefaults?.subject ?? 'اختبار إشعارات مُجمِّع المنصات';
+  const mailSubject = mailSubjectDraft ?? welcomeDefaults?.subject ?? 'اختبار إشعارات مجمع المنصات';
   const mailBody =
     mailBodyDraft ??
     welcomeDefaults?.body ??
-    'مرحباً! هذه رسالة اختبار من مركز الإعدادات في مُجمِّع المنصات | Mujamma Al-Minasat.';
+    'مرحباً! هذه رسالة اختبار من مركز الإعدادات في مجمع المنصات | Mujamma Al-Minasat.';
   const [sendingMail, setSendingMail] = useState(false);
 
   const activeSpec = PLATFORM_SPECS[settingsPlatform];

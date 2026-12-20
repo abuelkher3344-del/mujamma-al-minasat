@@ -1,12 +1,22 @@
 import React, { useMemo, useState } from 'react';
-import { Copy, ExternalLink, Globe2, PlusCircle, Search } from 'lucide-react';
+import {
+  Copy,
+  Download,
+  ExternalLink,
+  Globe2,
+  PlusCircle,
+  RotateCcw,
+  Search,
+  Trash2,
+  Upload,
+} from 'lucide-react';
 import {
   copyTextToClipboard,
+  CustomPlatformCategory,
   formatShortUrlPreview,
-  OUR_PLATFORM_CATEGORIES,
-  OUR_PLATFORMS,
-  OurPlatformCategory,
-} from '../../constants/ourPlatforms';
+  getPlatformCategories,
+  serializePlatformLinksJson,
+} from '../../constants/platformLinks';
 import { useApp } from '../../context/appContextStore';
 import { PlatformChip } from '../ui/BrandIcons';
 
@@ -18,12 +28,22 @@ interface OurPlatformsDirectoryProps {
 
 export const OurPlatformsDirectory: React.FC<OurPlatformsDirectoryProps> = ({
   compact = false,
-  title = 'دليل منصاتنا وقنواتنا الرسمية (فتح مباشر)',
+  title = 'دليل المنصات والروابط المباشرة',
   onQuickPost,
 }) => {
-  const { openNewPostModal, addToast } = useApp();
-  const [category, setCategory] = useState<'all' | OurPlatformCategory>('all');
+  const {
+    platformLinks,
+    platformLinksSource,
+    importPlatformLinksJson,
+    clearPlatformLinks,
+    resetDemoPlatformLinks,
+    openNewPostModal,
+    addToast,
+  } = useApp();
+  const [category, setCategory] = useState<'all' | CustomPlatformCategory>('all');
   const [query, setQuery] = useState('');
+
+  const categories = useMemo(() => getPlatformCategories(platformLinks), [platformLinks]);
 
   const handleOpenComposer = (targetIds?: string[]) => {
     if (onQuickPost) {
@@ -33,9 +53,38 @@ export const OurPlatformsDirectory: React.FC<OurPlatformsDirectoryProps> = ({
     }
   };
 
+  const handleImportFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    try {
+      const text = await file.text();
+      importPlatformLinksJson(text);
+    } catch {
+      addToast({ type: 'error', title: 'تعذر قراءة الملف المختار' });
+    }
+  };
+
+  const handleExportJson = () => {
+    if (platformLinks.length === 0) {
+      addToast({ type: 'warning', title: 'لا توجد روابط لتصديرها حالياً' });
+      return;
+    }
+    const blob = new Blob([serializePlatformLinksJson(platformLinks)], {
+      type: 'application/json;charset=utf-8',
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'platform-links-backup.json';
+    link.click();
+    URL.revokeObjectURL(url);
+    addToast({ type: 'success', title: 'تم تنزيل نسخة احتياطية محلية بصيغة JSON' });
+  };
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return OUR_PLATFORMS.filter((item) => {
+    return platformLinks.filter((item) => {
       if (category !== 'all' && item.category !== category) return false;
       if (!q) return true;
       return (
@@ -44,7 +93,7 @@ export const OurPlatformsDirectory: React.FC<OurPlatformsDirectoryProps> = ({
         item.url.toLowerCase().includes(q)
       );
     });
-  }, [category, query]);
+  }, [platformLinks, category, query]);
 
   const handleCopyUrl = async (label: string, url: string) => {
     const ok = await copyTextToClipboard(url);
@@ -62,36 +111,90 @@ export const OurPlatformsDirectory: React.FC<OurPlatformsDirectoryProps> = ({
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-500/15 px-3 py-0.5 text-[11px] font-extrabold text-indigo-700 dark:text-indigo-300">
               <Globe2 className="h-3.5 w-3.5" />
-              <span>{OUR_PLATFORMS.length} منصة وقناة مربوطة</span>
+              <span>{platformLinks.length} منصة ورابط</span>
             </span>
-            <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300">
-              مرجع مباشر — روابط رسمية
+            <span
+              className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${
+                platformLinksSource === 'custom'
+                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                  : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+              }`}
+            >
+              {platformLinksSource === 'custom'
+                ? 'قائمتك المحلية (localStorage فقط)'
+                : 'قائمة تجريبية عامة (Demo)'}
             </span>
           </div>
           <h3 className="font-heading mt-2 text-lg font-extrabold text-slate-900 sm:text-xl dark:text-white">
             {title}
           </h3>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            جميع روابط أبو الخير للتقنية والقنوات والمواقع الـ 23 جاهزة للفتح المباشر في تبويب جديد أو النشر السريع.
+            استعرض الروابط التجريبية أو استورد ملف قنواتك المحلي بصيغة JSON داخل متصفحك فقط دون رفعها إلى الإنترنت.
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => handleOpenComposer(filtered.map((item) => item.id))}
-          className="studio-gradient-btn inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-extrabold"
-        >
-          <PlusCircle className="h-4 w-4" />
-          <span>
-            إنشاء منشور جديد ({filtered.length === OUR_PLATFORMS.length ? 'الكل' : filtered.length})
-          </span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border border-emerald-500/40 bg-emerald-500/12 px-3.5 py-2 text-xs font-extrabold text-emerald-700 transition hover:bg-emerald-500/20 dark:text-emerald-300">
+            <Upload className="h-3.5 w-3.5" />
+            <span>استيراد قنواتي (JSON محلي)</span>
+            <input
+              type="file"
+              accept=".json,application/json"
+              onChange={(e) => void handleImportFile(e)}
+              className="hidden"
+            />
+          </label>
+
+          {platformLinks.length > 0 && (
+            <button
+              type="button"
+              onClick={handleExportJson}
+              className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:border-indigo-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span>تصدير JSON</span>
+            </button>
+          )}
+
+          {platformLinks.length > 0 && (
+            <button
+              type="button"
+              onClick={clearPlatformLinks}
+              className="inline-flex items-center gap-1.5 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-500/20 dark:text-rose-300"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              <span>إفراغ القائمة</span>
+            </button>
+          )}
+
+          {(platformLinks.length === 0 || platformLinksSource === 'custom') && (
+            <button
+              type="button"
+              onClick={resetDemoPlatformLinks}
+              className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:border-indigo-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span>استعادة القائمة التجريبية</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => handleOpenComposer(filtered.map((item) => item.id))}
+            className="studio-gradient-btn inline-flex items-center gap-2 rounded-2xl px-4 py-2 text-xs font-extrabold"
+          >
+            <PlusCircle className="h-4 w-4" />
+            <span>
+              إنشاء منشور جديد ({filtered.length === platformLinks.length ? 'الكل' : filtered.length})
+            </span>
+          </button>
+        </div>
       </div>
 
       {/* Filters & Search */}
       <div className="mt-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap gap-2">
-          {OUR_PLATFORM_CATEGORIES.map((cat) => (
+          {categories.map((cat) => (
             <button
               key={cat.id}
               type="button"
@@ -122,7 +225,9 @@ export const OurPlatformsDirectory: React.FC<OurPlatformsDirectoryProps> = ({
       {/* Directory Grid */}
       {filtered.length === 0 ? (
         <div className="mt-4 rounded-2xl border border-dashed border-slate-300 p-6 text-center text-xs font-bold text-slate-400 dark:border-slate-700">
-          لا توجد منصات مطابقة لعبارة البحث الحالية.
+          {platformLinks.length === 0
+            ? 'القائمة فارغة حالياً — اضغط «استيراد قنواتي (JSON محلي)» لإضافة قنواتك على جهازك فقط.'
+            : 'لا توجد منصات مطابقة لعبارة البحث الحالية.'}
         </div>
       ) : (
         <div

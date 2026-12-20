@@ -1,4 +1,4 @@
-import { OUR_PLATFORMS } from '../constants/ourPlatforms';
+import { DEMO_PLATFORM_LINKS } from '../constants/platformLinks';
 import { PLATFORM_ORDER, PLATFORM_SPECS } from '../constants/platforms';
 import {
   AdCampaign,
@@ -467,12 +467,12 @@ export function createSeedCampaigns(): AdCampaign[] {
 
 export function createSeedSmartLinks(handle: string): SmartLinkPage {
   return {
-    slug: handle.replace('@', '').replace(/[^a-z0-9.-]/gi, '') || 'abuelkher',
-    title: 'منظومة أبو الخير للتقنية | مُجمِّع المنصات',
-    bio: 'جميع منصاتنا وقنواتنا ومواقعنا الرسمية الـ 23 في مكان واحد ✨',
+    slug: handle.replace('@', '').replace(/[^a-z0-9.-]/gi, '') || 'mujamma',
+    title: 'مجمع المنصات | Mujamma Al-Minasat',
+    bio: 'صفحة روابط تجريبية موحدة — يمكنك تخصيصها أو استيراد روابطك محلياً ✨',
     theme: 'midnight',
     views: 18420,
-    links: OUR_PLATFORMS.map((item) => ({
+    links: DEMO_PLATFORM_LINKS.map((item) => ({
       id: `sl-${item.id}`,
       label: item.title,
       url: item.url,

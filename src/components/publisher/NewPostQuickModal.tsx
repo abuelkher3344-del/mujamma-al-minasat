@@ -11,24 +11,23 @@ import {
   Search,
   Send,
   Trash2,
+  Upload,
   Webhook,
   X,
 } from 'lucide-react';
 import {
-  ALL_OUR_PLATFORM_IDS,
   copyTextToClipboard,
+  CustomPlatformCategory,
+  CustomPlatformLink,
   dispatchPublishWebhook,
   formatDirectPostText,
+  getPlatformCategories,
   isValidWebhookUrl,
   openSelectedPlatforms,
-  OUR_PLATFORM_CATEGORIES,
-  OUR_PLATFORMS,
-  OurPlatformCategory,
-  OurPlatformLink,
   parseHashtagsInput,
   readPublishWebhookUrl,
   writePublishWebhookUrl,
-} from '../../constants/ourPlatforms';
+} from '../../constants/platformLinks';
 import { useApp } from '../../context/appContextStore';
 import { PlatformId } from '../../types';
 import { PlatformChip } from '../ui/BrandIcons';
@@ -39,19 +38,25 @@ interface ModalBodyProps {
 }
 
 const NewPostQuickModalBody: React.FC<ModalBodyProps> = ({ initialTargets, onClose }) => {
-  const { openPublisherWithPrefill, addToast } = useApp();
+  const {
+    platformLinks,
+    platformLinksSource,
+    importPlatformLinksJson,
+    openPublisherWithPrefill,
+    addToast,
+  } = useApp();
 
   const [title, setTitle] = useState('');
   const [caption, setCaption] = useState('');
   const [linkUrl, setLinkUrl] = useState('');
   const [hashtagsRaw, setHashtagsRaw] = useState('');
 
-  const [selectedIds, setSelectedIds] = useState<string[]>(() =>
-    initialTargets.length > 0 ? initialTargets : ALL_OUR_PLATFORM_IDS,
+  const [selectedIds, setSelectedIds] = useState<string[] | null>(() =>
+    initialTargets.length > 0 ? initialTargets : null,
   );
-  const [category, setCategory] = useState<'all' | OurPlatformCategory>('all');
+  const [category, setCategory] = useState<'all' | CustomPlatformCategory>('all');
   const [search, setSearch] = useState('');
-  const [blockedTargets, setBlockedTargets] = useState<OurPlatformLink[]>([]);
+  const [blockedTargets, setBlockedTargets] = useState<CustomPlatformLink[]>([]);
 
   // Local-only Webhook stored strictly in localStorage
   const [webhookUrl, setWebhookUrl] = useState<string>(() => readPublishWebhookUrl());
@@ -66,14 +71,22 @@ const NewPostQuickModalBody: React.FC<ModalBodyProps> = ({ initialTargets, onClo
     [title, caption, linkUrl, hashtags],
   );
 
+  const activeSelectedIds = useMemo(() => {
+    const validSet = new Set(platformLinks.map((item) => item.id));
+    if (selectedIds === null) return Array.from(validSet);
+    return selectedIds.filter((id) => validSet.has(id));
+  }, [platformLinks, selectedIds]);
+
   const selectedTargets = useMemo(
-    () => OUR_PLATFORMS.filter((item) => selectedIds.includes(item.id)),
-    [selectedIds],
+    () => platformLinks.filter((item) => activeSelectedIds.includes(item.id)),
+    [platformLinks, activeSelectedIds],
   );
+
+  const categories = useMemo(() => getPlatformCategories(platformLinks), [platformLinks]);
 
   const visibleTargets = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return OUR_PLATFORMS.filter((item) => {
+    return platformLinks.filter((item) => {
       if (category !== 'all' && item.category !== category) return false;
       if (!q) return true;
       return (
@@ -82,21 +95,40 @@ const NewPostQuickModalBody: React.FC<ModalBodyProps> = ({ initialTargets, onClo
         item.url.toLowerCase().includes(q)
       );
     });
-  }, [category, search]);
+  }, [platformLinks, category, search]);
 
-  const toggleTarget = (id: string) => {
-    setSelectedIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
-    );
+  const handleImportFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const res = importPlatformLinksJson(text);
+      if (res.ok) {
+        setCategory('all');
+        setSelectedIds(null);
+      }
+    } catch {
+      addToast({ type: 'error', title: 'تعذر قراءة الملف المختار' });
+    }
   };
 
-  const selectCategory = (cat: 'all' | OurPlatformCategory) => {
+  const toggleTarget = (id: string) => {
+    setSelectedIds((prev) => {
+      const current = prev === null ? platformLinks.map((item) => item.id) : prev;
+      return current.includes(id)
+        ? current.filter((item) => item !== id)
+        : [...current, id];
+    });
+  };
+
+  const selectCategory = (cat: 'all' | CustomPlatformCategory) => {
     setCategory(cat);
-    const matching =
-      cat === 'all'
-        ? ALL_OUR_PLATFORM_IDS
-        : OUR_PLATFORMS.filter((p) => p.category === cat).map((p) => p.id);
-    setSelectedIds(matching);
+    if (cat === 'all') {
+      setSelectedIds(null);
+      return;
+    }
+    setSelectedIds(platformLinks.filter((p) => p.category === cat).map((p) => p.id));
   };
 
   const handleSaveWebhook = () => {
@@ -231,13 +263,14 @@ const NewPostQuickModalBody: React.FC<ModalBodyProps> = ({ initialTargets, onClo
         <div className="flex items-start justify-between gap-3 border-b border-slate-200/80 px-5 py-4 dark:border-slate-800">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:text-emerald-300">
-              {OUR_PLATFORMS.length} منصة وقناة مربوطة • فتح مباشر ونسخ فوري
+              {platformLinks.length} منصة متاحة •{' '}
+              {platformLinksSource === 'custom' ? 'قائمتك المحلية' : 'قائمة تجريبية عامة'}
             </span>
             <h2 className="font-heading mt-1.5 text-lg font-extrabold text-slate-900 sm:text-xl dark:text-white">
               إنشاء منشور جديد
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              اكتب منشورك مرة واحدة، حدد القنوات المطلوبة من روابطنا الـ 23، ثم انسخ النص وافتح المنصات أو أرسل إلى Webhook محلي.
+              اكتب منشورك مرة واحدة، حدد القنوات المطلوبة (أو استورد ملف JSON محلياً)، ثم انسخ النص وافتح المنصات أو أرسل إلى Webhook محلي.
             </p>
           </div>
           <button
@@ -262,7 +295,7 @@ const NewPostQuickModalBody: React.FC<ModalBodyProps> = ({ initialTargets, onClo
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="مثال: تحديث جديد في منظومة أبو الخير للتقنية..."
+                placeholder="مثال: عنوان منشورك الجديد..."
                 className="w-full rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white"
               />
             </div>
@@ -276,7 +309,7 @@ const NewPostQuickModalBody: React.FC<ModalBodyProps> = ({ initialTargets, onClo
                 dir="ltr"
                 value={linkUrl}
                 onChange={(e) => setLinkUrl(e.target.value)}
-                placeholder="https://abuelkher3344-del.github.io/"
+                placeholder="https://example.com"
                 className="w-full rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 text-left text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white"
               />
             </div>
@@ -305,32 +338,44 @@ const NewPostQuickModalBody: React.FC<ModalBodyProps> = ({ initialTargets, onClo
                 type="text"
                 value={hashtagsRaw}
                 onChange={(e) => setHashtagsRaw(e.target.value)}
-                placeholder="#أبو_الخير_للتقنية #تقنية #تطبيقات"
+                placeholder="#صناعة_المحتوى #تسويق #مجمع_المنصات"
                 className="w-full rounded-2xl border border-slate-200 bg-white px-3.5 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white"
               />
             </div>
           </div>
 
-          {/* 23 Platforms Selector */}
+          {/* Platforms Selector */}
           <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-900/50">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-xs font-extrabold text-slate-900 dark:text-white">
-                تحديد المنصات المستهدفة ({selectedIds.length} / {OUR_PLATFORMS.length})
+                تحديد المنصات المستهدفة ({activeSelectedIds.length} / {platformLinks.length})
               </h3>
-              <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 dark:border-slate-700 dark:bg-slate-950">
-                <Search className="h-3.5 w-3.5 text-slate-400" />
-                <input
-                  type="text"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="بحث..."
-                  className="w-32 bg-transparent text-xs focus:outline-none sm:w-44"
-                />
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-emerald-500/40 bg-emerald-500/12 px-2.5 py-1.5 text-[11px] font-extrabold text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300">
+                  <Upload className="h-3.5 w-3.5" />
+                  <span>استيراد JSON محلي</span>
+                  <input
+                    type="file"
+                    accept=".json,application/json"
+                    onChange={(e) => void handleImportFile(e)}
+                    className="hidden"
+                  />
+                </label>
+                <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 dark:border-slate-700 dark:bg-slate-950">
+                  <Search className="h-3.5 w-3.5 text-slate-400" />
+                  <input
+                    type="text"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="بحث..."
+                    className="w-28 bg-transparent text-xs focus:outline-none sm:w-40"
+                  />
+                </div>
               </div>
             </div>
 
             <div className="flex flex-wrap gap-1.5">
-              {OUR_PLATFORM_CATEGORIES.map((cat) => (
+              {categories.map((cat) => (
                 <button
                   key={cat.id}
                   type="button"
@@ -353,43 +398,51 @@ const NewPostQuickModalBody: React.FC<ModalBodyProps> = ({ initialTargets, onClo
               </button>
             </div>
 
-            <div className="grid max-h-56 grid-cols-1 gap-2 overflow-y-auto pl-1 sm:grid-cols-2">
-              {visibleTargets.map((item) => {
-                const checked = selectedIds.includes(item.id);
-                return (
-                  <div
-                    key={item.id}
-                    className={`flex items-center justify-between gap-2 rounded-xl border p-2 transition ${
-                      checked
-                        ? 'border-emerald-500/60 bg-emerald-500/10 dark:border-emerald-400/50 dark:bg-emerald-500/15'
-                        : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950/70'
-                    }`}
-                  >
-                    <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2">
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => toggleTarget(item.id)}
-                        className="h-4 w-4 shrink-0 accent-emerald-600"
-                      />
-                      <PlatformChip platform={item.platform} size="xs" muted={!checked} />
-                      <span className="truncate text-[11px] font-bold text-slate-800 dark:text-slate-100">
-                        {item.title}
-                      </span>
-                    </label>
-                    <a
-                      href={item.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-slate-100 px-2 py-1 text-[10px] font-bold text-indigo-600 hover:bg-indigo-500/15 dark:bg-slate-800 dark:text-indigo-300"
+            {visibleTargets.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-slate-300 p-4 text-center text-xs font-bold text-slate-400 dark:border-slate-700">
+                {platformLinks.length === 0
+                  ? 'القائمة فارغة — اضغط «استيراد JSON محلي» لإضافة قنواتك في متصفحك فقط.'
+                  : 'لا توجد قنوات مطابقة للبحث.'}
+              </div>
+            ) : (
+              <div className="grid max-h-56 grid-cols-1 gap-2 overflow-y-auto pl-1 sm:grid-cols-2">
+                {visibleTargets.map((item) => {
+                  const checked = activeSelectedIds.includes(item.id);
+                  return (
+                    <div
+                      key={item.id}
+                      className={`flex items-center justify-between gap-2 rounded-xl border p-2 transition ${
+                        checked
+                          ? 'border-emerald-500/60 bg-emerald-500/10 dark:border-emerald-400/50 dark:bg-emerald-500/15'
+                          : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950/70'
+                      }`}
                     >
-                      <span>فتح</span>
-                      <ExternalLink className="h-3 w-3" />
-                    </a>
-                  </div>
-                );
-              })}
-            </div>
+                      <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleTarget(item.id)}
+                          className="h-4 w-4 shrink-0 accent-emerald-600"
+                        />
+                        <PlatformChip platform={item.platform} size="xs" muted={!checked} />
+                        <span className="truncate text-[11px] font-bold text-slate-800 dark:text-slate-100">
+                          {item.title}
+                        </span>
+                      </label>
+                      <a
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-slate-100 px-2 py-1 text-[10px] font-bold text-indigo-600 hover:bg-indigo-500/15 dark:bg-slate-800 dark:text-indigo-300"
+                      >
+                        <span>فتح</span>
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {/* Popup Blocker Fallback */}
@@ -532,7 +585,7 @@ const NewPostQuickModalBody: React.FC<ModalBodyProps> = ({ initialTargets, onClo
             className="studio-gradient-btn inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 text-xs font-extrabold"
           >
             <ExternalLink className="h-4 w-4" />
-            <span>نسخ وفتح المنصات المحددة ({selectedIds.length})</span>
+            <span>نسخ وفتح المنصات المحددة ({activeSelectedIds.length})</span>
           </button>
         </div>
       </div>

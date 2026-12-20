@@ -9,7 +9,7 @@ import {
   Settings,
   Upload,
 } from 'lucide-react';
-import { getOurPlatformsByType } from '../../constants/ourPlatforms';
+import { getLinksByPlatformType } from '../../constants/platformLinks';
 import { PLATFORM_SPECS, getFormatLabel } from '../../constants/platforms';
 import { useApp } from '../../context/appContextStore';
 import { formatCompact, formatPercent, getPlatformAnalytics } from '../../services/mockData';
@@ -30,6 +30,7 @@ export const PlatformWorkspaceView: React.FC<{ platform: PlatformId }> = ({ plat
     publishOrSchedulePost,
     platformSettings,
     navigate,
+    platformLinks,
   } = useApp();
 
   const spec = PLATFORM_SPECS[platform];
@@ -46,7 +47,10 @@ export const PlatformWorkspaceView: React.FC<{ platform: PlatformId }> = ({ plat
 
   const status = getPlatformConnectionStatus(platform, activeAccount, mode, credentials);
   const isConnected = status !== 'disconnected';
-  const officialLinks = useMemo(() => getOurPlatformsByType(platform), [platform]);
+  const officialLinks = useMemo(
+    () => getLinksByPlatformType(platformLinks, platform),
+    [platformLinks, platform],
+  );
   const fallbackCustomUrl = credentials.platformUrls?.[platform]?.trim();
   const analytics = useMemo(
     () => getPlatformAnalytics(platform, 30, activeAccount.id),
@@ -138,11 +142,11 @@ export const PlatformWorkspaceView: React.FC<{ platform: PlatformId }> = ({ plat
           </div>
         </div>
 
-        {/* Direct Open Official Accounts */}
+        {/* Direct Open Linked Accounts */}
         {(officialLinks.length > 0 || fallbackCustomUrl) && (
           <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-200/70 pt-3 dark:border-slate-800">
             <span className="text-[11px] font-extrabold text-slate-500 dark:text-slate-400">
-              فتح مباشر لقنواتنا المربوطة:
+              فتح مباشر للحسابات المضافة:
             </span>
             {officialLinks.length > 0 ? (
               officialLinks.map((link) => (

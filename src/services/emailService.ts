@@ -98,7 +98,7 @@ export async function sendViaEmailJs(config: EmailJsConfig, msg: EmailMessageInp
         to_email: msg.to.trim(),
         subject: msg.subject.trim(),
         message: msg.body,
-        from_name: fromName ?? 'مُجمِّع المنصات | Mujamma Al-Minasat',
+        from_name: fromName ?? 'مجمع المنصات | Mujamma Al-Minasat',
       },
     }),
   });
@@ -146,17 +146,17 @@ export function buildMailtoUrl(msg: EmailMessageInput): string {
 export function buildWelcomeEmail(name: string, to: string): EmailMessageInput {
   return {
     to,
-    subject: 'مرحباً بك في مُجمِّع المنصات | Welcome to Mujamma Al-Minasat',
+    subject: 'مرحباً بك في مجمع المنصات | Welcome to Mujamma Al-Minasat',
     body: [
       `أهلاً ${name} 👋`,
       '',
-      'تم تسجيل دخولك بنجاح إلى مُجمِّع المنصات — منصتك الموحدة لإدارة النشر والرسائل والتحليلات والإعلانات عبر جميع الشبكات الاجتماعية.',
+      'تم تسجيل دخولك بنجاح إلى مجمع المنصات — منصتك الموحدة لإدارة النشر والرسائل والتحليلات والإعلانات عبر جميع الشبكات الاجتماعية.',
       '',
       '• النشر الموحد بنقرة واحدة على يوتيوب، ميتا، تيك توك، إكس، وغيرها',
       '• صندوق وارد موحد للرسائل والتعليقات مع ردود ذكية',
       '• تحليلات عميقة للنمو والجمهور والمحتوى',
       '',
-      '— فريق مُجمِّع المنصات | Mujamma Al-Minasat',
+      '— فريق مجمع المنصات | Mujamma Al-Minasat',
     ].join('\n'),
   };
 }

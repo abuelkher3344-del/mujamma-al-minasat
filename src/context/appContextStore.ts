@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react';
+import { CustomPlatformLink } from '../constants/platformLinks';
 import {
   AccountProfile,
   AdCampaign,
@@ -76,6 +77,13 @@ export interface AppContextValue {
   composerPrefill: ComposerPrefill | null;
   clearComposerPrefill: () => void;
   openPublisherWithPrefill: (prefill: ComposerPrefill) => void;
+  platformLinks: CustomPlatformLink[];
+  platformLinksSource: 'demo' | 'custom';
+  importPlatformLinksJson: (rawJson: string) => { ok: boolean; count: number; message: string };
+  addPlatformLink: (link: Omit<CustomPlatformLink, 'id'>) => void;
+  removePlatformLink: (id: string) => void;
+  clearPlatformLinks: () => void;
+  resetDemoPlatformLinks: () => void;
   newPostModalOpen: boolean;
   newPostModalTargets: string[];
   openNewPostModal: (targetIds?: string[]) => void;
