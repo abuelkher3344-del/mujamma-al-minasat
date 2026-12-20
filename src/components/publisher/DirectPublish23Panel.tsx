@@ -44,14 +44,14 @@ export const DirectPublish23Panel: React.FC<DirectPublish23PanelProps> = ({
   hashtags,
   contentType,
 }) => {
-  const { platformLinks, platformLinksSource, importPlatformLinksJson, addToast } = useApp();
+  const { workspaceId, platformLinks, platformLinksSource, importPlatformLinksJson, addToast } = useApp();
   // null means "all currently loaded platformLinks"
   const [selectedIds, setSelectedIds] = useState<string[] | null>(null);
   const [search, setSearch] = useState('');
   const [blockedTargets, setBlockedTargets] = useState<CustomPlatformLink[]>([]);
 
-  // Local-only Webhook state (localStorage ONLY — never committed to Git)
-  const [webhookUrl, setWebhookUrl] = useState<string>(() => readPublishWebhookUrl());
+  // Local-only Webhook state scoped to this client workspace (never committed to Git)
+  const [webhookUrl, setWebhookUrl] = useState<string>(() => readPublishWebhookUrl(workspaceId));
   const [autoSendWebhook, setAutoSendWebhook] = useState<boolean>(false);
   const [webhookBusy, setWebhookBusy] = useState(false);
   const [webhookStatus, setWebhookStatus] = useState<{ ok: boolean; message: string } | null>(null);
@@ -125,7 +125,7 @@ export const DirectPublish23Panel: React.FC<DirectPublish23PanelProps> = ({
       });
       return;
     }
-    writePublishWebhookUrl(clean);
+    writePublishWebhookUrl(clean, workspaceId);
     setWebhookStatus(null);
     addToast({
       type: 'success',
@@ -136,7 +136,7 @@ export const DirectPublish23Panel: React.FC<DirectPublish23PanelProps> = ({
 
   const handleClearWebhook = () => {
     setWebhookUrl('');
-    writePublishWebhookUrl('');
+    writePublishWebhookUrl('', workspaceId);
     setAutoSendWebhook(false);
     setWebhookStatus(null);
     addToast({ type: 'info', title: 'تم مسح رابط Webhook من المتصفح' });

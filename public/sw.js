@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mujamma-al-minasat-v2';
+const CACHE_NAME = 'mujamma-al-minasat-v3';
 const STATIC_ASSETS = [
   './',
   './index.html',

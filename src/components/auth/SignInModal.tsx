@@ -15,6 +15,7 @@ import { useApp } from '../../context/appContextStore';
 import { isValidGoogleClientId, resolveGoogleClientId } from '../../services/authService';
 import { buildGmailComposeUrl, buildWelcomeEmail, isValidEmail } from '../../services/emailService';
 import { AppBrandLogo, GmailGlyph, GoogleGlyph } from '../ui/BrandIcons';
+import { ClientBackupPanel } from '../settings/ClientBackupPanel';
 
 export const SignInModal: React.FC = () => {
   const {
@@ -29,6 +30,8 @@ export const SignInModal: React.FC = () => {
     credentials,
     updateCredentials,
     navigate,
+    workspaceId,
+    schemaVersion,
   } = useApp();
 
   const configuredClientId = resolveGoogleClientId(credentials.googleClientId);
@@ -141,8 +144,23 @@ export const SignInModal: React.FC = () => {
           </div>
         </div>
 
+        {/* Clear Architectural Disclosure: Local Email Workspace vs Real Google OAuth */}
+        <div className="mt-4 rounded-2xl border border-indigo-500/25 bg-indigo-500/5 p-3.5">
+          <p className="text-[11px] font-extrabold text-indigo-800 dark:text-indigo-200">
+            توضيح مهم: الفرق بين الدخول المحلي المرتبط بالإيميل وربط Google OAuth الحقيقي
+          </p>
+          <ul className="mt-1.5 space-y-1 text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
+            <li>
+              <strong>• الدخول المحلي المرتبط بالإيميل:</strong> ينشئ مساحة بيانات مستقلة ومفصولة تماماً تحت بريدك داخل هذا المتصفح فقط (<code dir="ltr">{workspaceId}</code>)، بحيث لا يرى أي عميل آخر قنواتك أو رسائلك. هذا العزل <strong>محلي وليس قفلاً سحابياً على سيرفر خارجي</strong>.
+            </li>
+            <li>
+              <strong>• ربط Google OAuth / Gmail API الحقيقي:</strong> يوثّق حسابك رسمياً عبر Google ويفعّل الإرسال المباشر عبر <code dir="ltr">gmail.send</code> بتوكن مؤقت في الذاكرة فقط (يتطلب Client ID).
+            </li>
+          </ul>
+        </div>
+
         {authUser ? (
-          <div className="mt-6 space-y-5">
+          <div className="mt-5 space-y-5">
             {/* Signed-in Profile Card */}
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4">
               <div className="flex items-center gap-3">
@@ -164,11 +182,14 @@ export const SignInModal: React.FC = () => {
                     </span>
                     <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
                       <CheckCircle2 className="h-3 w-3" />
-                      {authUser.provider === 'google' && googleAccessToken ? 'Google OAuth متصل' : 'جلسة Gmail محلية'}
+                      {authUser.provider === 'google' && googleAccessToken ? 'Google OAuth متصل' : 'مساحة محلية مرتبطة بالإيميل'}
                     </span>
                   </div>
                   <p className="mt-0.5 text-xs font-medium text-slate-600 dark:text-slate-300" dir="ltr">
                     {authUser.email}
+                  </p>
+                  <p className="mt-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300" dir="ltr">
+                    Workspace: {workspaceId} • Schema v{schemaVersion}
                   </p>
                 </div>
               </div>
@@ -194,6 +215,9 @@ export const SignInModal: React.FC = () => {
                 </button>
               </div>
             </div>
+
+            {/* Per-Client Encrypted / Plain JSON Backup */}
+            <ClientBackupPanel compact />
 
             {/* Quick Send Email to Gmail */}
             <form onSubmit={handleSendEmail} className="space-y-3 rounded-2xl border border-slate-200/80 bg-white/70 p-4 dark:border-slate-800 dark:bg-slate-900/60">

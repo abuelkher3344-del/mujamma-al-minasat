@@ -2,7 +2,10 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   CustomPlatformLink,
   DEMO_PLATFORM_LINKS,
+  fetchPublicDemoCatalog,
   parseCustomPlatformLinksJson,
+  readPublishWebhookUrl,
+  writePublishWebhookUrl,
 } from '../constants/platformLinks';
 import {
   createAllDefaultPlatformSettings,
@@ -21,6 +24,12 @@ import {
   signInWithGoogle,
 } from '../services/authService';
 import {
+  ClientWorkspaceSnapshot,
+  encryptClientBackup,
+  parseOrDecryptClientBackup,
+  serializePlainClientBackup,
+} from '../services/clientBackup';
+import {
   buildGmailComposeUrl,
   isValidEmail,
   sendViaEmailJs,
@@ -38,7 +47,19 @@ import {
   executeUnifiedPublish,
   retryFailedPostDeliveries,
 } from '../services/platformEngine';
-import { readStorage, removeStorage, writeStorage } from '../services/storage';
+import {
+  computeWorkspaceId,
+  CURRENT_SCHEMA_VERSION,
+  hasScopedStorageKey,
+  LEGACY_PREFIX,
+  migrateClientWorkspace,
+  readGlobalStorage,
+  readScopedStorage,
+  removeGlobalStorage,
+  removeScopedStorage,
+  writeGlobalStorage,
+  writeScopedStorage,
+} from '../services/storage';
 import {
   AccountProfile,
   AdCampaign,
@@ -99,8 +120,28 @@ const DEFAULT_APPEARANCE: AppearancePrefs = {
   reduceMotion: false,
 };
 
-function getInitialCredentials(): PlatformCredentials {
-  const saved = readStorage<PlatformCredentials>('credentials', {});
+function readInitialAuthUser(): AuthUser | null {
+  const globalSaved = readGlobalStorage<AuthUser | null>('auth_user', null);
+  if (globalSaved) return globalSaved;
+  try {
+    if (typeof window !== 'undefined') {
+      const legacyRaw = window.localStorage.getItem(`${LEGACY_PREFIX}auth_user`);
+      if (legacyRaw) {
+        const parsed = JSON.parse(legacyRaw) as AuthUser | null;
+        if (parsed?.email) {
+          writeGlobalStorage('auth_user', parsed);
+          return parsed;
+        }
+      }
+    }
+  } catch {
+    // Ignore storage parse errors
+  }
+  return null;
+}
+
+function getInitialCredentials(workspaceId: string): PlatformCredentials {
+  const saved = readScopedStorage<PlatformCredentials>(workspaceId, 'credentials', {});
   return {
     ...saved,
     geminiApiKey: saved.geminiApiKey || import.meta.env.VITE_GEMINI_API_KEY || '',
@@ -139,204 +180,244 @@ function getInitialCredentials(): PlatformCredentials {
   };
 }
 
-export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+interface WorkspaceProviderProps {
+  workspaceId: string;
+  authUser: AuthUser | null;
+  googleAccessToken: string | null;
+  signInModalOpen: boolean;
+  setSignInModalOpen: (open: boolean) => void;
+  onSessionChange: (user: AuthUser | null, token: string | null) => void;
+  toasts: ToastItem[];
+  addToast: (toast: Omit<ToastItem, 'id'>) => void;
+  dismissToast: (id: string) => void;
+  children: React.ReactNode;
+}
+
+const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
+  workspaceId,
+  authUser,
+  googleAccessToken,
+  signInModalOpen,
+  setSignInModalOpen,
+  onSessionChange,
+  toasts,
+  addToast,
+  dismissToast,
+  children,
+}) => {
+  // Run non-destructive migration synchronously once per workspace mount before reading keys
+  const [migrationMeta] = useState(() => migrateClientWorkspace(workspaceId));
+  const schemaVersion = migrationMeta.schemaVersion || CURRENT_SCHEMA_VERSION;
+
   const [accounts, setAccounts] = useState<AccountProfile[]>(() =>
-    readStorage<AccountProfile[]>('accounts', INITIAL_ACCOUNTS),
+    readScopedStorage<AccountProfile[]>(workspaceId, 'accounts', INITIAL_ACCOUNTS),
   );
   const [activeAccountId, setActiveAccountIdState] = useState<string>(() =>
-    readStorage<string>('active_account', INITIAL_ACCOUNTS[0].id),
+    readScopedStorage<string>(workspaceId, 'active_account', INITIAL_ACCOUNTS[0].id),
   );
   const [mode, setModeState] = useState<AppMode>(() =>
-    readStorage<AppMode>('app_mode', 'sandbox'),
+    readScopedStorage<AppMode>(workspaceId, 'app_mode', 'sandbox'),
   );
   const [theme, setThemeState] = useState<ThemeMode>(() =>
-    readStorage<ThemeMode>('theme', 'dark'),
+    readScopedStorage<ThemeMode>(workspaceId, 'theme', 'dark'),
   );
   const [activeTab, setActiveTabState] = useState<NavTab>(() => {
-    const saved = readStorage<string>('active_tab', 'summary');
+    const saved = readScopedStorage<string>(workspaceId, 'active_tab', 'summary');
     return (NAV_TABS as string[]).includes(saved) ? (saved as NavTab) : 'summary';
   });
   const [activePlatform, setActivePlatform] = useState<PlatformId>(() => {
-    const saved = readStorage<string>('active_platform', 'tiktok');
+    const saved = readScopedStorage<string>(workspaceId, 'active_platform', 'tiktok');
     return (PLATFORM_ORDER as string[]).includes(saved) ? (saved as PlatformId) : 'tiktok';
   });
   const [settingsSection, setSettingsSection] = useState<SettingsSection>('platforms');
   const [settingsPlatform, setSettingsPlatform] = useState<PlatformId>('youtube');
 
-  // Auth & Gmail
-  const [authUser, setAuthUser] = useState<AuthUser | null>(() =>
-    readStorage<AuthUser | null>('auth_user', null),
-  );
-  const [googleAccessToken, setGoogleAccessToken] = useState<string | null>(null);
-  const [signInModalOpen, setSignInModalOpen] = useState(false);
   const [emailLogs, setEmailLogs] = useState<EmailLogEntry[]>(() =>
-    readStorage<EmailLogEntry[]>('email_logs', []),
+    readScopedStorage<EmailLogEntry[]>(workspaceId, 'email_logs', []),
   );
   const [notificationPrefs, setNotificationPrefs] = useState<NotificationPrefs>(() => ({
     ...DEFAULT_NOTIFICATIONS,
-    ...readStorage<Partial<NotificationPrefs>>('notification_prefs', {}),
+    ...readScopedStorage<Partial<NotificationPrefs>>(workspaceId, 'notification_prefs', {}),
   }));
 
   // Per-platform & appearance settings
   const [platformSettings, setPlatformSettings] = useState<Record<PlatformId, PlatformSettings>>(() => ({
     ...createAllDefaultPlatformSettings(),
-    ...readStorage<Partial<Record<PlatformId, PlatformSettings>>>('platform_settings', {}),
+    ...readScopedStorage<Partial<Record<PlatformId, PlatformSettings>>>(
+      workspaceId,
+      'platform_settings',
+      {},
+    ),
   }));
   const [appearance, setAppearance] = useState<AppearancePrefs>(() => ({
     ...DEFAULT_APPEARANCE,
-    ...readStorage<Partial<AppearancePrefs>>('appearance', {}),
+    ...readScopedStorage<Partial<AppearancePrefs>>(workspaceId, 'appearance', {}),
   }));
 
   // Posts & studio
   const [posts, setPosts] = useState<PostRecord[]>(() =>
-    readStorage<PostRecord[]>('posts', createInitialPosts()),
+    readScopedStorage<PostRecord[]>(workspaceId, 'posts', createInitialPosts()),
   );
   const [hashtagSets, setHashtagSets] = useState<HashtagSet[]>(() =>
-    readStorage<HashtagSet[]>('hashtag_sets', DEFAULT_HASHTAG_SETS),
+    readScopedStorage<HashtagSet[]>(workspaceId, 'hashtag_sets', DEFAULT_HASHTAG_SETS),
   );
   const [templates, setTemplates] = useState<PostTemplate[]>(() =>
-    readStorage<PostTemplate[]>('post_templates', DEFAULT_POST_TEMPLATES),
+    readScopedStorage<PostTemplate[]>(workspaceId, 'post_templates', DEFAULT_POST_TEMPLATES),
   );
-  const [credentials, setCredentials] = useState<PlatformCredentials>(() => getInitialCredentials());
+  const [credentials, setCredentials] = useState<PlatformCredentials>(() =>
+    getInitialCredentials(workspaceId),
+  );
   const [composerPrefill, setComposerPrefill] = useState<ComposerPrefill | null>(null);
+  const [hasSavedLinksOnMount] = useState<boolean>(() =>
+    hasScopedStorageKey(workspaceId, 'platform_links'),
+  );
   const [platformLinks, setPlatformLinks] = useState<CustomPlatformLink[]>(() => {
-    const saved = readStorage<CustomPlatformLink[] | null>('custom_platform_links_v1', null);
+    const saved = readScopedStorage<CustomPlatformLink[] | null>(workspaceId, 'platform_links', null);
     return Array.isArray(saved) ? saved : DEMO_PLATFORM_LINKS;
   });
   const [platformLinksSource, setPlatformLinksSource] = useState<'demo' | 'custom'>(() => {
-    const saved = readStorage<string>('custom_platform_links_source_v1', 'demo');
+    const saved = readScopedStorage<string>(workspaceId, 'platform_links_source', 'demo');
     return saved === 'custom' ? 'custom' : 'demo';
   });
   const [newPostModalOpen, setNewPostModalOpen] = useState(false);
   const [newPostModalTargets, setNewPostModalTargets] = useState<string[]>(() =>
-    DEMO_PLATFORM_LINKS.map((item) => item.id),
+    platformLinks.map((item) => item.id),
   );
-  const [toasts, setToasts] = useState<ToastItem[]>([]);
 
   // Inbox, Ads, SmartLinks, YouTube
   const [inboxThreads, setInboxThreads] = useState<InboxThread[]>(() =>
-    readStorage<InboxThread[]>('inbox_threads', createSeedInboxThreads()),
+    readScopedStorage<InboxThread[]>(workspaceId, 'inbox_threads', createSeedInboxThreads()),
   );
   const [adCampaigns, setAdCampaigns] = useState<AdCampaign[]>(() =>
-    readStorage<AdCampaign[]>('ad_campaigns', createSeedCampaigns()),
+    readScopedStorage<AdCampaign[]>(workspaceId, 'ad_campaigns', createSeedCampaigns()),
   );
   const [smartLinkPage, setSmartLinkPage] = useState<SmartLinkPage>(() =>
-    readStorage<SmartLinkPage>('smartlink_page_v2', createSeedSmartLinks(INITIAL_ACCOUNTS[0].handle)),
+    readScopedStorage<SmartLinkPage>(
+      workspaceId,
+      'smartlink_page',
+      createSeedSmartLinks(INITIAL_ACCOUNTS[0].handle),
+    ),
   );
   const [youtubeVideos, setYoutubeVideos] = useState<YouTubeVideo[]>(() =>
-    readStorage<YouTubeVideo[]>('youtube_videos', createSeedYouTubeVideos()),
+    readScopedStorage<YouTubeVideo[]>(workspaceId, 'youtube_videos', createSeedYouTubeVideos()),
   );
 
-  // Effects
+  // Persist strictly inside this client's isolated namespace
   useEffect(() => {
     const root = document.documentElement;
     root.classList.toggle('dark', theme === 'dark');
-    writeStorage('theme', theme);
-  }, [theme]);
+    writeScopedStorage(workspaceId, 'theme', theme);
+  }, [workspaceId, theme]);
 
   useEffect(() => {
     const root = document.documentElement;
     root.dir = appearance.direction;
     root.lang = appearance.direction === 'rtl' ? 'ar' : 'en';
     root.style.fontSize = `${Math.round(appearance.fontScale * 16)}px`;
-    writeStorage('appearance', appearance);
-  }, [appearance]);
+    writeScopedStorage(workspaceId, 'appearance', appearance);
+  }, [workspaceId, appearance]);
 
   useEffect(() => {
-    writeStorage('accounts', accounts);
-  }, [accounts]);
+    writeScopedStorage(workspaceId, 'accounts', accounts);
+  }, [workspaceId, accounts]);
 
   useEffect(() => {
-    writeStorage('posts', posts);
-  }, [posts]);
+    writeScopedStorage(workspaceId, 'posts', posts);
+  }, [workspaceId, posts]);
 
   useEffect(() => {
-    writeStorage('hashtag_sets', hashtagSets);
-  }, [hashtagSets]);
+    writeScopedStorage(workspaceId, 'hashtag_sets', hashtagSets);
+  }, [workspaceId, hashtagSets]);
 
   useEffect(() => {
-    writeStorage('post_templates', templates);
-  }, [templates]);
+    writeScopedStorage(workspaceId, 'post_templates', templates);
+  }, [workspaceId, templates]);
 
   useEffect(() => {
-    writeStorage('credentials', credentials);
-  }, [credentials]);
+    writeScopedStorage(workspaceId, 'credentials', credentials);
+  }, [workspaceId, credentials]);
 
   useEffect(() => {
-    writeStorage('auth_user', authUser);
-  }, [authUser]);
+    writeScopedStorage(workspaceId, 'email_logs', emailLogs.slice(0, 30));
+  }, [workspaceId, emailLogs]);
 
   useEffect(() => {
-    writeStorage('email_logs', emailLogs.slice(0, 30));
-  }, [emailLogs]);
+    writeScopedStorage(workspaceId, 'notification_prefs', notificationPrefs);
+  }, [workspaceId, notificationPrefs]);
 
   useEffect(() => {
-    writeStorage('notification_prefs', notificationPrefs);
-  }, [notificationPrefs]);
+    writeScopedStorage(workspaceId, 'platform_settings', platformSettings);
+  }, [workspaceId, platformSettings]);
 
   useEffect(() => {
-    writeStorage('platform_settings', platformSettings);
-  }, [platformSettings]);
+    writeScopedStorage(workspaceId, 'inbox_threads', inboxThreads);
+  }, [workspaceId, inboxThreads]);
 
   useEffect(() => {
-    writeStorage('inbox_threads', inboxThreads);
-  }, [inboxThreads]);
+    writeScopedStorage(workspaceId, 'ad_campaigns', adCampaigns);
+  }, [workspaceId, adCampaigns]);
 
   useEffect(() => {
-    writeStorage('ad_campaigns', adCampaigns);
-  }, [adCampaigns]);
+    writeScopedStorage(workspaceId, 'smartlink_page', smartLinkPage);
+  }, [workspaceId, smartLinkPage]);
 
   useEffect(() => {
-    writeStorage('smartlink_page_v2', smartLinkPage);
-  }, [smartLinkPage]);
+    writeScopedStorage(workspaceId, 'platform_links', platformLinks);
+  }, [workspaceId, platformLinks]);
 
   useEffect(() => {
-    writeStorage('custom_platform_links_v1', platformLinks);
-  }, [platformLinks]);
+    writeScopedStorage(workspaceId, 'platform_links_source', platformLinksSource);
+  }, [workspaceId, platformLinksSource]);
 
   useEffect(() => {
-    writeStorage('custom_platform_links_source_v1', platformLinksSource);
-  }, [platformLinksSource]);
+    writeScopedStorage(workspaceId, 'youtube_videos', youtubeVideos);
+  }, [workspaceId, youtubeVideos]);
 
+  // First-run ONLY: hydrate neutral public catalog.json for brand-new workspaces that have NEVER saved links
   useEffect(() => {
-    writeStorage('youtube_videos', youtubeVideos);
-  }, [youtubeVideos]);
+    if (hasSavedLinksOnMount) return;
+    let cancelled = false;
+    const hydrate = async () => {
+      const neutralCatalog = await fetchPublicDemoCatalog();
+      if (cancelled) return;
+      setPlatformLinks((prev) => {
+        // Never overwrite if the client edited/imported before fetch returned
+        if (prev !== DEMO_PLATFORM_LINKS) return prev;
+        return neutralCatalog;
+      });
+    };
+    void hydrate();
+    return () => {
+      cancelled = true;
+    };
+  }, [hasSavedLinksOnMount]);
 
-  const dismissToast = useCallback((id: string) => {
-    setToasts((prev) => prev.filter((item) => item.id !== id));
-  }, []);
-
-  const addToast = useCallback((toast: Omit<ToastItem, 'id'>) => {
-    const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-    setToasts((prev) => [...prev, { ...toast, id }]);
-    window.setTimeout(() => {
-      setToasts((prev) => prev.filter((item) => item.id !== id));
-    }, 4500);
-  }, []);
-
-  const setActiveTab = useCallback((tab: NavTab) => {
-    setActiveTabState(tab);
-    writeStorage('active_tab', tab);
-    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+  const setActiveTab = useCallback(
+    (tab: NavTab) => {
+      setActiveTabState(tab);
+      writeScopedStorage(workspaceId, 'active_tab', tab);
+      if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [workspaceId],
+  );
 
   const navigate = useCallback(
     (tab: NavTab, options?: { platform?: PlatformId; settingsSection?: SettingsSection }) => {
       if (options?.platform) {
         setActivePlatform(options.platform);
-        writeStorage('active_platform', options.platform);
+        writeScopedStorage(workspaceId, 'active_platform', options.platform);
         if (tab === 'settings') setSettingsPlatform(options.platform);
       }
       if (options?.settingsSection) setSettingsSection(options.settingsSection);
       setActiveTab(tab);
     },
-    [setActiveTab],
+    [workspaceId, setActiveTab],
   );
 
   const setActiveAccountId = useCallback(
     (id: string) => {
       setActiveAccountIdState(id);
-      writeStorage('active_account', id);
+      writeScopedStorage(workspaceId, 'active_account', id);
       const found = accounts.find((acc) => acc.id === id);
       if (found) {
         addToast({
@@ -346,7 +427,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         });
       }
     },
-    [accounts, addToast],
+    [workspaceId, accounts, addToast],
   );
 
   const activeAccount = useMemo(
@@ -391,17 +472,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const clearAllCredentials = useCallback(() => {
     setCredentials({});
-    removeStorage('credentials');
+    removeScopedStorage(workspaceId, 'credentials');
     addToast({
       type: 'info',
-      title: 'تم مسح جميع مفاتيح API المحفوظة محلياً',
+      title: 'تم مسح جميع مفاتيح API المحفوظة لهذه المساحة',
     });
-  }, [addToast]);
+  }, [workspaceId, addToast]);
 
   const setMode = useCallback(
     (nextMode: AppMode) => {
       setModeState(nextMode);
-      writeStorage('app_mode', nextMode);
+      writeScopedStorage(workspaceId, 'app_mode', nextMode);
       addToast({
         type: nextMode === 'sandbox' ? 'info' : 'warning',
         title:
@@ -414,7 +495,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             : 'سيتم التحقق من مفاتيح API لكل منصة قبل الإرسال الفعلي.',
       });
     },
-    [addToast],
+    [workspaceId, addToast],
   );
 
   const toggleTheme = useCallback(() => {
@@ -439,53 +520,55 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         signedInAt: new Date().toISOString(),
         gmailScopeGranted: session.gmailScopeGranted,
       };
-      setGoogleAccessToken(session.accessToken);
-      setAuthUser(user);
+      onSessionChange(user, session.accessToken);
       addToast({
         type: 'success',
         title: `مرحباً ${user.name}`,
         message: session.gmailScopeGranted
-          ? `تم تسجيل الدخول عبر ${user.email} مع تفعيل الإرسال المباشر عبر Gmail.`
-          : `تم تسجيل الدخول عبر ${user.email}.`,
+          ? `تم فتح مساحة البيانات المعزولة لـ ${user.email} مع تفعيل الإرسال المباشر عبر Gmail API.`
+          : `تم فتح مساحة البيانات المعزولة لحساب ${user.email}.`,
       });
       return user;
     },
-    [credentials.googleClientId, authUser?.email, addToast],
+    [credentials.googleClientId, authUser?.email, onSessionChange, addToast],
   );
 
   const signInDemoGmail = useCallback(
     (name: string, email: string): AuthUser => {
-      const cleanEmail = email.trim();
+      const cleanEmail = email.trim().toLowerCase();
       if (!isValidEmail(cleanEmail)) {
         throw new Error('أدخل بريد Gmail صالحاً للمتابعة.');
       }
+      const nextWs = computeWorkspaceId(cleanEmail);
       const user: AuthUser = {
-        id: `demo-${Date.now()}`,
+        id: nextWs,
         name: name.trim() || cleanEmail.split('@')[0],
         email: cleanEmail,
         provider: 'demo',
         signedInAt: new Date().toISOString(),
         gmailScopeGranted: false,
       };
-      setGoogleAccessToken(null);
-      setAuthUser(user);
+      onSessionChange(user, null);
       addToast({
         type: 'success',
-        title: `تم تسجيل الدخول (${user.email})`,
-        message: 'جلسة محلية نشطة — يمكنك اختبار إرسال الرسائل أو ربط Google OAuth للإرسال الفعلي.',
+        title: `تم فتح مساحة ${user.email} المعزولة`,
+        message:
+          'دخول محلي مرتبط بالإيميل: بياناتك معزولة عن أي حساب آخر داخل هذا المتصفح (ليست قفلاً سحابياً).',
       });
       return user;
     },
-    [addToast],
+    [onSessionChange, addToast],
   );
 
   const signOut = useCallback(() => {
     if (googleAccessToken) revokeGoogleToken(googleAccessToken);
-    setGoogleAccessToken(null);
-    setAuthUser(null);
-    removeStorage('auth_user');
-    addToast({ type: 'info', title: 'تم تسجيل الخروج من حساب Gmail' });
-  }, [googleAccessToken, addToast]);
+    onSessionChange(null, null);
+    addToast({
+      type: 'info',
+      title: 'تم تسجيل الخروج والعودة لجلسة الزائر',
+      message: 'تبقى بيانات حسابك محفوظة ومعزولة تحت بريدك داخل المتصفح فقط.',
+    });
+  }, [googleAccessToken, onSessionChange, addToast]);
 
   const sendEmailToGmail = useCallback(
     async (msg: EmailMessageInput): Promise<EmailLogEntry> => {
@@ -1079,6 +1162,137 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
   }, [addToast]);
 
+  const exportClientBackupJson = useCallback(
+    async (
+      passphrase?: string,
+    ): Promise<{ filename: string; content: string; encrypted: boolean }> => {
+      const snapshot: ClientWorkspaceSnapshot = {
+        format: 'mujamma-client-backup',
+        schemaVersion,
+        exportedAt: new Date().toISOString(),
+        workspaceId,
+        ownerEmail: authUser?.email,
+        data: {
+          accounts,
+          activeAccountId,
+          mode,
+          theme,
+          posts,
+          hashtagSets,
+          templates,
+          platformLinks,
+          platformLinksSource,
+          platformSettings,
+          notificationPrefs,
+          appearance,
+          inboxThreads,
+          adCampaigns,
+          smartLinkPage,
+          youtubeVideos,
+          emailLogs,
+          publishWebhookUrl: readPublishWebhookUrl(workspaceId) || undefined,
+        },
+      };
+
+      const safeTag = authUser?.email
+        ? authUser.email.split('@')[0].replace(/[^a-z0-9_-]/gi, '_')
+        : 'guest';
+      const dateStamp = new Date().toISOString().slice(0, 10);
+      const cleanPass = passphrase?.trim() ?? '';
+
+      if (cleanPass) {
+        const content = await encryptClientBackup(snapshot, cleanPass);
+        return {
+          filename: `mujamma-backup-${safeTag}-${dateStamp}.encrypted.json`,
+          content,
+          encrypted: true,
+        };
+      }
+
+      return {
+        filename: `mujamma-backup-${safeTag}-${dateStamp}.json`,
+        content: serializePlainClientBackup(snapshot),
+        encrypted: false,
+      };
+    },
+    [
+      schemaVersion,
+      workspaceId,
+      authUser,
+      accounts,
+      activeAccountId,
+      mode,
+      theme,
+      posts,
+      hashtagSets,
+      templates,
+      platformLinks,
+      platformLinksSource,
+      platformSettings,
+      notificationPrefs,
+      appearance,
+      inboxThreads,
+      adCampaigns,
+      smartLinkPage,
+      youtubeVideos,
+      emailLogs,
+    ],
+  );
+
+  const importClientBackupJson = useCallback(
+    async (
+      rawJson: string,
+      passphrase?: string,
+    ): Promise<{ ok: boolean; needsPassphrase?: boolean; message: string }> => {
+      const parsed = await parseOrDecryptClientBackup(rawJson, passphrase);
+      if (!parsed.ok || !parsed.snapshot) {
+        return {
+          ok: false,
+          needsPassphrase: parsed.needsPassphrase,
+          message: parsed.message,
+        };
+      }
+
+      const d = parsed.snapshot.data;
+      if (Array.isArray(d.accounts) && d.accounts.length > 0) setAccounts(d.accounts);
+      if (typeof d.activeAccountId === 'string' && d.activeAccountId) {
+        setActiveAccountIdState(d.activeAccountId);
+        writeScopedStorage(workspaceId, 'active_account', d.activeAccountId);
+      }
+      if (d.mode === 'sandbox' || d.mode === 'live') {
+        setModeState(d.mode);
+        writeScopedStorage(workspaceId, 'app_mode', d.mode);
+      }
+      if (d.theme === 'light' || d.theme === 'dark') setThemeState(d.theme);
+      if (Array.isArray(d.posts)) setPosts(d.posts);
+      if (Array.isArray(d.hashtagSets)) setHashtagSets(d.hashtagSets);
+      if (Array.isArray(d.templates)) setTemplates(d.templates);
+      if (Array.isArray(d.platformLinks)) {
+        setPlatformLinks(d.platformLinks);
+        setPlatformLinksSource(d.platformLinksSource === 'custom' ? 'custom' : 'demo');
+      }
+      if (d.platformSettings) setPlatformSettings(d.platformSettings);
+      if (d.notificationPrefs) setNotificationPrefs(d.notificationPrefs);
+      if (d.appearance) setAppearance(d.appearance);
+      if (Array.isArray(d.inboxThreads)) setInboxThreads(d.inboxThreads);
+      if (Array.isArray(d.adCampaigns)) setAdCampaigns(d.adCampaigns);
+      if (d.smartLinkPage) setSmartLinkPage(d.smartLinkPage);
+      if (Array.isArray(d.youtubeVideos)) setYoutubeVideos(d.youtubeVideos);
+      if (Array.isArray(d.emailLogs)) setEmailLogs(d.emailLogs);
+      if (typeof d.publishWebhookUrl === 'string') {
+        writePublishWebhookUrl(d.publishWebhookUrl, workspaceId);
+      }
+
+      addToast({
+        type: 'success',
+        title: 'تمت استعادة نسخة الحساب الاحتياطية',
+        message: parsed.message,
+      });
+      return { ok: true, message: parsed.message };
+    },
+    [workspaceId, addToast],
+  );
+
   const value: AppContextValue = {
     accounts,
     activeAccount,
@@ -1123,6 +1337,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     composerPrefill,
     clearComposerPrefill,
     openPublisherWithPrefill,
+    workspaceId,
+    schemaVersion,
+    exportClientBackupJson,
+    importClientBackupJson,
     platformLinks,
     platformLinksSource,
     importPlatformLinksJson,
@@ -1161,4 +1379,60 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+};
+
+export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [authUser, setAuthUser] = useState<AuthUser | null>(() => readInitialAuthUser());
+  const [googleAccessToken, setGoogleAccessToken] = useState<string | null>(null);
+  const [signInModalOpen, setSignInModalOpen] = useState(false);
+  const [toasts, setToasts] = useState<ToastItem[]>([]);
+
+  const dismissToast = useCallback((id: string) => {
+    setToasts((prev) => prev.filter((item) => item.id !== id));
+  }, []);
+
+  const addToast = useCallback((toast: Omit<ToastItem, 'id'>) => {
+    const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    setToasts((prev) => [...prev, { ...toast, id }]);
+    window.setTimeout(() => {
+      setToasts((prev) => prev.filter((item) => item.id !== id));
+    }, 4500);
+  }, []);
+
+  const handleSessionChange = useCallback((user: AuthUser | null, token: string | null) => {
+    setGoogleAccessToken(token);
+    setAuthUser(user);
+    if (user) {
+      writeGlobalStorage('auth_user', user);
+    } else {
+      removeGlobalStorage('auth_user');
+      // Also clear legacy auth_user so sign-out never resurrects an old session on reload
+      try {
+        if (typeof window !== 'undefined') {
+          window.localStorage.removeItem(`${LEGACY_PREFIX}auth_user`);
+        }
+      } catch {
+        // Ignore storage errors
+      }
+    }
+  }, []);
+
+  const workspaceId = computeWorkspaceId(authUser?.email);
+
+  return (
+    <WorkspaceProvider
+      key={workspaceId}
+      workspaceId={workspaceId}
+      authUser={authUser}
+      googleAccessToken={googleAccessToken}
+      signInModalOpen={signInModalOpen}
+      setSignInModalOpen={setSignInModalOpen}
+      onSessionChange={handleSessionChange}
+      toasts={toasts}
+      addToast={addToast}
+      dismissToast={dismissToast}
+    >
+      {children}
+    </WorkspaceProvider>
+  );
 };

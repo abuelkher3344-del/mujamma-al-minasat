@@ -69,6 +69,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     setSignInModalOpen,
     openNewPostModal,
     platformLinks,
+    schemaVersion,
   } = useApp();
 
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -334,6 +335,14 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           <span className="text-slate-500 dark:text-slate-400">الروابط المضافة</span>
           <span className="rounded-full bg-indigo-500/15 px-2 py-0.5 text-[10px] font-extrabold text-indigo-600 dark:text-indigo-300">
             {platformLinks.length} رابط
+          </span>
+        </div>
+        <div className="flex items-center justify-between gap-2 border-t border-slate-200/60 pt-1.5 text-[10px] font-bold dark:border-slate-800">
+          <span className="truncate text-slate-500 dark:text-slate-400" dir={authUser ? 'ltr' : 'rtl'}>
+            {authUser ? authUser.email : 'مساحة زائر معزولة'}
+          </span>
+          <span className="shrink-0 rounded-full bg-slate-200/70 px-1.5 py-0.5 text-[9px] font-extrabold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+            v{schemaVersion}
           </span>
         </div>
       </div>

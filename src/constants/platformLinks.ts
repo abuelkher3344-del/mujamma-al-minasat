@@ -1,3 +1,4 @@
+import { readScopedStorage, removeScopedStorage, writeScopedStorage } from '../services/storage';
 import { ContentType, PlatformId } from '../types';
 
 export type CustomPlatformCategory = 'web' | 'youtube' | 'social' | 'messaging';
@@ -282,27 +283,44 @@ export function serializePlatformLinksJson(links: CustomPlatformLink[]): string 
   return JSON.stringify({ version: 1, links }, null, 2);
 }
 
-// ───────────────────────── Local-only Publish Webhook (localStorage) ─────────────────────────
+export const PUBLIC_CATALOG_URL = './catalog.json';
+
+export async function fetchPublicDemoCatalog(): Promise<CustomPlatformLink[]> {
+  try {
+    const response = await fetch(PUBLIC_CATALOG_URL, { cache: 'no-store' });
+    if (!response.ok) return DEMO_PLATFORM_LINKS;
+    const raw = await response.text();
+    const parsed = parseCustomPlatformLinksJson(raw);
+    return parsed.ok && parsed.links.length > 0 ? parsed.links : DEMO_PLATFORM_LINKS;
+  } catch {
+    return DEMO_PLATFORM_LINKS;
+  }
+}
+
+// ───────────────────────── Local-only Publish Webhook (per-client localStorage) ─────────────────────────
 
 export const PUBLISH_WEBHOOK_STORAGE_KEY = 'mujamma_v1_publish_webhook_url';
 
-export function readPublishWebhookUrl(): string {
+export function readPublishWebhookUrl(workspaceId = 'guest'): string {
   try {
-    if (typeof window === 'undefined') return '';
-    return window.localStorage.getItem(PUBLISH_WEBHOOK_STORAGE_KEY)?.trim() ?? '';
+    const scoped = readScopedStorage<string>(workspaceId, 'publish_webhook_url', '');
+    if (scoped.trim()) return scoped.trim();
+    if (workspaceId === 'guest' && typeof window !== 'undefined') {
+      return window.localStorage.getItem(PUBLISH_WEBHOOK_STORAGE_KEY)?.trim() ?? '';
+    }
+    return '';
   } catch {
     return '';
   }
 }
 
-export function writePublishWebhookUrl(url: string): void {
+export function writePublishWebhookUrl(url: string, workspaceId = 'guest'): void {
   try {
-    if (typeof window === 'undefined') return;
     const clean = url.trim();
     if (!clean) {
-      window.localStorage.removeItem(PUBLISH_WEBHOOK_STORAGE_KEY);
+      removeScopedStorage(workspaceId, 'publish_webhook_url');
     } else {
-      window.localStorage.setItem(PUBLISH_WEBHOOK_STORAGE_KEY, clean);
+      writeScopedStorage(workspaceId, 'publish_webhook_url', clean);
     }
   } catch {
     // Ignore storage quota / private-mode errors gracefully

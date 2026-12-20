@@ -77,6 +77,17 @@ export interface AppContextValue {
   composerPrefill: ComposerPrefill | null;
   clearComposerPrefill: () => void;
   openPublisherWithPrefill: (prefill: ComposerPrefill) => void;
+  workspaceId: string;
+  schemaVersion: number;
+  exportClientBackupJson: (passphrase?: string) => Promise<{
+    filename: string;
+    content: string;
+    encrypted: boolean;
+  }>;
+  importClientBackupJson: (
+    rawJson: string,
+    passphrase?: string,
+  ) => Promise<{ ok: boolean; needsPassphrase?: boolean; message: string }>;
   platformLinks: CustomPlatformLink[];
   platformLinksSource: 'demo' | 'custom';
   importPlatformLinksJson: (rawJson: string) => { ok: boolean; count: number; message: string };

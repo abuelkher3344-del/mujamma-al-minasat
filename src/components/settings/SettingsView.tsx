@@ -27,6 +27,7 @@ import { buildGmailComposeUrl, buildWelcomeEmail } from '../../services/emailSer
 import { getPlatformConnectionStatus } from '../../services/platformEngine';
 import { ContentType, PlatformCredentials, SettingsSection } from '../../types';
 import { GmailGlyph, PlatformChip } from '../ui/BrandIcons';
+import { ClientBackupPanel } from './ClientBackupPanel';
 
 export const SettingsView: React.FC = () => {
   const {
@@ -56,6 +57,8 @@ export const SettingsView: React.FC = () => {
     appearance,
     updateAppearance,
     addToast,
+    workspaceId,
+    schemaVersion,
   } = useApp();
 
   const [draftCreds, setDraftCreds] = useState<PlatformCredentials>(() => ({ ...credentials }));
@@ -453,6 +456,20 @@ export const SettingsView: React.FC = () => {
               </div>
             </div>
 
+            {/* Per-Client Isolation & Backup */}
+            <div className="glass-panel space-y-3 rounded-3xl p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h4 className="font-heading text-sm font-extrabold">استقلال مساحة العميل وحماية التحديثات</h4>
+                <span className="rounded-full bg-indigo-500/15 px-2.5 py-0.5 text-[10px] font-extrabold text-indigo-700 dark:text-indigo-300" dir="ltr">
+                  {workspaceId} • Schema v{schemaVersion}
+                </span>
+              </div>
+              <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
+                تُخزّن بيانات كل عميل داخل نطاق مستقل مرتبط ببريده الإلكتروني في المتصفح (عزل محلي وليس قفلاً سحابياً). عند تحديث الواجهة أو الكود تُرحَّل البنية دون حذف أي قناة أو منشور أو إعداد.
+              </p>
+              <ClientBackupPanel compact />
+            </div>
+
             {/* Optional EmailJS / Webhook Relay */}
             <div className="glass-panel space-y-3 rounded-3xl p-5">
               <h4 className="font-heading text-sm font-extrabold">بوابة إرسال البريد (Google OAuth / EmailJS / Webhook)</h4>
@@ -705,10 +722,12 @@ export const SettingsView: React.FC = () => {
               <h3 className="font-heading text-base font-extrabold">حماية الأسرار وGit Safety</h3>
             </div>
             <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-300">
-              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-500" /><span>جميع المفاتيح المدخلة تُخزّن محلياً في المتصفح فقط (localStorage) أو في ملف .env المستبعد من Git.</span></li>
+              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-500" /><span>جميع بيانات كل عميل ومفاتيحه معزولة تحت بادئة بريده الإلكتروني (<code dir="ltr">{workspaceId}</code>) ومحميّة بمخطط Schema v{schemaVersion}.</span></li>
+              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-500" /><span>تحديثات الواجهة والأدوات لا تمس أو تستبدل قنوات أو منشورات أو إعدادات العميل المحفوظة محلياً.</span></li>
               <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-500" /><span>مجلدات security_keys/ وملفات .env و*.jks و*.keystore محمية داخل .gitignore ولن تُرفع أبداً.</span></li>
-              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-500" /><span>توكن Google OAuth يُحفظ في الذاكرة المؤقتة للجلسة فقط.</span></li>
+              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-500" /><span>توكن Google OAuth يُحفظ في الذاكرة المؤقتة للجلسة فقط، والدخول المحلي بالإيميل عزل محلي وليس قفلاً سحابياً.</span></li>
             </ul>
+            <ClientBackupPanel compact />
             <button
               type="button"
               onClick={clearAllCredentials}

@@ -39,6 +39,7 @@ interface ModalBodyProps {
 
 const NewPostQuickModalBody: React.FC<ModalBodyProps> = ({ initialTargets, onClose }) => {
   const {
+    workspaceId,
     platformLinks,
     platformLinksSource,
     importPlatformLinksJson,
@@ -58,8 +59,8 @@ const NewPostQuickModalBody: React.FC<ModalBodyProps> = ({ initialTargets, onClo
   const [search, setSearch] = useState('');
   const [blockedTargets, setBlockedTargets] = useState<CustomPlatformLink[]>([]);
 
-  // Local-only Webhook stored strictly in localStorage
-  const [webhookUrl, setWebhookUrl] = useState<string>(() => readPublishWebhookUrl());
+  // Local-only Webhook scoped strictly to this client workspace
+  const [webhookUrl, setWebhookUrl] = useState<string>(() => readPublishWebhookUrl(workspaceId));
   const [sendWebhookOnAction, setSendWebhookOnAction] = useState<boolean>(false);
   const [webhookBusy, setWebhookBusy] = useState(false);
   const [webhookStatus, setWebhookStatus] = useState<{ ok: boolean; message: string } | null>(null);
@@ -141,7 +142,7 @@ const NewPostQuickModalBody: React.FC<ModalBodyProps> = ({ initialTargets, onClo
       });
       return;
     }
-    writePublishWebhookUrl(clean);
+    writePublishWebhookUrl(clean, workspaceId);
     setWebhookStatus(null);
     addToast({
       type: 'success',
@@ -152,7 +153,7 @@ const NewPostQuickModalBody: React.FC<ModalBodyProps> = ({ initialTargets, onClo
 
   const handleClearWebhook = () => {
     setWebhookUrl('');
-    writePublishWebhookUrl('');
+    writePublishWebhookUrl('', workspaceId);
     setSendWebhookOnAction(false);
     setWebhookStatus(null);
     addToast({ type: 'info', title: 'تم مسح رابط Webhook المحلي' });
