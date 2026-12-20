@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ALL_OUR_PLATFORM_IDS, DEFAULT_PLATFORM_URLS } from '../constants/ourPlatforms';
 import {
   createAllDefaultPlatformSettings,
   PLATFORM_ORDER,
@@ -130,7 +131,10 @@ function getInitialCredentials(): PlatformCredentials {
     websiteApiToken: saved.websiteApiToken || '',
     gbpLocationId: saved.gbpLocationId || '',
     gbpAccessToken: saved.gbpAccessToken || '',
-    platformUrls: saved.platformUrls || {},
+    platformUrls: {
+      ...DEFAULT_PLATFORM_URLS,
+      ...(saved.platformUrls || {}),
+    },
   };
 }
 
@@ -194,6 +198,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
   const [credentials, setCredentials] = useState<PlatformCredentials>(() => getInitialCredentials());
   const [composerPrefill, setComposerPrefill] = useState<ComposerPrefill | null>(null);
+  const [newPostModalOpen, setNewPostModalOpen] = useState(false);
+  const [newPostModalTargets, setNewPostModalTargets] = useState<string[]>(ALL_OUR_PLATFORM_IDS);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
   // Inbox, Ads, SmartLinks, YouTube
@@ -592,6 +598,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const clearComposerPrefill = useCallback(() => {
     setComposerPrefill(null);
+  }, []);
+
+  const openNewPostModal = useCallback((targetIds?: string[]) => {
+    setNewPostModalTargets(
+      targetIds && targetIds.length > 0 ? targetIds : ALL_OUR_PLATFORM_IDS,
+    );
+    setNewPostModalOpen(true);
+  }, []);
+
+  const closeNewPostModal = useCallback(() => {
+    setNewPostModalOpen(false);
   }, []);
 
   const addHashtagSet = useCallback(
@@ -1025,6 +1042,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     composerPrefill,
     clearComposerPrefill,
     openPublisherWithPrefill,
+    newPostModalOpen,
+    newPostModalTargets,
+    openNewPostModal,
+    closeNewPostModal,
     toasts,
     addToast,
     dismissToast,

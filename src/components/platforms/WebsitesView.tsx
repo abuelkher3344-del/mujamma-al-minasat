@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { Globe, MapPin, Send, Settings } from 'lucide-react';
+import { ExternalLink, Globe, MapPin, Send, Settings } from 'lucide-react';
+import { getOurPlatformsByType } from '../../constants/ourPlatforms';
 import { useApp } from '../../context/appContextStore';
 import { formatCompact, formatPercent, getWebsiteAnalytics } from '../../services/mockData';
 import { UnifiedInboxView } from '../inbox/UnifiedInboxView';
@@ -85,6 +86,24 @@ export const WebsitesView: React.FC = () => {
               <Settings className="h-4 w-4" />
             </button>
           </div>
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-200/70 pt-3 dark:border-slate-800">
+          <span className="text-[11px] font-extrabold text-slate-500 dark:text-slate-400">
+            فتح مباشر لمواقعنا المربوطة ({getOurPlatformsByType('website').length}):
+          </span>
+          {getOurPlatformsByType('website').map((site) => (
+            <a
+              key={site.id}
+              href={site.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-[11px] font-bold text-cyan-800 transition hover:bg-cyan-500/20 dark:text-cyan-200"
+            >
+              <span>{site.title}</span>
+              <ExternalLink className="h-3 w-3 shrink-0" />
+            </a>
+          ))}
         </div>
       </div>
 

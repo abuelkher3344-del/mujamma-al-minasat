@@ -7,6 +7,11 @@ import { ToastContainer } from './components/ui/ToastContainer';
 const SignInModal = lazy(() =>
   import('./components/auth/SignInModal').then((m) => ({ default: m.SignInModal })),
 );
+const NewPostQuickModal = lazy(() =>
+  import('./components/publisher/NewPostQuickModal').then((m) => ({
+    default: m.NewPostQuickModal,
+  })),
+);
 const SummaryView = lazy(() =>
   import('./components/dashboard/SummaryView').then((m) => ({ default: m.SummaryView })),
 );
@@ -110,6 +115,7 @@ export function App() {
       </AppShell>
       <Suspense fallback={null}>
         <SignInModal />
+        <NewPostQuickModal />
       </Suspense>
       <ToastContainer />
     </AppProvider>

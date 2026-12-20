@@ -55,6 +55,7 @@ import {
 } from '../../types';
 import { PlatformChip, PlatformIcon } from '../ui/BrandIcons';
 import { SmartDropdown, SmartDropdownOption } from '../ui/SmartDropdown';
+import { DirectPublish23Panel } from './DirectPublish23Panel';
 import { LiveDevicePreview } from './LiveDevicePreview';
 
 export const UnifiedPublisher: React.FC = () => {
@@ -885,6 +886,15 @@ export const UnifiedPublisher: React.FC = () => {
               </div>
             )}
           </section>
+
+          {/* Direct Copy & Open Across Our 23 Official Links + Local Webhook */}
+          <DirectPublish23Panel
+            title={title}
+            caption={caption}
+            linkUrl={linkUrl}
+            hashtags={hashtags}
+            contentType={contentType}
+          />
 
           {/* Action Toolbar & Schedule */}
           <section className="glass-panel space-y-4 rounded-3xl p-5">

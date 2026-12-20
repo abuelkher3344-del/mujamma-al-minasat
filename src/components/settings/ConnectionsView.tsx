@@ -1,8 +1,10 @@
 import React from 'react';
 import { CheckCircle2, ExternalLink, Plug, Settings } from 'lucide-react';
+import { getOurPlatformsByType } from '../../constants/ourPlatforms';
 import { PLATFORM_ORDER, PLATFORM_SPECS } from '../../constants/platforms';
 import { useApp } from '../../context/appContextStore';
 import { getPlatformConnectionStatus } from '../../services/platformEngine';
+import { OurPlatformsDirectory } from '../platforms/OurPlatformsDirectory';
 import { PlatformChip } from '../ui/BrandIcons';
 
 export const ConnectionsView: React.FC = () => {
@@ -70,6 +72,23 @@ export const ConnectionsView: React.FC = () => {
                 <p className="mt-3 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                   {spec.capabilitySummary}
                 </p>
+
+                {getOurPlatformsByType(pid).length > 0 && (
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {getOurPlatformsByType(pid).map((link) => (
+                      <a
+                        key={link.id}
+                        href={link.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 rounded-xl border border-indigo-500/25 bg-indigo-500/8 px-2.5 py-1 text-[10px] font-extrabold text-indigo-700 transition hover:bg-indigo-500/18 dark:text-indigo-200"
+                      >
+                        <span className="max-w-[160px] truncate">{link.title}</span>
+                        <ExternalLink className="h-3 w-3 shrink-0" />
+                      </a>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="flex items-center gap-2 border-t border-slate-200/70 pt-3 dark:border-slate-800">
@@ -97,6 +116,8 @@ export const ConnectionsView: React.FC = () => {
           );
         })}
       </div>
+
+      <OurPlatformsDirectory title="جميع روابطنا وقنواتنا الرسمية الـ 23 (فتح مباشر)" />
     </div>
   );
 };

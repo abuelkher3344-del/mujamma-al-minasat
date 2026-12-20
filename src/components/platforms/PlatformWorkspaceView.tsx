@@ -2,12 +2,14 @@ import React, { useMemo, useState } from 'react';
 import {
   BarChart3,
   CheckCircle2,
+  ExternalLink,
   MessageSquare,
   Plug,
   Send,
   Settings,
   Upload,
 } from 'lucide-react';
+import { getOurPlatformsByType } from '../../constants/ourPlatforms';
 import { PLATFORM_SPECS, getFormatLabel } from '../../constants/platforms';
 import { useApp } from '../../context/appContextStore';
 import { formatCompact, formatPercent, getPlatformAnalytics } from '../../services/mockData';
@@ -44,6 +46,8 @@ export const PlatformWorkspaceView: React.FC<{ platform: PlatformId }> = ({ plat
 
   const status = getPlatformConnectionStatus(platform, activeAccount, mode, credentials);
   const isConnected = status !== 'disconnected';
+  const officialLinks = useMemo(() => getOurPlatformsByType(platform), [platform]);
+  const fallbackCustomUrl = credentials.platformUrls?.[platform]?.trim();
   const analytics = useMemo(
     () => getPlatformAnalytics(platform, 30, activeAccount.id),
     [platform, activeAccount.id],
@@ -133,6 +137,39 @@ export const PlatformWorkspaceView: React.FC<{ platform: PlatformId }> = ({ plat
             </button>
           </div>
         </div>
+
+        {/* Direct Open Official Accounts */}
+        {(officialLinks.length > 0 || fallbackCustomUrl) && (
+          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-200/70 pt-3 dark:border-slate-800">
+            <span className="text-[11px] font-extrabold text-slate-500 dark:text-slate-400">
+              فتح مباشر لقنواتنا المربوطة:
+            </span>
+            {officialLinks.length > 0 ? (
+              officialLinks.map((link) => (
+                <a
+                  key={link.id}
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-[11px] font-bold text-indigo-700 transition hover:bg-indigo-500/20 dark:text-indigo-200"
+                >
+                  <span>{link.title}</span>
+                  <ExternalLink className="h-3 w-3 shrink-0" />
+                </a>
+              ))
+            ) : (
+              <a
+                href={fallbackCustomUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-[11px] font-bold text-indigo-700 transition hover:bg-indigo-500/20 dark:text-indigo-200"
+              >
+                <span>فتح حساب {spec.nameAr}</span>
+                <ExternalLink className="h-3 w-3 shrink-0" />
+              </a>
+            )}
+          </div>
+        )}
 
         {/* 4 Core Command Tabs */}
         <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-200/70 pt-4 dark:border-slate-800">

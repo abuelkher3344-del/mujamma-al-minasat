@@ -2,12 +2,14 @@ import React, { useMemo, useState } from 'react';
 import {
   BarChart3,
   Edit3,
+  ExternalLink,
   Film,
   MessageSquare,
   PlusCircle,
   Settings,
   Upload,
 } from 'lucide-react';
+import { getOurPlatformsByType } from '../../constants/ourPlatforms';
 import { SANDBOX_SAMPLE_COVERS } from '../../constants/presets';
 import { useApp } from '../../context/appContextStore';
 import { YOUTUBE_PLAYLISTS, formatCompact, getPlatformAnalytics } from '../../services/mockData';
@@ -133,6 +135,25 @@ export const YouTubeStudioView: React.FC = () => {
               <span>رفع فيديو / Short</span>
             </button>
           </div>
+        </div>
+
+        {/* Direct Open Official YouTube Channels */}
+        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-200/70 pt-3 dark:border-slate-800">
+          <span className="text-[11px] font-extrabold text-slate-500 dark:text-slate-400">
+            فتح مباشر لقنواتنا المربوطة ({getOurPlatformsByType('youtube').length}):
+          </span>
+          {getOurPlatformsByType('youtube').map((ch) => (
+            <a
+              key={ch.id}
+              href={ch.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 rounded-xl border border-rose-500/25 bg-rose-500/8 px-2.5 py-1 text-[11px] font-bold text-rose-700 transition hover:bg-rose-500/18 dark:text-rose-200"
+            >
+              <span>{ch.title.replace('يوتيوب — ', '')}</span>
+              <ExternalLink className="h-3 w-3 shrink-0" />
+            </a>
+          ))}
         </div>
 
         {/* Channel Metrics */}

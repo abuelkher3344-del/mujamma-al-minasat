@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Copy, ExternalLink, Link2, Plus, Trash2 } from 'lucide-react';
+import { Copy, ExternalLink, Link2, Plus, RefreshCw, Trash2 } from 'lucide-react';
+import { OUR_PLATFORMS } from '../../constants/ourPlatforms';
 import { useApp } from '../../context/appContextStore';
 import { formatCompact } from '../../services/mockData';
 import { SmartLinkPage } from '../../types';
@@ -33,6 +34,26 @@ export const SmartLinksView: React.FC = () => {
     setNewUrl('');
   };
 
+  const handleImportOurPlatforms = () => {
+    updateSmartLinkPage({
+      ...smartLinkPage,
+      title: 'منظومة أبو الخير للتقنية | مُجمِّع المنصات',
+      bio: `جميع منصاتنا وقنواتنا ومواقعنا الرسمية الـ ${OUR_PLATFORMS.length} في مكان واحد ✨`,
+      links: OUR_PLATFORMS.map((item) => ({
+        id: `sl-${item.id}`,
+        label: item.title,
+        url: item.url,
+        clicks: 0,
+        enabled: true,
+        platform: item.platform,
+      })),
+    });
+    addToast({
+      type: 'success',
+      title: `تم استيراد جميع منصاتنا الـ ${OUR_PLATFORMS.length} بنجاح`,
+    });
+  };
+
   return (
     <div className="space-y-6">
       <div className="glass-panel gradient-border-card rounded-3xl p-5">
@@ -51,17 +72,28 @@ export const SmartLinksView: React.FC = () => {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              void navigator.clipboard?.writeText(`https://mujamma.link/${smartLinkPage.slug}`);
-              addToast({ type: 'success', title: 'تم نسخ رابط SmartLink' });
-            }}
-            className="inline-flex items-center gap-2 rounded-2xl border border-indigo-500/30 bg-indigo-500/10 px-4 py-2 text-xs font-extrabold text-indigo-700 dark:text-indigo-300"
-          >
-            <Copy className="h-4 w-4" />
-            <span dir="ltr">mujamma.link/{smartLinkPage.slug}</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleImportOurPlatforms}
+              className="studio-gradient-btn inline-flex items-center gap-2 rounded-2xl px-4 py-2 text-xs font-extrabold"
+            >
+              <RefreshCw className="h-4 w-4" />
+              <span>استيراد منصاتنا الـ {OUR_PLATFORMS.length}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                void navigator.clipboard?.writeText(`https://mujamma.link/${smartLinkPage.slug}`);
+                addToast({ type: 'success', title: 'تم نسخ رابط SmartLink' });
+              }}
+              className="inline-flex items-center gap-2 rounded-2xl border border-indigo-500/30 bg-indigo-500/10 px-4 py-2 text-xs font-extrabold text-indigo-700 dark:text-indigo-300"
+            >
+              <Copy className="h-4 w-4" />
+              <span dir="ltr">mujamma.link/{smartLinkPage.slug}</span>
+            </button>
+          </div>
         </div>
       </div>
 

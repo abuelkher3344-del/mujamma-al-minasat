@@ -76,6 +76,10 @@ export interface AppContextValue {
   composerPrefill: ComposerPrefill | null;
   clearComposerPrefill: () => void;
   openPublisherWithPrefill: (prefill: ComposerPrefill) => void;
+  newPostModalOpen: boolean;
+  newPostModalTargets: string[];
+  openNewPostModal: (targetIds?: string[]) => void;
+  closeNewPostModal: () => void;
   toasts: ToastItem[];
   addToast: (toast: Omit<ToastItem, 'id'>) => void;
   dismissToast: (id: string) => void;

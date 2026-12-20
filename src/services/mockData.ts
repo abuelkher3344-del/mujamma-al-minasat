@@ -1,3 +1,4 @@
+import { OUR_PLATFORMS } from '../constants/ourPlatforms';
 import { PLATFORM_ORDER, PLATFORM_SPECS } from '../constants/platforms';
 import {
   AdCampaign,
@@ -466,19 +467,19 @@ export function createSeedCampaigns(): AdCampaign[] {
 
 export function createSeedSmartLinks(handle: string): SmartLinkPage {
   return {
-    slug: handle.replace('@', '').replace(/[^a-z0-9.-]/gi, '') || 'mujamma',
-    title: 'مُجمِّع المنصات | Mujamma Al-Minasat',
-    bio: 'كل روابطنا في مكان واحد — محتوى، دورات، وعروض حصرية ✨',
+    slug: handle.replace('@', '').replace(/[^a-z0-9.-]/gi, '') || 'abuelkher',
+    title: 'منظومة أبو الخير للتقنية | مُجمِّع المنصات',
+    bio: 'جميع منصاتنا وقنواتنا ومواقعنا الرسمية الـ 23 في مكان واحد ✨',
     theme: 'midnight',
     views: 18420,
-    links: [
-      { id: 'sl-1', label: 'قناة يوتيوب — أحدث الحلقات', url: 'https://youtube.com/@afaq.digital', clicks: 4210, enabled: true, platform: 'youtube' },
-      { id: 'sl-2', label: 'تابعنا على إنستغرام', url: 'https://instagram.com/afaq.digital', clicks: 3180, enabled: true, platform: 'instagram' },
-      { id: 'sl-3', label: 'تيك توك — مقاطع يومية', url: 'https://tiktok.com/@afaq.digital', clicks: 2870, enabled: true, platform: 'tiktok' },
-      { id: 'sl-4', label: 'قناة واتساب للعروض', url: 'https://whatsapp.com/channel/afaq', clicks: 1640, enabled: true, platform: 'whatsapp' },
-      { id: 'sl-5', label: 'المدونة — مقالات تعليمية', url: 'https://afaq.digital/blog', clicks: 980, enabled: true, platform: 'website' },
-      { id: 'sl-6', label: 'احجز استشارة مجانية', url: 'https://afaq.digital/book', clicks: 720, enabled: false },
-    ],
+    links: OUR_PLATFORMS.map((item) => ({
+      id: `sl-${item.id}`,
+      label: item.title,
+      url: item.url,
+      clicks: 0,
+      enabled: true,
+      platform: item.platform,
+    })),
   };
 }
 

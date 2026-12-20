@@ -26,6 +26,7 @@ import {
 import { getPlatformConnectionStatus } from '../../services/platformEngine';
 import { AreaLineChart, MiniSparkline } from '../ui/Charts';
 import { PlatformChip } from '../ui/BrandIcons';
+import { OurPlatformsDirectory } from '../platforms/OurPlatformsDirectory';
 
 export const SummaryView: React.FC = () => {
   const {
@@ -35,6 +36,7 @@ export const SummaryView: React.FC = () => {
     credentials,
     navigate,
     openPublisherWithPrefill,
+    openNewPostModal,
     retryPost,
     deletePost,
     inboxThreads,
@@ -114,11 +116,19 @@ export const SummaryView: React.FC = () => {
             </button>
             <button
               type="button"
-              onClick={() => navigate('publisher')}
+              onClick={() => openNewPostModal()}
               className="studio-gradient-btn inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-extrabold"
             >
               <PlusCircle className="h-4 w-4" />
-              <span>منشور موحد جديد</span>
+              <span>إنشاء منشور جديد</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('publisher')}
+              className="inline-flex items-center gap-2 rounded-2xl border border-indigo-500/35 bg-indigo-500/10 px-4 py-2.5 text-xs font-extrabold text-indigo-700 transition hover:bg-indigo-500/20 dark:text-indigo-200"
+            >
+              <Send className="h-4 w-4" />
+              <span>الناشر الموحد</span>
             </button>
           </div>
         </div>
@@ -156,6 +166,9 @@ export const SummaryView: React.FC = () => {
           })}
         </div>
       </section>
+
+      {/* Official 23 Platforms Direct-Open Directory */}
+      <OurPlatformsDirectory />
 
       {/* KPI Row */}
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

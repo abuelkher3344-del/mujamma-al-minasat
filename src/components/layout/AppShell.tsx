@@ -20,6 +20,7 @@ import {
   TestTube2,
   X,
 } from 'lucide-react';
+import { OUR_PLATFORMS } from '../../constants/ourPlatforms';
 import { PLATFORM_SPECS } from '../../constants/platforms';
 import { useApp } from '../../context/appContextStore';
 import { getPlatformConnectionStatus } from '../../services/platformEngine';
@@ -67,6 +68,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     credentials,
     authUser,
     setSignInModalOpen,
+    openNewPostModal,
   } = useApp();
 
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -143,10 +145,21 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         {/* Primary CTA */}
         <button
           type="button"
-          onClick={() => go('publisher')}
+          onClick={() => {
+            openNewPostModal();
+            setDrawerOpen(false);
+          }}
           className="studio-gradient-btn mt-4 flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-extrabold"
         >
           <PlusCircle className="h-4 w-4" />
+          <span>إنشاء منشور جديد</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => go('publisher')}
+          className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl border border-indigo-500/35 bg-indigo-500/10 px-4 py-2 text-xs font-extrabold text-indigo-700 transition hover:bg-indigo-500/20 dark:text-indigo-200"
+        >
+          <Send className="h-3.5 w-3.5" />
           <span>إنشاء ونشر موحد</span>
         </button>
 
@@ -310,11 +323,17 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       </div>
 
       {/* Bottom Connection Summary */}
-      <div className="glass-panel rounded-2xl p-3">
+      <div className="glass-panel space-y-1.5 rounded-2xl p-3">
         <div className="flex items-center justify-between text-xs font-bold">
           <span className="text-slate-700 dark:text-slate-200">القنوات النشطة</span>
           <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-extrabold text-emerald-600 dark:text-emerald-300">
             {activeAccount.connectedPlatforms.length} / 14
+          </span>
+        </div>
+        <div className="flex items-center justify-between text-[11px] font-bold">
+          <span className="text-slate-500 dark:text-slate-400">روابطنا الرسمية</span>
+          <span className="rounded-full bg-indigo-500/15 px-2 py-0.5 text-[10px] font-extrabold text-indigo-600 dark:text-indigo-300">
+            {OUR_PLATFORMS.length} رابطاً
           </span>
         </div>
       </div>
@@ -423,8 +442,17 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               </div>
             </div>
 
-            {/* Right Controls: Theme, Settings, Gmail Sign-In */}
+            {/* Right Controls: Quick Post, Theme, Settings, Gmail Sign-In */}
             <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => openNewPostModal()}
+                className="inline-flex h-9 items-center gap-1.5 rounded-2xl border border-emerald-500/35 bg-emerald-500/12 px-3 text-xs font-extrabold text-emerald-700 transition hover:bg-emerald-500/20 dark:text-emerald-300"
+              >
+                <PlusCircle className="h-4 w-4" />
+                <span className="hidden sm:inline">إنشاء منشور جديد</span>
+              </button>
+
               <button
                 type="button"
                 onClick={toggleTheme}
