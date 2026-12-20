@@ -41,3 +41,6 @@ admin-and-env-info.txt
 # Private local channel profiles (NEVER commit)
 my-private-platforms*.json
 *.private.json
+mujamma_private_data.json
+*_private_data.json
+MujammaPrivateApp/
