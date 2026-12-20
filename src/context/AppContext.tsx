@@ -215,9 +215,7 @@ const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
   const [activeAccountId, setActiveAccountIdState] = useState<string>(() =>
     readScopedStorage<string>(workspaceId, 'active_account', INITIAL_ACCOUNTS[0].id),
   );
-  const [mode, setModeState] = useState<AppMode>(() =>
-    readScopedStorage<AppMode>(workspaceId, 'app_mode', 'sandbox'),
-  );
+  const mode: AppMode = 'live';
   const [theme, setThemeState] = useState<ThemeMode>(() =>
     readScopedStorage<ThemeMode>(workspaceId, 'theme', 'dark'),
   );
@@ -482,24 +480,9 @@ const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     });
   }, [workspaceId, addToast]);
 
-  const setMode = useCallback(
-    (nextMode: AppMode) => {
-      setModeState(nextMode);
-      writeScopedStorage(workspaceId, 'app_mode', nextMode);
-      addToast({
-        type: nextMode === 'sandbox' ? 'info' : 'warning',
-        title:
-          nextMode === 'sandbox'
-            ? 'تم تفعيل وضع المعاينة التجريبي (Demo Mode)'
-            : 'تم تفعيل وضع التشغيل الحقيقي (Live Mode)',
-        message:
-          nextMode === 'sandbox'
-            ? 'جميع عمليات النشر والجدولة والاختبار تعمل فوراً بأمان تام.'
-            : 'سيتم التحقق من مفاتيح API لكل منصة قبل الإرسال الفعلي.',
-      });
-    },
-    [workspaceId, addToast],
-  );
+  const setMode = useCallback((_nextMode: AppMode) => {
+    void _nextMode;
+  }, []);
 
   const toggleTheme = useCallback(() => {
     setThemeState((prev) => (prev === 'light' ? 'dark' : 'light'));
@@ -891,12 +874,7 @@ const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
         deliveries: execution.deliveries,
         metrics:
           execution.status === 'published'
-            ? {
-                views: mode === 'sandbox' ? Math.floor(1200 + Math.random() * 6800) : 12,
-                likes: mode === 'sandbox' ? Math.floor(110 + Math.random() * 650) : 2,
-                comments: mode === 'sandbox' ? Math.floor(14 + Math.random() * 85) : 0,
-                shares: mode === 'sandbox' ? Math.floor(18 + Math.random() * 140) : 0,
-              }
+            ? { views: 0, likes: 0, comments: 0, shares: 0 }
             : { views: 0, likes: 0, comments: 0, shares: 0 },
       };
 
@@ -1165,7 +1143,7 @@ const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     );
     addToast({
       type: 'info',
-      title: 'تم تحميل بيانات تجريبية محايدة للمعاينة',
+      title: 'تم تحميل بيانات معاينة محايدة',
       message: 'يمكنك مسح أي قسم على حدة في أي وقت بزر المسح المخصص له.',
     });
   }, [addToast]);
@@ -1321,8 +1299,7 @@ const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
         writeScopedStorage(workspaceId, 'active_account', d.activeAccountId);
       }
       if (d.mode === 'sandbox' || d.mode === 'live') {
-        setModeState(d.mode);
-        writeScopedStorage(workspaceId, 'app_mode', d.mode);
+        writeScopedStorage(workspaceId, 'app_mode', 'live');
       }
       if (d.theme === 'light' || d.theme === 'dark') setThemeState(d.theme);
       if (Array.isArray(d.posts)) setPosts(d.posts);

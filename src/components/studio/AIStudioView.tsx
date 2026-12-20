@@ -333,8 +333,8 @@ export const AIStudioView: React.FC = () => {
               <span
                 className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
                   hasGeminiKey
-                    ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                    : 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300'
+                    ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-200'
+                    : 'bg-teal-500/15 text-teal-700 dark:text-teal-200'
                 }`}
               >
                 <Sparkles className="h-3.5 w-3.5" />
@@ -344,7 +344,7 @@ export const AIStudioView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setActiveTab('settings')}
-                  className="text-xs font-bold text-indigo-600 hover:underline dark:text-emerald-400"
+                  className="text-xs font-bold text-emerald-600 hover:underline dark:text-emerald-400"
                 >
                   ربط مفتاح Gemini
                 </button>
@@ -358,15 +358,15 @@ export const AIStudioView: React.FC = () => {
             </p>
           </div>
 
-          {/* 3 Interactive Mode Tabs */}
-          <div className="flex flex-wrap gap-1.5 rounded-2xl bg-slate-200/80 p-1.5 dark:bg-slate-900/90">
+          {/* 4 Interactive Mode Tabs */}
+          <div className="flex flex-wrap gap-1.5 rounded-2xl border border-slate-200/70 bg-slate-100/80 p-1.5 dark:border-white/10 dark:bg-[#0f172a]/90">
             <button
               type="button"
               onClick={() => setStudioTab('script')}
               className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-extrabold transition ${
                 studioTab === 'script'
                   ? 'studio-gradient-btn'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+                  : 'emerald-surface-btn border-transparent'
               }`}
             >
               <FileText className="h-4 w-4" />
@@ -379,7 +379,7 @@ export const AIStudioView: React.FC = () => {
               className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-extrabold transition ${
                 studioTab === 'thumbnail'
                   ? 'studio-gradient-btn'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+                  : 'emerald-surface-btn border-transparent'
               }`}
             >
               <Image className="h-4 w-4" />
@@ -392,7 +392,7 @@ export const AIStudioView: React.FC = () => {
               className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-extrabold transition ${
                 studioTab === 'repurpose'
                   ? 'studio-gradient-btn'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+                  : 'emerald-surface-btn border-transparent'
               }`}
             >
               <Repeat className="h-4 w-4" />
@@ -405,7 +405,7 @@ export const AIStudioView: React.FC = () => {
               className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-extrabold transition ${
                 studioTab === 'architecture'
                   ? 'studio-gradient-btn'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+                  : 'emerald-surface-btn border-transparent'
               }`}
             >
               <Code2 className="h-4 w-4" />
@@ -461,7 +461,7 @@ export const AIStudioView: React.FC = () => {
                 onChange={setAudience}
               />
               <SmartDropdown
-                label="اللغة واللهجة"
+                label="الأصوات والأساليب"
                 value={dialect}
                 options={CONTENT_DIALECT_OPTIONS.map((o) => ({ value: o.id, label: o.label, description: o.description, badge: o.badge }))}
                 onChange={setDialect}
@@ -666,9 +666,11 @@ export const AIStudioView: React.FC = () => {
                 }))}
                 onChange={(nextLen) => {
                   setLength(nextLen);
-                  if (nextLen === '3m') setContentType('long_video');
-                  else if (nextLen === 'long_post' || nextLen === 'thread') setContentType('text');
-                  else setContentType('short_reel');
+                  if (nextLen === '3m' || nextLen === '5m' || nextLen === '10m' || nextLen === '15m') {
+                    setContentType('long_video');
+                  } else {
+                    setContentType('short_reel');
+                  }
                 }}
               />
 
@@ -684,7 +686,7 @@ export const AIStudioView: React.FC = () => {
               />
 
               <SmartDropdown
-                label="اللغة واللهجة"
+                label="الأصوات والأساليب"
                 value={dialect}
                 options={CONTENT_DIALECT_OPTIONS.map((o) => ({
                   value: o.id,
@@ -724,9 +726,9 @@ export const AIStudioView: React.FC = () => {
                 type="button"
                 disabled={actionBusy === 'hooks'}
                 onClick={handleGenerateHooksOnly}
-                className="inline-flex items-center gap-1.5 rounded-2xl border border-indigo-400/35 bg-indigo-500/12 px-4 py-3 text-xs font-bold text-indigo-700 transition hover:bg-indigo-500/20 dark:text-indigo-200"
+                className="emerald-surface-btn inline-flex items-center gap-1.5 rounded-2xl px-4 py-3 text-xs font-bold"
               >
-                {actionBusy === 'hooks' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Zap className="h-3.5 w-3.5" />}
+                {actionBusy === 'hooks' ? <Loader2 className="h-3.5 w-3.5 animate-spin text-emerald-400" /> : <Zap className="h-3.5 w-3.5 text-emerald-400" />}
                 <span>توليد 3 أفكار هوك</span>
               </button>
 
@@ -734,9 +736,9 @@ export const AIStudioView: React.FC = () => {
                 type="button"
                 disabled={actionBusy === 'enhance'}
                 onClick={handleEnhanceText}
-                className="inline-flex items-center gap-1.5 rounded-2xl border border-emerald-400/35 bg-emerald-500/12 px-4 py-3 text-xs font-bold text-emerald-700 transition hover:bg-emerald-500/20 dark:text-emerald-200"
+                className="emerald-surface-btn inline-flex items-center gap-1.5 rounded-2xl px-4 py-3 text-xs font-bold"
               >
-                {actionBusy === 'enhance' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+                {actionBusy === 'enhance' ? <Loader2 className="h-3.5 w-3.5 animate-spin text-teal-400" /> : <Sparkles className="h-3.5 w-3.5 text-teal-400" />}
                 <span>تحسين وتقوية النص</span>
               </button>
 
@@ -744,9 +746,9 @@ export const AIStudioView: React.FC = () => {
                 type="button"
                 disabled={actionBusy === 'hashtags'}
                 onClick={handleTrendingHashtags}
-                className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-200/80 bg-white/85 px-4 py-3 text-xs font-bold text-slate-700 transition hover:bg-white dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-200"
+                className="emerald-surface-btn inline-flex items-center gap-1.5 rounded-2xl px-4 py-3 text-xs font-bold"
               >
-                {actionBusy === 'hashtags' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Hash className="h-3.5 w-3.5" />}
+                {actionBusy === 'hashtags' ? <Loader2 className="h-3.5 w-3.5 animate-spin text-emerald-400" /> : <Hash className="h-3.5 w-3.5 text-emerald-400" />}
                 <span>توليد هاشتاجات ترند</span>
               </button>
 
@@ -754,9 +756,9 @@ export const AIStudioView: React.FC = () => {
                 type="button"
                 disabled={actionBusy === 'imgPrompt'}
                 onClick={handleProImagePrompt}
-                className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-200/80 bg-white/85 px-4 py-3 text-xs font-bold text-slate-700 transition hover:bg-white dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-200"
+                className="emerald-surface-btn inline-flex items-center gap-1.5 rounded-2xl px-4 py-3 text-xs font-bold"
               >
-                {actionBusy === 'imgPrompt' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Image className="h-3.5 w-3.5" />}
+                {actionBusy === 'imgPrompt' ? <Loader2 className="h-3.5 w-3.5 animate-spin text-teal-400" /> : <Image className="h-3.5 w-3.5 text-teal-400" />}
                 <span>توليد برومبت صورة احترافي</span>
               </button>
             </div>
@@ -779,11 +781,11 @@ export const AIStudioView: React.FC = () => {
                     onClick={() => applyHookToScript(h.text)}
                     className={`rounded-2xl border p-3.5 text-right transition ${
                       generated?.script.hook === h.text
-                        ? 'border-emerald-500 bg-emerald-500/12'
-                        : 'border-slate-200/80 bg-white/80 hover:border-indigo-400 dark:border-slate-700/80 dark:bg-slate-900/60'
+                        ? 'border-emerald-400 bg-emerald-500/18'
+                        : 'emerald-surface-btn'
                     }`}
                   >
-                    <span className="inline-block rounded-full bg-indigo-500/15 px-2.5 py-0.5 text-[10px] font-extrabold text-indigo-700 dark:text-indigo-300">
+                    <span className="inline-block rounded-full bg-emerald-500/18 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:text-emerald-200">
                       {h.style}
                     </span>
                     <p className="mt-2 text-xs font-bold leading-relaxed text-slate-800 dark:text-slate-100">
@@ -848,18 +850,18 @@ export const AIStudioView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => copyText('fullScript', generated.script.fullScript, 'السكربت الكامل')}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-white px-3 py-2 text-xs font-bold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                      className="emerald-surface-btn inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold"
                     >
-                      {copiedKey === 'fullScript' ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
+                      {copiedKey === 'fullScript' ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
                       <span>نسخ النتيجة</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={handleSaveDraft}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-white px-3 py-2 text-xs font-bold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                      className="emerald-surface-btn inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold"
                     >
-                      <FileCheck2 className="h-3.5 w-3.5 text-indigo-500" />
+                      <FileCheck2 className="h-3.5 w-3.5 text-emerald-400" />
                       <span>حفظ في المسودات</span>
                     </button>
 

@@ -110,12 +110,13 @@ export const SCRIPT_TONE_OPTIONS: SelectMeta<ScriptTone>[] = [
 ];
 
 export const CONTENT_LENGTH_OPTIONS: SelectMeta<ContentLength>[] = [
-  { id: '15s', label: '15 ثانية (سريع خاطف)', description: 'مناسب لهوك تيك توك وستوري سناب', badge: '~35 كلمة' },
-  { id: '30s', label: '30 ثانية (ريلز قياسي)', description: 'مثالي لـ Reels وShorts عالية الإكمال', badge: '~70 كلمة' },
-  { id: '60s', label: '60 ثانية (دقيقة كاملة)', description: 'شرح مركز متكامل لفيديو عمودي أو مربع', badge: '~135 كلمة' },
-  { id: '3m', label: '3 دقائق (فيديو متوسط)', description: 'حلقة تعليمية عميقة ليوتيوب وفيسبوك', badge: '~400 كلمة' },
-  { id: 'long_post', label: 'بوست طويل احترافي', description: 'منشور تفصيلي للينكدإن وفيسبوك وتيليجرام', badge: 'مقال' },
-  { id: 'thread', label: 'ثريد متسلسل (Thread)', description: 'سلسلة منشورات مرقمة لـ X وثريدز', badge: '5-7 أجزاء' },
+  { id: '15s', label: '15 ثانية', description: 'خاطف وسريع مثالي للهوك والقصص', badge: '~35 كلمة' },
+  { id: '30s', label: '30 ثانية', description: 'قياسي لـ Reels وShorts وتيك توك', badge: '~70 كلمة' },
+  { id: '60s', label: '60 ثانية', description: 'دقيقة كاملة مركزة عالية الإكمال', badge: '~135 كلمة' },
+  { id: '3m', label: '3 دقائق', description: 'شرح عميق متوسط الطول لليوتيوب وفيسبوك', badge: '~400 كلمة' },
+  { id: '5m', label: '5 دقائق', description: 'حلقة متكاملة بتفاصيل وأمثلة تطبيقية', badge: '~680 كلمة' },
+  { id: '10m', label: '10 دقائق', description: 'محتوى موسّع وموثّق ليوتيوب والبودكاست', badge: '~1,350 كلمة' },
+  { id: '15m', label: '15 دقيقة', description: 'حلقة مطوّلة شاملة بفصول متدرجة', badge: '~2,000 كلمة' },
 ];
 
 export const TARGET_AUDIENCE_OPTIONS: SelectMeta<TargetAudience>[] = [
@@ -123,21 +124,27 @@ export const TARGET_AUDIENCE_OPTIONS: SelectMeta<TargetAudience>[] = [
   { id: 'shoppers', label: 'المتسوقون والعملاء', description: 'يركز على الفوائد، العروض، وسهولة الشراء' },
   { id: 'students', label: 'الطلاب والمتعلمون', description: 'يركز على التبسيط، الأمثلة، والخطوات العملية' },
   { id: 'creators', label: 'صناع المحتوى والمسوقون', description: 'يركز على الانتشار، الخوارزميات، والأدوات' },
-  { id: 'general_gulf_arab', label: 'جمهور عام خليجي وعربي', description: 'خطاب دافئ شامل يناسب مختلف الفئات' },
+  { id: 'general_gulf_arab', label: 'جمهور عام عربي', description: 'خطاب دافئ شامل يناسب مختلف الفئات' },
 ];
 
 export const CONTENT_DIALECT_OPTIONS: SelectMeta<ContentDialect>[] = [
-  { id: 'modern_arabic', label: 'عربية فصحى عصرية', description: 'سلسة ومفهومة في كل العالم العربي', badge: 'فصحى' },
-  { id: 'gulf_saudi', label: 'لهجة سعودية / خليجية', description: 'أسلوب خليجي طبيعي قريب وجذاب', badge: 'خليجي' },
-  { id: 'egyptian', label: 'لهجة مصرية عصرية', description: 'أسلوب مصري ودود وحيوي عالي التفاعل', badge: 'مصري' },
-  { id: 'english', label: 'الإنجليزية (English)', description: 'محتوى عالمي احترافي للجمهور الدولي', badge: 'EN' },
+  { id: 'narrative_story', label: 'صوت قصصي سردي', description: 'سرد مشوّق ينقل الفكرة كحكاية متماسكة وجذابة', badge: 'سردي' },
+  { id: 'documentary_vo', label: 'تعليق وثائقي', description: 'أسلوب معرفي رصين ومشبع بالتفاصيل والتحليل', badge: 'وثائقي' },
+  { id: 'calm_voice', label: 'صوت هادئ', description: 'إيقاع مريح متزن يناسب الشروحات والتأملات', badge: 'هادئ' },
+  { id: 'reverent_voice', label: 'أصوات خاشعة', description: 'نبرة روحانية مؤثرة ووقورة للمحتوى الإيماني والهادئ', badge: 'خاشع' },
+  { id: 'energetic_delivery', label: 'إلقاء حماسي', description: 'طاقة عالية وسرعة إيقاع تخطف الانتباه فوراً', badge: 'حماسي' },
+  { id: 'modern_arabic', label: 'عربي فصيح', description: 'عربية فصحى معاصرة واضحة ومفهومة لكل الجمهور', badge: 'فصيح' },
 ];
 
 export const ASPECT_RATIO_OPTIONS: SelectMeta<AspectRatio>[] = [
-  { id: '9:16', label: '9:16 عمودي (Reels / Shorts / TikTok)', description: 'ملء الشاشة للهواتف ومنصات الفيديو القصير', badge: '1080×1920' },
-  { id: '16:9', label: '16:9 أفقي عريض (YouTube)', description: 'المقاس القياسي لفيديوهات يوتيوب وصفحات فيسبوك', badge: '1280×720' },
-  { id: '1:1', label: '1:1 مربع متوازن (Instagram / X)', description: 'ممتاز للكاروسيل والمنشورات السريعة', badge: '1080×1080' },
-  { id: '4:5', label: '4:5 بورتريه (Portrait)', description: 'يأخذ أكبر مساحة في تغذية إنستغرام ولينكدإن', badge: '1080×1350' },
+  { id: '9:16', label: '9:16 (ريلز / شورتس / تيك توك)', description: 'ملء الشاشة للهواتف ومنصات الفيديو القصير', badge: '1080×1920' },
+  { id: '16:9', label: '16:9 (يوتيوب / عرض أفقي)', description: 'المقاس القياسي لفيديوهات يوتيوب والعرض الأفقي', badge: '1920×1080' },
+  { id: '1:1', label: '1:1 (منشور مربع)', description: 'ممتاز للكاروسيل والمنشورات السريعة', badge: '1080×1080' },
+  { id: '4:5', label: '4:5 (إنستغرام رأسي)', description: 'يأخذ أكبر مساحة في تغذية إنستغرام ولينكدإن', badge: '1080×1350' },
+  { id: '4:3', label: '4:3 (عرض كلاسيكي)', description: 'مقاس متوازن للعروض التقديمية والمقالات المصوّرة', badge: '1440×1080' },
+  { id: '21:9', label: '21:9 (سينمائي)', description: 'إطار عريض سينمائي للمقاطع المميزة والبانرات', badge: '2560×1080' },
+  { id: 'youtube_cover', label: 'غلاف يوتيوب (YouTube Cover)', description: 'قالب بانر رسمي لقنوات يوتيوب بجودة عالية', badge: '2560×1440' },
+  { id: 'social_cover', label: 'غلاف فيسبوك / لينكدإن', description: 'قالب عريض مهيأ لصفحات فيسبوك ولينكدإن', badge: '1584×396' },
 ];
 
 export const CONTENT_CATEGORY_OPTIONS: SelectMeta<ContentCategory>[] = [
@@ -296,12 +303,12 @@ export const DEFAULT_POST_TEMPLATES: PostTemplate[] = [
 export const SANDBOX_SAMPLE_COVERS: { id: string; label: string; url: string; ratio: AspectRatio }[] = [
   {
     id: 'cover-navy-studio',
-    label: 'استوديو إنديجو وزمردي 16:9',
+    label: 'استوديو سليت وزمردي 16:9',
     ratio: '16:9',
     url:
       'data:image/svg+xml;utf8,' +
       encodeURIComponent(
-        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#070B14"/><stop offset="55%" stop-color="#312E81"/><stop offset="100%" stop-color="#059669"/></linearGradient></defs><rect width="1280" height="720" fill="url(#g)"/><circle cx="1050" cy="140" r="210" fill="#818CF8" fill-opacity="0.18"/><circle cx="220" cy="600" r="240" fill="#34D399" fill-opacity="0.14"/><rect x="110" y="130" width="1060" height="460" rx="38" fill="#FFFFFF" fill-opacity="0.06" stroke="#A5B4FC" stroke-opacity="0.32" stroke-width="2"/><text x="640" y="340" text-anchor="middle" fill="#F8FAFC" font-family="Cairo, sans-serif" font-size="62" font-weight="700">مجمع المنصات Studio Pro</text><text x="640" y="425" text-anchor="middle" fill="#A7F3D0" font-family="Tajawal, sans-serif" font-size="34">نشر موحد • 11 منصة • ذكاء اصطناعي متكامل</text></svg>`,
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="55%" stop-color="#115e59"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><rect width="1280" height="720" fill="url(#g)"/><circle cx="1050" cy="140" r="210" fill="#2dd4bf" fill-opacity="0.16"/><circle cx="220" cy="600" r="240" fill="#34d399" fill-opacity="0.14"/><rect x="110" y="130" width="1060" height="460" rx="38" fill="#FFFFFF" fill-opacity="0.06" stroke="#34d399" stroke-opacity="0.34" stroke-width="2"/><text x="640" y="340" text-anchor="middle" fill="#F8FAFC" font-family="Cairo, sans-serif" font-size="62" font-weight="700">مجمع المنصات Studio Pro</text><text x="640" y="425" text-anchor="middle" fill="#A7F3D0" font-family="Tajawal, sans-serif" font-size="34">نشر موحد • 14 منصة • ذكاء اصطناعي متكامل</text></svg>`,
       ),
   },
   {
@@ -311,7 +318,7 @@ export const SANDBOX_SAMPLE_COVERS: { id: string; label: string; url: string; ra
     url:
       'data:image/svg+xml;utf8,' +
       encodeURIComponent(
-        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1280"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#070B14"/><stop offset="55%" stop-color="#3730A3"/><stop offset="100%" stop-color="#047857"/></linearGradient></defs><rect width="720" height="1280" fill="url(#g)"/><circle cx="360" cy="480" r="220" fill="#34D399" fill-opacity="0.18"/><rect x="70" y="380" width="580" height="420" rx="44" fill="#FFFFFF" fill-opacity="0.08" stroke="#A5B4FC" stroke-opacity="0.32" stroke-width="2"/><text x="360" y="565" text-anchor="middle" fill="#FFFFFF" font-family="Cairo, sans-serif" font-size="54" font-weight="700">3 أسرار للنمو السريع</text><text x="360" y="645" text-anchor="middle" fill="#A7F3D0" font-family="Tajawal, sans-serif" font-size="30">في 45 ثانية فقط</text></svg>`,
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1280"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="55%" stop-color="#0f766e"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><rect width="720" height="1280" fill="url(#g)"/><circle cx="360" cy="480" r="220" fill="#34d399" fill-opacity="0.18"/><rect x="70" y="380" width="580" height="420" rx="44" fill="#FFFFFF" fill-opacity="0.08" stroke="#34d399" stroke-opacity="0.34" stroke-width="2"/><text x="360" y="565" text-anchor="middle" fill="#FFFFFF" font-family="Cairo, sans-serif" font-size="54" font-weight="700">3 أسرار للنمو السريع</text><text x="360" y="645" text-anchor="middle" fill="#A7F3D0" font-family="Tajawal, sans-serif" font-size="30">في 45 ثانية فقط</text></svg>`,
       ),
   },
   {
@@ -321,7 +328,7 @@ export const SANDBOX_SAMPLE_COVERS: { id: string; label: string; url: string; ra
     url:
       'data:image/svg+xml;utf8,' +
       encodeURIComponent(
-        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1125"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1E1B4B"/><stop offset="100%" stop-color="#065F46"/></linearGradient></defs><rect width="900" height="1125" fill="url(#g)"/><rect x="64" y="64" width="772" height="997" rx="48" fill="#0B1120" fill-opacity="0.55" stroke="#818CF8" stroke-opacity="0.35" stroke-width="2"/><circle cx="720" cy="200" r="140" fill="#34D399" fill-opacity="0.2"/><text x="450" y="520" text-anchor="middle" fill="#F8FAFC" font-family="Cairo, sans-serif" font-size="54" font-weight="700">دليل المحتوى المتكامل</text><text x="450" y="605" text-anchor="middle" fill="#A7F3D0" font-family="Tajawal, sans-serif" font-size="32">اسحب لليمين لقراءة الخطوات</text></svg>`,
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1125"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#065f46"/></linearGradient></defs><rect width="900" height="1125" fill="url(#g)"/><rect x="64" y="64" width="772" height="997" rx="48" fill="#0f172a" fill-opacity="0.55" stroke="#34d399" stroke-opacity="0.38" stroke-width="2"/><circle cx="720" cy="200" r="140" fill="#34d399" fill-opacity="0.2"/><text x="450" y="520" text-anchor="middle" fill="#F8FAFC" font-family="Cairo, sans-serif" font-size="54" font-weight="700">دليل المحتوى المتكامل</text><text x="450" y="605" text-anchor="middle" fill="#A7F3D0" font-family="Tajawal, sans-serif" font-size="32">اسحب لليمين لقراءة الخطوات</text></svg>`,
       ),
   },
 ];
@@ -333,7 +340,7 @@ export const INITIAL_ACCOUNTS: AccountProfile[] = [
     handle: '@workspace',
     role: 'الحساب الأساسي لإدارة المنصات',
     avatarInitials: 'م',
-    accentColor: '#4F46E5',
+    accentColor: '#10B981',
     connectedPlatforms: [],
     followersCount: 0,
     monthlyViews: 0,

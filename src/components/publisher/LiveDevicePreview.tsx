@@ -158,8 +158,8 @@ export const LiveDevicePreview: React.FC<LiveDevicePreviewProps> = ({
                   isCurrent
                     ? 'studio-gradient-btn'
                     : isSelected
-                      ? 'bg-white/90 text-slate-800 hover:bg-white dark:bg-slate-800 dark:text-slate-100'
-                      : 'bg-slate-200/60 text-slate-500 dark:bg-slate-900/60 dark:text-slate-400'
+                      ? 'emerald-surface-btn-active'
+                      : 'emerald-surface-btn'
                 }`}
               >
                 <PlatformIcon platform={skin.id} className="h-3.5 w-3.5" />
@@ -425,7 +425,13 @@ export const LiveDevicePreview: React.FC<LiveDevicePreviewProps> = ({
                       ? 'aspect-square'
                       : aspectRatio === '4:5'
                         ? 'aspect-[4/5]'
-                        : 'aspect-video'
+                        : aspectRatio === '4:3'
+                          ? 'aspect-[4/3]'
+                          : aspectRatio === '21:9'
+                            ? 'aspect-[21/9]'
+                            : aspectRatio === 'social_cover'
+                              ? 'aspect-[4/1]'
+                              : 'aspect-video'
                   }`}
                 >
                   {visualUrl ? (

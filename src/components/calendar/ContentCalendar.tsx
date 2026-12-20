@@ -156,7 +156,7 @@ export const ContentCalendar: React.FC = () => {
           <button
             type="button"
             onClick={() => setAgendaMode((prev) => !prev)}
-            className="inline-flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-white/85 px-3.5 py-2.5 text-xs font-bold text-slate-700 transition hover:bg-white dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-200"
+            className="emerald-surface-btn inline-flex items-center gap-2 rounded-2xl px-3.5 py-2.5 text-xs font-bold"
           >
             {agendaMode ? <CalendarIcon className="h-4 w-4" /> : <List className="h-4 w-4" />}
             <span>{agendaMode ? 'عرض الشبكة الشهرية' : 'عرض القائمة الزمنية'}</span>
@@ -165,7 +165,7 @@ export const ContentCalendar: React.FC = () => {
           <button
             type="button"
             onClick={() => handleScheduleForDay(selectedDayKey)}
-            className="inline-flex items-center gap-2 rounded-2xl bg-[#0F2942] px-4 py-2.5 text-xs font-bold text-white shadow-md transition hover:bg-[#163A5F] dark:bg-sky-500 dark:text-slate-950"
+            className="studio-gradient-btn inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-bold"
           >
             <Plus className="h-4 w-4" />
             <span>جدولة لهذا اليوم</span>
@@ -188,7 +188,7 @@ export const ContentCalendar: React.FC = () => {
                 onClick={() =>
                   setViewMonth((prev) => new Date(prev.getFullYear(), prev.getMonth() - 1, 1))
                 }
-                className="rounded-xl border border-slate-200/80 bg-white/80 p-2 text-slate-700 hover:bg-white dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                className="emerald-surface-btn rounded-xl p-2"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
@@ -198,7 +198,7 @@ export const ContentCalendar: React.FC = () => {
                   setViewMonth(new Date(today.getFullYear(), today.getMonth(), 1));
                   setSelectedDayKey(toDateKey(today));
                 }}
-                className="rounded-xl border border-slate-200/80 bg-white/80 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-white dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                className="emerald-surface-btn rounded-xl px-3 py-2 text-xs font-bold"
               >
                 اليوم
               </button>
@@ -208,7 +208,7 @@ export const ContentCalendar: React.FC = () => {
                 onClick={() =>
                   setViewMonth((prev) => new Date(prev.getFullYear(), prev.getMonth() + 1, 1))
                 }
-                className="rounded-xl border border-slate-200/80 bg-white/80 p-2 text-slate-700 hover:bg-white dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                className="emerald-surface-btn rounded-xl p-2"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>

@@ -103,7 +103,7 @@ export const AdsManagerView: React.FC = () => {
             type="button"
             onClick={() => setNetworkFilter('all')}
             className={`rounded-2xl px-3.5 py-2 text-xs font-extrabold ${
-              networkFilter === 'all' ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900' : 'bg-slate-100 text-slate-600 dark:bg-slate-900 dark:text-slate-300'
+              networkFilter === 'all' ? 'emerald-surface-btn-active' : 'emerald-surface-btn'
             }`}
           >
             كل الشبكات
@@ -115,8 +115,8 @@ export const AdsManagerView: React.FC = () => {
               onClick={() => setNetworkFilter(net)}
               className={`inline-flex items-center gap-2 rounded-2xl border px-3.5 py-2 text-xs font-extrabold transition ${
                 networkFilter === net
-                  ? 'border-indigo-500 bg-indigo-500/15 text-indigo-700 dark:text-indigo-200'
-                  : 'border-slate-200 bg-white text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
+                  ? 'emerald-surface-btn-active'
+                  : 'emerald-surface-btn'
               }`}
             >
               <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: AD_NETWORK_LABELS[net].color }} />

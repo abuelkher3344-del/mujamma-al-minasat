@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Database, Download, BarChart3, Globe2, Heart, MessageSquare, Trash2, TrendingUp, Users } from 'lucide-react';
+import { Download, BarChart3, Globe2, Heart, MessageSquare, Trash2, TrendingUp, Users } from 'lucide-react';
 import { PLATFORM_ORDER, PLATFORM_SPECS, getFormatLabel } from '../../constants/platforms';
 import { useApp } from '../../context/appContextStore';
 import {
@@ -21,7 +21,7 @@ import { ConfirmDialog } from '../ui/ConfirmDialog';
 type AnalyticsTab = 'overview' | 'demographics' | 'content' | 'website';
 
 export const AnalyticsView: React.FC = () => {
-  const { activeAccount, addToast, analyticsDemoEnabled, loadDemoData, clearAnalyticsStats } = useApp();
+  const { activeAccount, addToast, analyticsDemoEnabled, clearAnalyticsStats } = useApp();
   const [selectedPlatform, setSelectedPlatform] = useState<PlatformId | 'all'>('all');
   const [rangeDays, setRangeDays] = useState<7 | 30 | 90>(30);
   const [subTab, setSubTab] = useState<AnalyticsTab>('overview');
@@ -80,24 +80,14 @@ export const AnalyticsView: React.FC = () => {
                   onClick={() => setRangeDays(d)}
                   className={`rounded-xl px-3 py-1.5 text-xs font-extrabold transition ${
                     rangeDays === d
-                      ? 'bg-indigo-600 text-white shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                      ? 'emerald-surface-btn-active'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-emerald-100'
                   }`}
                 >
                   {d} يوماً
                 </button>
               ))}
             </div>
-            {!analyticsDemoEnabled && (
-              <button
-                type="button"
-                onClick={loadDemoData}
-                className="inline-flex items-center gap-1.5 rounded-2xl border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-xs font-extrabold text-amber-800 hover:bg-amber-500/20 dark:text-amber-200"
-              >
-                <Database className="h-3.5 w-3.5" />
-                <span>تحميل بيانات تجريبية</span>
-              </button>
-            )}
             <button
               type="button"
               onClick={() => setConfirmClearOpen(true)}
@@ -109,7 +99,7 @@ export const AnalyticsView: React.FC = () => {
             <button
               type="button"
               onClick={handleExportCsv}
-              className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-extrabold text-slate-700 shadow-sm transition hover:border-indigo-400 hover:text-indigo-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+              className="emerald-surface-btn inline-flex items-center gap-1.5 rounded-2xl px-3.5 py-2 text-xs font-extrabold shadow-sm"
             >
               <Download className="h-3.5 w-3.5" />
               <span>تصدير CSV</span>
@@ -137,8 +127,8 @@ export const AnalyticsView: React.FC = () => {
               onClick={() => setSelectedPlatform(pid)}
               className={`flex shrink-0 items-center gap-2 rounded-2xl border px-3 py-1.5 text-xs font-bold transition ${
                 selectedPlatform === pid
-                  ? 'border-indigo-500 bg-indigo-500/15 text-indigo-700 dark:text-indigo-200'
-                  : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
+                  ? 'emerald-surface-btn-active'
+                  : 'emerald-surface-btn'
               }`}
             >
               <PlatformChip platform={pid} size="xs" />
@@ -163,8 +153,8 @@ export const AnalyticsView: React.FC = () => {
               onClick={() => setSubTab(tab.id)}
               className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2 text-xs font-extrabold transition ${
                 subTab === tab.id
-                  ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
+                  ? 'emerald-surface-btn-active'
+                  : 'emerald-surface-btn'
               }`}
             >
               {tab.icon}

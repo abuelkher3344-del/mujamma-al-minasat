@@ -13,7 +13,6 @@ import {
   Plus,
   Radio,
   RefreshCw,
-  RotateCcw,
   Search,
   Send,
   Share2,
@@ -53,14 +52,12 @@ export const UnifiedDashboard: React.FC = () => {
     activeAccountPosts,
     posts,
     mode,
-    setMode,
     credentials,
     setActiveTab,
     openPublisherWithPrefill,
     retryPost,
     publishScheduledNow,
     deletePost,
-    resetSandboxData,
   } = useApp();
 
   const [scopeAllAccounts, setScopeAllAccounts] = useState(false);
@@ -192,44 +189,23 @@ export const UnifiedDashboard: React.FC = () => {
             لوحة المتابعة والأداء الموحدة
           </h2>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-            {mode === 'sandbox'
-              ? 'أنت تستعرض الآن أرقاماً تجريبية تفاعلية لاختبار السكربت والجدولة والنشر قبل إدخال مفاتيح API.'
-              : 'تعرض اللوحة نتائج المنشورات الفعلية المرسلة عبر مفاتيح OAuth 2.0 المربوطة في الإعدادات.'}
+            تعرض اللوحة نتائج المنشورات الفعلية المرسلة عبر مفاتيح OAuth 2.0 المربوطة في الإعدادات.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
-            onClick={() => setMode(mode === 'sandbox' ? 'live' : 'sandbox')}
-            className="rounded-2xl border border-indigo-400/35 bg-indigo-500/12 px-3.5 py-2.5 text-xs font-bold text-indigo-700 transition hover:bg-indigo-500/20 dark:text-indigo-200"
-          >
-            {mode === 'sandbox' ? 'التبديل للبيانات الفعلية' : 'العودة لوضع المعاينة'}
-          </button>
-
-          <button
-            type="button"
             onClick={() => setScopeAllAccounts((prev) => !prev)}
             className={`flex items-center gap-2 rounded-2xl border px-3.5 py-2.5 text-xs font-bold transition ${
               scopeAllAccounts
-                ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                : 'border-slate-200/80 bg-white/80 text-slate-700 hover:bg-white dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-200'
+                ? 'emerald-surface-btn-active'
+                : 'emerald-surface-btn'
             }`}
           >
             <Layers className="h-4 w-4" />
             <span>{scopeAllAccounts ? 'عرض: كل القنوات' : `عرض: ${activeAccount.name}`}</span>
           </button>
-
-          {mode === 'sandbox' && (
-            <button
-              type="button"
-              onClick={resetSandboxData}
-              className="flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-white/80 px-3.5 py-2.5 text-xs font-bold text-slate-700 transition hover:bg-white dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-200"
-            >
-              <RotateCcw className="h-4 w-4" />
-              <span>تصفير التجربة</span>
-            </button>
-          )}
 
           <button
             type="button"

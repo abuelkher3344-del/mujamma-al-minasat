@@ -5,9 +5,7 @@ import {
   ExternalLink,
   Globe2,
   PlusCircle,
-  RotateCcw,
   Search,
-  Trash2,
   Upload,
 } from 'lucide-react';
 import {
@@ -19,7 +17,6 @@ import {
 } from '../../constants/platformLinks';
 import { useApp } from '../../context/appContextStore';
 import { PlatformChip } from '../ui/BrandIcons';
-import { ConfirmDialog } from '../ui/ConfirmDialog';
 
 interface OurPlatformsDirectoryProps {
   compact?: boolean;
@@ -36,14 +33,11 @@ export const OurPlatformsDirectory: React.FC<OurPlatformsDirectoryProps> = ({
     platformLinks,
     platformLinksSource,
     importPlatformLinksJson,
-    clearPlatformLinks,
-    resetDemoPlatformLinks,
     openNewPostModal,
     addToast,
   } = useApp();
   const [category, setCategory] = useState<'all' | CustomPlatformCategory>('all');
   const [query, setQuery] = useState('');
-  const [confirmClearOpen, setConfirmClearOpen] = useState(false);
 
   const categories = useMemo(() => getPlatformCategories(platformLinks), [platformLinks]);
 
@@ -111,34 +105,28 @@ export const OurPlatformsDirectory: React.FC<OurPlatformsDirectoryProps> = ({
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-500/15 px-3 py-0.5 text-[11px] font-extrabold text-indigo-700 dark:text-indigo-300">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/15 px-3 py-0.5 text-[11px] font-extrabold text-emerald-700 dark:text-emerald-200">
               <Globe2 className="h-3.5 w-3.5" />
               <span>{platformLinks.length} منصة ورابط</span>
             </span>
-            <span
-              className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${
-                platformLinksSource === 'custom'
-                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                  : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
-              }`}
-            >
+            <span className="rounded-full border border-teal-500/30 bg-teal-500/12 px-2.5 py-0.5 text-[11px] font-extrabold text-teal-700 dark:text-teal-200">
               {platformLinksSource === 'custom'
-                ? 'قائمتك المحلية (localStorage فقط)'
-                : 'قائمة تجريبية عامة (Demo)'}
+                ? 'قائمتك المحلية المحفوظة'
+                : 'مساحة حقيقية • جاهز للاستيراد المحلي'}
             </span>
           </div>
           <h3 className="font-heading mt-2 text-lg font-extrabold text-slate-900 sm:text-xl dark:text-white">
             {title}
           </h3>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            استعرض الروابط التجريبية أو استورد ملف قنواتك المحلي بصيغة JSON داخل متصفحك فقط دون رفعها إلى الإنترنت.
+          <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+            استورد ملف قنواتك المحلي بصيغة JSON داخل متصفحك فقط، مع أزرار الفتح المباشر والنسخ السريع.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border border-emerald-500/40 bg-emerald-500/12 px-3.5 py-2 text-xs font-extrabold text-emerald-700 transition hover:bg-emerald-500/20 dark:text-emerald-300">
+          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border border-emerald-500/40 bg-emerald-500/15 px-3.5 py-2 text-xs font-extrabold text-emerald-700 transition hover:border-emerald-400/70 hover:bg-emerald-500/22 dark:text-emerald-200">
             <Upload className="h-3.5 w-3.5" />
-            <span>استيراد قنواتي (JSON محلي)</span>
+            <span>استيراد JSON محلي</span>
             <input
               type="file"
               accept=".json,application/json"
@@ -151,32 +139,10 @@ export const OurPlatformsDirectory: React.FC<OurPlatformsDirectoryProps> = ({
             <button
               type="button"
               onClick={handleExportJson}
-              className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:border-indigo-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+              className="emerald-surface-btn inline-flex items-center gap-1.5 rounded-2xl px-3 py-2 text-xs font-bold"
             >
               <Download className="h-3.5 w-3.5" />
               <span>تصدير JSON</span>
-            </button>
-          )}
-
-          {platformLinks.length > 0 && (
-            <button
-              type="button"
-              onClick={() => setConfirmClearOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-500/20 dark:text-rose-300"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-              <span>إفراغ القائمة</span>
-            </button>
-          )}
-
-          {platformLinks.length === 0 && (
-            <button
-              type="button"
-              onClick={resetDemoPlatformLinks}
-              className="inline-flex items-center gap-1.5 rounded-2xl border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-xs font-bold text-amber-800 hover:bg-amber-500/20 dark:text-amber-200"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              <span>تحميل روابط تجريبية</span>
             </button>
           )}
 
@@ -203,8 +169,8 @@ export const OurPlatformsDirectory: React.FC<OurPlatformsDirectoryProps> = ({
               onClick={() => setCategory(cat.id)}
               className={`rounded-xl px-3 py-1.5 text-xs font-extrabold transition ${
                 category === cat.id
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+                  ? 'emerald-surface-btn-active'
+                  : 'emerald-surface-btn'
               }`}
             >
               {cat.label}
@@ -212,23 +178,23 @@ export const OurPlatformsDirectory: React.FC<OurPlatformsDirectoryProps> = ({
           ))}
         </div>
 
-        <div className="flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-white/85 px-3 py-2 dark:border-slate-700/80 dark:bg-slate-900/70">
-          <Search className="h-4 w-4 shrink-0 text-slate-400" />
+        <div className="flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-white/85 px-3 py-2 focus-within:border-emerald-400/60 dark:border-white/10 dark:bg-[#111827]/85">
+          <Search className="h-4 w-4 shrink-0 text-emerald-500/80" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="ابحث باسم القناة أو الرابط..."
-            className="w-full bg-transparent text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none sm:w-56 dark:text-slate-100"
+            className="w-full bg-transparent text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none sm:w-56 dark:text-slate-100"
           />
         </div>
       </div>
 
       {/* Directory Grid */}
       {filtered.length === 0 ? (
-        <div className="mt-4 rounded-2xl border border-dashed border-slate-300 p-6 text-center text-xs font-bold text-slate-400 dark:border-slate-700">
+        <div className="mt-4 rounded-2xl border border-dashed border-emerald-500/30 p-6 text-center text-xs font-bold text-slate-500 dark:text-slate-300">
           {platformLinks.length === 0
-            ? 'القائمة فارغة حالياً — اضغط «استيراد قنواتي (JSON محلي)» لإضافة قنواتك على جهازك فقط.'
+            ? 'القائمة فارغة حالياً — اضغط «استيراد JSON محلي» لإضافة قنواتك على جهازك فقط.'
             : 'لا توجد منصات مطابقة لعبارة البحث الحالية.'}
         </div>
       ) : (
@@ -242,19 +208,19 @@ export const OurPlatformsDirectory: React.FC<OurPlatformsDirectoryProps> = ({
           {filtered.map((item) => (
             <article
               key={item.id}
-              className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white/85 p-3.5 transition hover:border-indigo-400/70 hover:shadow-md dark:border-slate-700/70 dark:bg-slate-900/65"
+              className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white/90 p-3.5 transition hover:border-emerald-400/60 hover:shadow-lg hover:shadow-emerald-950/20 dark:border-white/10 dark:bg-[#16202a]"
             >
               <div className="flex min-w-0 items-start gap-2.5">
                 <PlatformChip platform={item.platform} size="sm" />
                 <div className="min-w-0 flex-1">
-                  <span className="inline-block rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-extrabold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                  <span className="inline-block rounded-full border border-emerald-500/25 bg-emerald-500/12 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:text-emerald-200">
                     {item.tag}
                   </span>
                   <h4 className="mt-1 line-clamp-2 text-xs font-extrabold leading-snug text-slate-900 dark:text-white">
                     {item.title}
                   </h4>
                   <p
-                    className="mt-0.5 truncate text-[10px] font-medium text-slate-400"
+                    className="mt-0.5 truncate text-[10px] font-semibold text-slate-600 dark:text-emerald-300/85"
                     dir="ltr"
                     title={item.url}
                   >
@@ -263,12 +229,12 @@ export const OurPlatformsDirectory: React.FC<OurPlatformsDirectoryProps> = ({
                 </div>
               </div>
 
-              <div className="flex items-center gap-1.5 border-t border-slate-200/60 pt-2.5 dark:border-slate-800">
+              <div className="flex items-center gap-1.5 border-t border-slate-200/60 pt-2.5 dark:border-white/10">
                 <a
                   href={item.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-2.5 py-2 text-[11px] font-extrabold text-white transition hover:bg-indigo-500"
+                  className="studio-gradient-btn inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-[11px] font-extrabold"
                 >
                   <span>فتح مباشر</span>
                   <ExternalLink className="h-3.5 w-3.5 shrink-0" />
@@ -278,7 +244,7 @@ export const OurPlatformsDirectory: React.FC<OurPlatformsDirectoryProps> = ({
                   onClick={() => void handleCopyUrl(item.title, item.url)}
                   title="نسخ الرابط"
                   aria-label={`نسخ رابط ${item.title}`}
-                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-indigo-400 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                  className="emerald-surface-btn inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl"
                 >
                   <Copy className="h-3.5 w-3.5" />
                 </button>
@@ -287,7 +253,7 @@ export const OurPlatformsDirectory: React.FC<OurPlatformsDirectoryProps> = ({
                   onClick={() => handleOpenComposer([item.id])}
                   title="إنشاء منشور لهذه المنصة"
                   aria-label={`إنشاء منشور لـ ${item.title}`}
-                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-emerald-500/35 bg-emerald-500/12 text-emerald-700 transition hover:bg-emerald-500/20 dark:text-emerald-300"
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-emerald-500/40 bg-emerald-500/15 text-emerald-700 transition hover:bg-emerald-500/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/40 dark:text-emerald-200"
                 >
                   <PlusCircle className="h-3.5 w-3.5" />
                 </button>
@@ -296,18 +262,6 @@ export const OurPlatformsDirectory: React.FC<OurPlatformsDirectoryProps> = ({
           ))}
         </div>
       )}
-
-      <ConfirmDialog
-        open={confirmClearOpen}
-        title="تأكيد إفراغ قائمة الروابط"
-        message="سيتم حذف جميع الروابط من القائمة المحلية داخل المتصفح فقط (لن تتأثر الرسائل أو المنشورات أو ملفاتك على جهازك)."
-        confirmLabel="تأكيد الإفراغ"
-        onConfirm={() => {
-          clearPlatformLinks();
-          setConfirmClearOpen(false);
-        }}
-        onCancel={() => setConfirmClearOpen(false)}
-      />
     </section>
   );
 };

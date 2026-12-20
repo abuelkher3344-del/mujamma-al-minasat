@@ -32,12 +32,12 @@ interface GradientPreset {
 
 const GRADIENT_PRESETS: GradientPreset[] = [
   {
-    id: 'studio-indigo-emerald',
-    name: 'إنديجو وزمردي Pro',
-    start: '#070B14',
-    mid: '#312E81',
-    end: '#059669',
-    accent: '#34D399',
+    id: 'studio-emerald-slate',
+    name: 'سليت وزمردي هادئ',
+    start: '#0f172a',
+    mid: '#115e59',
+    end: '#10b981',
+    accent: '#34d399',
     textColor: '#F8FAFC',
   },
   {
@@ -88,10 +88,14 @@ const GRADIENT_PRESETS: GradientPreset[] = [
 ];
 
 const CANVAS_DIMENSIONS: Record<AspectRatio, { width: number; height: number; label: string }> = {
-  '9:16': { width: 1080, height: 1920, label: '1080×1920 (Reels / Shorts / TikTok)' },
-  '16:9': { width: 1280, height: 720, label: '1280×720 (YouTube / Facebook)' },
-  '1:1': { width: 1080, height: 1080, label: '1080×1080 (Instagram / X)' },
-  '4:5': { width: 1080, height: 1350, label: '1080×1350 (Portrait Instagram / LinkedIn)' },
+  '9:16': { width: 1080, height: 1920, label: '1080×1920 (ريلز / شورتس / تيك توك)' },
+  '16:9': { width: 1920, height: 1080, label: '1920×1080 (يوتيوب / عرض أفقي)' },
+  '1:1': { width: 1080, height: 1080, label: '1080×1080 (منشور مربع)' },
+  '4:5': { width: 1080, height: 1350, label: '1080×1350 (إنستغرام رأسي)' },
+  '4:3': { width: 1440, height: 1080, label: '1440×1080 (عرض كلاسيكي 4:3)' },
+  '21:9': { width: 2560, height: 1080, label: '2560×1080 (سينمائي 21:9)' },
+  youtube_cover: { width: 2560, height: 1440, label: '2560×1440 (غلاف قناة يوتيوب)' },
+  social_cover: { width: 1584, height: 396, label: '1584×396 (غلاف فيسبوك / لينكدإن)' },
 };
 
 function wrapArabicLines(
@@ -132,7 +136,7 @@ export const ThumbnailStudio: React.FC<ThumbnailStudioProps> = ({
   const { credentials, hasGeminiKey, openPublisherWithPrefill, addToast, setActiveTab } = useApp();
 
   const [ratio, setRatio] = useState<AspectRatio>(() => initialRatio ?? '9:16');
-  const [presetId, setPresetId] = useState<string>('studio-indigo-emerald');
+  const [presetId, setPresetId] = useState<string>('studio-emerald-slate');
   const [badgeText, setBadgeText] = useState('إصدار Studio Pro');
   const [headline, setHeadline] = useState(
     () => initialHeadline || 'كيف تصنع محتوى عربي ينتشر بسرعة على كل المنصات',
@@ -149,7 +153,7 @@ export const ThumbnailStudio: React.FC<ThumbnailStudioProps> = ({
   const [aiImagePrompt, setAiImagePrompt] = useState(
     () =>
       initialPrompt ||
-      'Modern luxury creator studio background with midnight slate, deep indigo and glowing emerald rim light, minimalist editorial composition',
+      'Modern calm dark slate creator studio background with luminous emerald and soft teal rim light, minimalist editorial composition',
   );
   const [isGeneratingBg, setIsGeneratingBg] = useState(false);
 
@@ -247,7 +251,21 @@ export const ThumbnailStudio: React.FC<ThumbnailStudioProps> = ({
     ctx.textBaseline = 'middle';
 
     const baseFontSize =
-      ratio === '16:9' ? 68 : ratio === '9:16' ? 78 : ratio === '4:5' ? 70 : 66;
+      ratio === 'social_cover'
+        ? 44
+        : ratio === 'youtube_cover'
+          ? 92
+          : ratio === '21:9'
+            ? 76
+            : ratio === '16:9'
+              ? 86
+              : ratio === '4:3'
+                ? 76
+                : ratio === '9:16'
+                  ? 78
+                  : ratio === '4:5'
+                    ? 70
+                    : 66;
     const headlineSize = Math.round((baseFontSize * fontSizeScale) / 100);
     const maxTextWidth = width * 0.82;
 
@@ -401,32 +419,56 @@ export const ThumbnailStudio: React.FC<ThumbnailStudioProps> = ({
         <section className="glass-panel space-y-4 rounded-3xl p-5">
           <div>
             <h3 className="font-heading flex items-center gap-2 text-base font-extrabold text-slate-900 dark:text-white">
-              <Palette className="h-4 w-4 text-indigo-500 dark:text-indigo-400" />
+              <Palette className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
               <span>أبعاد التصميم والقالب اللوني</span>
             </h3>
-            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <p className="mt-2.5 text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300">
+              مقاسات المحتوى
+            </p>
+            <div className="mt-1.5 grid grid-cols-2 gap-2 sm:grid-cols-3">
               {(
                 [
-                  { id: '9:16', sub: 'Reels / TikTok' },
-                  { id: '16:9', sub: 'YouTube' },
-                  { id: '1:1', sub: 'Insta / X' },
-                  { id: '4:5', sub: 'Portrait' },
-                ] as { id: AspectRatio; sub: string }[]
+                  { id: '9:16', label: '9:16', sub: 'ريلز / شورتس / تيك توك' },
+                  { id: '16:9', label: '16:9', sub: 'يوتيوب / عرض أفقي' },
+                  { id: '1:1', label: '1:1', sub: 'منشور مربع' },
+                  { id: '4:5', label: '4:5', sub: 'إنستغرام رأسي' },
+                  { id: '4:3', label: '4:3', sub: 'عرض كلاسيكي' },
+                  { id: '21:9', label: '21:9', sub: 'سينمائي' },
+                ] as { id: AspectRatio; label: string; sub: string }[]
               ).map((r) => (
                 <button
                   key={r.id}
                   type="button"
                   onClick={() => setRatio(r.id)}
-                  className={`rounded-2xl border px-2.5 py-2.5 text-center transition ${
-                    ratio === r.id
-                      ? 'border-indigo-500 bg-indigo-500/15 text-indigo-900 dark:border-indigo-400 dark:text-white'
-                      : 'border-slate-200/80 bg-white/80 text-slate-700 hover:border-indigo-300 dark:border-slate-700/80 dark:bg-slate-900/60 dark:text-slate-300'
+                  className={`rounded-2xl border px-2.5 py-2 text-center transition ${
+                    ratio === r.id ? 'emerald-surface-btn-active' : 'emerald-surface-btn'
                   }`}
                 >
-                  <span className="block text-sm font-extrabold">{r.id}</span>
-                  <span className="block text-[10px] text-slate-500 dark:text-slate-400">
-                    {r.sub}
-                  </span>
+                  <span className="block text-sm font-extrabold">{r.label}</span>
+                  <span className="block text-[10px] opacity-80">{r.sub}</span>
+                </button>
+              ))}
+            </div>
+            <p className="mt-3 text-[11px] font-extrabold text-teal-700 dark:text-teal-300">
+              قوالب أغلفة المنصات
+            </p>
+            <div className="mt-1.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {(
+                [
+                  { id: 'youtube_cover', label: 'غلاف يوتيوب', sub: '2560×1440' },
+                  { id: 'social_cover', label: 'غلاف فيسبوك / لينكدإن', sub: '1584×396' },
+                ] as { id: AspectRatio; label: string; sub: string }[]
+              ).map((r) => (
+                <button
+                  key={r.id}
+                  type="button"
+                  onClick={() => setRatio(r.id)}
+                  className={`rounded-2xl border px-3 py-2 text-center transition ${
+                    ratio === r.id ? 'emerald-surface-btn-active' : 'emerald-surface-btn'
+                  }`}
+                >
+                  <span className="block text-xs font-extrabold">{r.label}</span>
+                  <span className="block text-[10px] opacity-80" dir="ltr">{r.sub}</span>
                 </button>
               ))}
             </div>
@@ -444,8 +486,8 @@ export const ThumbnailStudio: React.FC<ThumbnailStudioProps> = ({
                   onClick={() => setPresetId(preset.id)}
                   className={`flex items-center gap-2 rounded-xl border p-2 text-right transition ${
                     presetId === preset.id
-                      ? 'border-indigo-500 bg-indigo-500/12'
-                      : 'border-slate-200/80 bg-white/75 dark:border-slate-700/80 dark:bg-slate-900/50'
+                      ? 'emerald-surface-btn-active'
+                      : 'emerald-surface-btn'
                   }`}
                 >
                   <span
@@ -509,7 +551,7 @@ export const ThumbnailStudio: React.FC<ThumbnailStudioProps> = ({
               </span>
             </button>
 
-            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border border-slate-200/80 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+            <label className="emerald-surface-btn inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-4 py-2.5 text-xs font-bold">
               <ImagePlus className="h-4 w-4" />
               <span>رفع صورة</span>
               <input
@@ -533,7 +575,7 @@ export const ThumbnailStudio: React.FC<ThumbnailStudioProps> = ({
                 max={80}
                 value={overlayOpacity}
                 onChange={(e) => setOverlayOpacity(Number(e.target.value))}
-                className="mt-1 w-full accent-indigo-500"
+                className="mt-1 w-full accent-emerald-500"
               />
             </div>
           )}
@@ -593,7 +635,7 @@ export const ThumbnailStudio: React.FC<ThumbnailStudioProps> = ({
                 max={135}
                 value={fontSizeScale}
                 onChange={(e) => setFontSizeScale(Number(e.target.value))}
-                className="mt-1 w-full accent-indigo-500"
+                className="mt-1 w-full accent-emerald-500"
               />
             </div>
 
@@ -602,7 +644,7 @@ export const ThumbnailStudio: React.FC<ThumbnailStudioProps> = ({
                 type="checkbox"
                 checked={showLuxuryFrame}
                 onChange={(e) => setShowLuxuryFrame(e.target.checked)}
-                className="h-4 w-4 rounded accent-indigo-500"
+                className="h-4 w-4 rounded accent-emerald-500"
               />
               <span>إطار زجاجي</span>
             </label>
@@ -647,7 +689,7 @@ export const ThumbnailStudio: React.FC<ThumbnailStudioProps> = ({
             <button
               type="button"
               onClick={() => handleDownload('png')}
-              className="inline-flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-white px-4 py-3.5 text-xs font-extrabold text-slate-800 shadow-sm hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              className="emerald-surface-btn inline-flex items-center gap-2 rounded-2xl px-4 py-3.5 text-xs font-extrabold shadow-sm"
             >
               <Download className="h-4 w-4" />
               <span>تصدير PNG</span>
@@ -656,7 +698,7 @@ export const ThumbnailStudio: React.FC<ThumbnailStudioProps> = ({
             <button
               type="button"
               onClick={() => handleDownload('jpeg')}
-              className="inline-flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-white px-4 py-3.5 text-xs font-extrabold text-slate-800 shadow-sm hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              className="emerald-surface-btn inline-flex items-center gap-2 rounded-2xl px-4 py-3.5 text-xs font-extrabold shadow-sm"
             >
               <Download className="h-4 w-4" />
               <span>تصدير JPG</span>

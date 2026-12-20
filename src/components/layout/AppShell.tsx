@@ -17,7 +17,6 @@ import {
   Settings,
   Sparkles,
   Sun,
-  TestTube2,
   X,
 } from 'lucide-react';
 import { PLATFORM_SPECS } from '../../constants/platforms';
@@ -25,7 +24,8 @@ import { useApp } from '../../context/appContextStore';
 import { getPlatformConnectionStatus } from '../../services/platformEngine';
 import { NavTab, PlatformId } from '../../types';
 import { AppBrandLogo, GmailGlyph, PlatformChip } from '../ui/BrandIcons';
-import { SmartDropdown, SmartDropdownOption } from '../ui/SmartDropdown';
+import { QuickActionsBar } from './QuickActionsBar';
+import { WorkspaceMenuDropdown } from './WorkspaceMenuDropdown';
 
 interface SidebarPlatformRow {
   label: string;
@@ -52,11 +52,8 @@ const SIDEBAR_PLATFORMS: SidebarPlatformRow[] = [
 
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const {
-    accounts,
     activeAccount,
-    setActiveAccountId,
     mode,
-    setMode,
     theme,
     toggleTheme,
     activeTab,
@@ -86,25 +83,6 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   const isRowConnected = (pids: PlatformId[]) =>
     pids.some((pid) => getPlatformConnectionStatus(pid, activeAccount, mode, credentials) !== 'disconnected');
 
-  const accountOptions: SmartDropdownOption<string>[] = useMemo(
-    () =>
-      accounts.map((acc) => ({
-        value: acc.id,
-        label: acc.name,
-        description: `${acc.handle} • ${acc.connectedPlatforms.length} منصات مفعّلة`,
-        badge: `${(acc.followersCount / 1000).toFixed(1)}K`,
-        icon: (
-          <span
-            className="flex h-7 w-7 items-center justify-center rounded-xl text-xs font-extrabold text-white shadow-sm"
-            style={{ backgroundColor: acc.accentColor }}
-          >
-            {acc.avatarInitials}
-          </span>
-        ),
-      })),
-    [accounts],
-  );
-
   const go = (tab: NavTab, platform?: PlatformId) => {
     navigate(tab, platform ? { platform } : undefined);
     setDrawerOpen(false);
@@ -113,8 +91,8 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   const navBtnCls = (active: boolean) =>
     `flex w-full items-center justify-between gap-2 rounded-2xl px-3 py-2.5 text-xs font-bold transition ${
       active
-        ? 'bg-gradient-to-l from-indigo-500/20 to-emerald-500/12 text-slate-900 ring-1 ring-indigo-500/40 dark:text-white'
-        : 'text-slate-600 hover:bg-slate-900/5 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/70 dark:hover:text-white'
+        ? 'bg-gradient-to-l from-emerald-500/22 to-teal-500/14 text-emerald-950 ring-1 ring-emerald-400/50 dark:text-white'
+        : 'text-slate-700 hover:bg-emerald-500/10 hover:text-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/40 dark:text-slate-100 dark:hover:bg-emerald-500/15 dark:hover:text-emerald-100'
     }`;
 
   const renderSidebarBody = () => (
@@ -123,12 +101,12 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         {/* Bilingual Brand Header */}
         <div className="flex items-center justify-between gap-2 px-1.5 py-1.5">
           <div className="flex min-w-0 items-center gap-3">
-            <AppBrandLogo className="h-10 w-10 shrink-0 rounded-2xl shadow-lg shadow-indigo-500/20" />
+            <AppBrandLogo className="h-10 w-10 shrink-0 rounded-2xl shadow-lg shadow-emerald-950/35 ring-1 ring-emerald-400/50" />
             <div className="min-w-0">
               <h1 className="font-heading truncate text-base font-extrabold tracking-tight text-slate-900 dark:text-white">
                 مجمع المنصات
               </h1>
-              <p className="truncate text-[11px] font-bold text-indigo-600 dark:text-emerald-400">
+              <p className="truncate text-[11px] font-extrabold tracking-wide text-emerald-600 dark:text-emerald-400">
                 Mujamma Al-Minasat
               </p>
             </div>
@@ -137,7 +115,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             type="button"
             onClick={() => setDrawerOpen(false)}
             aria-label="إغلاق القائمة"
-            className="rounded-xl p-1.5 text-slate-500 hover:bg-slate-100 lg:hidden dark:text-slate-400 dark:hover:bg-slate-800"
+            className="emerald-surface-btn rounded-xl p-1.5 lg:hidden"
           >
             <X className="h-5 w-5" />
           </button>
@@ -158,7 +136,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         <button
           type="button"
           onClick={() => go('publisher')}
-          className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl border border-indigo-500/35 bg-indigo-500/10 px-4 py-2 text-xs font-extrabold text-indigo-700 transition hover:bg-indigo-500/20 dark:text-indigo-200"
+          className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl border border-emerald-500/40 bg-emerald-500/12 px-4 py-2 text-xs font-extrabold text-emerald-700 transition hover:bg-emerald-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/40 dark:text-emerald-200"
         >
           <Send className="h-3.5 w-3.5" />
           <span>إنشاء ونشر موحد</span>
@@ -166,12 +144,12 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
         {/* Core Navigation */}
         <div className="mt-5 space-y-1">
-          <p className="px-2 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+          <p className="px-2 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-emerald-600/80 dark:text-emerald-300/80">
             الإدارة المركزية
           </p>
           <button type="button" onClick={() => go('summary')} className={navBtnCls(activeTab === 'summary')}>
             <span className="flex items-center gap-2.5">
-              <LayoutDashboard className="h-4 w-4 text-indigo-500" />
+              <LayoutDashboard className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
               <span>ملخص شامل</span>
             </span>
             {failedCount > 0 && (
@@ -182,35 +160,35 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           </button>
           <button type="button" onClick={() => go('analytics')} className={navBtnCls(activeTab === 'analytics')}>
             <span className="flex items-center gap-2.5">
-              <BarChart3 className="h-4 w-4 text-emerald-500" />
+              <BarChart3 className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
               <span>التحليلات</span>
             </span>
           </button>
           <button type="button" onClick={() => go('inbox')} className={navBtnCls(activeTab === 'inbox')}>
             <span className="flex items-center gap-2.5">
-              <Inbox className="h-4 w-4 text-sky-500" />
+              <Inbox className="h-4 w-4 text-teal-500 dark:text-teal-400" />
               <span>صندوق الرسائل والتعليقات</span>
             </span>
             {unreadInboxCount > 0 && (
-              <span className="rounded-full bg-sky-500/20 px-2 py-0.5 text-[10px] font-extrabold text-sky-600 dark:text-sky-300">
+              <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:text-emerald-200">
                 {unreadInboxCount}
               </span>
             )}
           </button>
           <button type="button" onClick={() => go('planning')} className={navBtnCls(activeTab === 'planning')}>
             <span className="flex items-center gap-2.5">
-              <CalendarDays className="h-4 w-4 text-amber-500" />
+              <CalendarDays className="h-4 w-4 text-amber-500 dark:text-amber-400" />
               <span>التخطيط والجدولة</span>
             </span>
             {scheduledCount > 0 && (
-              <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-extrabold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+              <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:text-emerald-200">
                 {scheduledCount}
               </span>
             )}
           </button>
           <button type="button" onClick={() => go('publisher')} className={navBtnCls(activeTab === 'publisher')}>
             <span className="flex items-center gap-2.5">
-              <Send className="h-4 w-4 text-indigo-500" />
+              <Send className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
               <span>النشر الموحد</span>
             </span>
           </button>
@@ -218,7 +196,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
         {/* All Platforms */}
         <div className="mt-5 space-y-1">
-          <p className="px-2 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+          <p className="px-2 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-emerald-600/80 dark:text-emerald-300/80">
             المنصات والشبكات
           </p>
           {SIDEBAR_PLATFORMS.map((row) => {
@@ -236,14 +214,14 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 title={`${row.label} (${PLATFORM_SPECS[row.platform].nameEn})`}
               >
                 <span className="flex min-w-0 items-center gap-2.5">
-                  <PlatformChip platform={row.platform} size="sm" muted={!connected} />
+                  <PlatformChip platform={row.platform} size="sm" />
                   <span className="truncate">{row.label}</span>
                 </span>
                 <span
                   className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
                     connected
-                      ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'
-                      : 'bg-slate-200/70 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
+                      ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-200'
+                      : 'border border-white/10 bg-slate-200/70 text-slate-600 dark:bg-[#16202a] dark:text-slate-300'
                   }`}
                 >
                   {connected ? 'متصل' : '+ ربط'}
@@ -258,7 +236,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             className={navBtnCls(activeTab === 'websites')}
           >
             <span className="flex min-w-0 items-center gap-2.5">
-              <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-cyan-600 text-white">
+              <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-teal-600 text-white ring-1 ring-white/20">
                 <Globe className="h-3.5 w-3.5" />
               </span>
               <span className="truncate">المواقع والمدونات وGoogle</span>
@@ -266,8 +244,8 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             <span
               className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
                 isRowConnected(['website', 'gbp'])
-                  ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'
-                  : 'bg-slate-200/70 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
+                  ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-200'
+                  : 'border border-white/10 bg-slate-200/70 text-slate-600 dark:bg-[#16202a] dark:text-slate-300'
               }`}
             >
               {isRowConnected(['website', 'gbp']) ? 'متصل' : '+ ربط'}
@@ -277,46 +255,46 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
         {/* Growth, AI, Ads & Settings */}
         <div className="mt-5 space-y-1">
-          <p className="px-2 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+          <p className="px-2 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-emerald-600/80 dark:text-emerald-300/80">
             الاستوديو والنمو والإعدادات
           </p>
           <button type="button" onClick={() => go('ai_studio')} className={navBtnCls(activeTab === 'ai_studio')}>
             <span className="flex items-center gap-2.5">
-              <Sparkles className="h-4 w-4 text-violet-500" />
+              <Sparkles className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
               <span>الاستوديو الذكي والصور</span>
             </span>
-            <span className="rounded-full bg-indigo-500/20 px-2 py-0.5 text-[10px] font-extrabold text-indigo-700 dark:text-indigo-300">
+            <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:text-emerald-200">
               AI
             </span>
           </button>
           <button type="button" onClick={() => go('smartlinks')} className={navBtnCls(activeTab === 'smartlinks')}>
             <span className="flex items-center gap-2.5">
-              <Link2 className="h-4 w-4 text-teal-500" />
+              <Link2 className="h-4 w-4 text-teal-500 dark:text-teal-400" />
               <span>الروابط الذكية</span>
             </span>
           </button>
           <button type="button" onClick={() => go('ads')} className={navBtnCls(activeTab === 'ads')}>
             <span className="flex items-center gap-2.5">
-              <Megaphone className="h-4 w-4 text-orange-500" />
+              <Megaphone className="h-4 w-4 text-orange-500 dark:text-orange-400" />
               <span>مدير الإعلانات</span>
             </span>
           </button>
           <button type="button" onClick={() => go('connections')} className={navBtnCls(activeTab === 'connections')}>
             <span className="flex items-center gap-2.5">
-              <Plug className="h-4 w-4 text-sky-500" />
+              <Plug className="h-4 w-4 text-teal-500 dark:text-teal-400" />
               <span>ربط الحسابات</span>
             </span>
           </button>
           <button
             type="button"
             onClick={() => go('settings')}
-            className={`${navBtnCls(activeTab === 'settings')} border border-indigo-500/20`}
+            className={`${navBtnCls(activeTab === 'settings')} border border-emerald-500/25`}
           >
             <span className="flex items-center gap-2.5">
-              <Settings className="h-4 w-4 text-indigo-500" />
+              <Settings className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
               <span>الإعدادات الكاملة</span>
             </span>
-            <span className="rounded-full bg-indigo-500/15 px-2 py-0.5 text-[10px] font-extrabold text-indigo-600 dark:text-indigo-300">
+            <span className="rounded-full bg-emerald-500/18 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:text-emerald-200">
               الكل
             </span>
           </button>
@@ -326,22 +304,22 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       {/* Bottom Connection Summary */}
       <div className="glass-panel space-y-1.5 rounded-2xl p-3">
         <div className="flex items-center justify-between text-xs font-bold">
-          <span className="text-slate-700 dark:text-slate-200">القنوات النشطة</span>
-          <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-extrabold text-emerald-600 dark:text-emerald-300">
+          <span className="text-slate-700 dark:text-slate-100">القنوات النشطة</span>
+          <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:text-emerald-200">
             {activeAccount.connectedPlatforms.length} / 14
           </span>
         </div>
         <div className="flex items-center justify-between text-[11px] font-bold">
-          <span className="text-slate-500 dark:text-slate-400">الروابط المضافة</span>
-          <span className="rounded-full bg-indigo-500/15 px-2 py-0.5 text-[10px] font-extrabold text-indigo-600 dark:text-indigo-300">
+          <span className="text-slate-500 dark:text-slate-300">الروابط المضافة</span>
+          <span className="rounded-full bg-teal-500/18 px-2 py-0.5 text-[10px] font-extrabold text-teal-700 dark:text-teal-200">
             {platformLinks.length} رابط
           </span>
         </div>
-        <div className="flex items-center justify-between gap-2 border-t border-slate-200/60 pt-1.5 text-[10px] font-bold dark:border-slate-800">
-          <span className="truncate text-slate-500 dark:text-slate-400" dir={authUser ? 'ltr' : 'rtl'}>
+        <div className="flex items-center justify-between gap-2 border-t border-slate-200/60 pt-1.5 text-[10px] font-bold dark:border-white/10">
+          <span className="truncate text-slate-600 dark:text-slate-300" dir={authUser ? 'ltr' : 'rtl'}>
             {authUser ? authUser.email : 'مساحة زائر معزولة'}
           </span>
-          <span className="shrink-0 rounded-full bg-slate-200/70 px-1.5 py-0.5 text-[9px] font-extrabold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+          <span className="shrink-0 rounded-full bg-slate-200/80 px-1.5 py-0.5 text-[9px] font-extrabold text-slate-700 dark:bg-[#0f172a] dark:text-emerald-200">
             v{schemaVersion}
           </span>
         </div>
@@ -360,18 +338,18 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   return (
     <div className="min-h-screen pb-20 lg:flex lg:pb-0">
       {/* Desktop Persistent Sidebar */}
-      <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-72 lg:shrink-0 lg:flex-col lg:border-l lg:border-slate-200/70 lg:bg-white/80 lg:p-4 lg:backdrop-blur-2xl dark:lg:border-slate-800/80 dark:lg:bg-[#090F1E]/90">
+      <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-72 lg:shrink-0 lg:flex-col lg:border-l lg:border-slate-200/70 lg:bg-white/85 lg:p-4 lg:backdrop-blur-2xl dark:lg:border-white/10 dark:lg:bg-[#0f172a]/95">
         {renderSidebarBody()}
       </aside>
 
       {/* Mobile Drawer */}
       {drawerOpen && (
         <div
-          className="fixed inset-0 z-50 flex bg-slate-950/60 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-50 flex bg-slate-950/65 backdrop-blur-sm lg:hidden"
           onClick={() => setDrawerOpen(false)}
         >
           <aside
-            className="h-full w-80 max-w-[85vw] border-l border-slate-200 bg-white p-4 shadow-2xl dark:border-slate-800 dark:bg-[#090F1E]"
+            className="h-full w-80 max-w-[85vw] border-l border-slate-200 bg-white p-4 shadow-2xl dark:border-white/10 dark:bg-[#0f172a]"
             onClick={(e) => e.stopPropagation()}
           >
             {renderSidebarBody()}
@@ -382,72 +360,48 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top Sticky Header */}
-        <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/85 px-3 py-2.5 backdrop-blur-2xl sm:px-6 dark:border-slate-800/80 dark:bg-[#070B14]/90">
+        <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/90 px-3 py-2.5 backdrop-blur-2xl sm:px-6 dark:border-white/10 dark:bg-[#0f172a]/90">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2.5">
             {/* Mobile Menu + Bilingual Brand */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5">
               <button
                 type="button"
                 onClick={() => setDrawerOpen(true)}
                 aria-label="فتح القائمة"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/80 bg-white text-slate-700 lg:hidden dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                className="emerald-surface-btn inline-flex h-9 w-9 items-center justify-center rounded-xl lg:hidden"
               >
                 <Menu className="h-5 w-5" />
               </button>
-              <div className="flex items-center gap-2 lg:hidden">
-                <AppBrandLogo className="h-8 w-8 rounded-xl" />
+              <div className="flex items-center gap-2.5">
+                <AppBrandLogo className="h-8 w-8 rounded-xl ring-1 ring-emerald-400/50 lg:hidden" />
                 <div className="leading-tight">
-                  <span className="font-heading block text-xs font-extrabold text-slate-900 dark:text-white">
-                    مجمع المنصات
-                  </span>
-                  <span className="block text-[10px] font-bold text-indigo-600 dark:text-emerald-400">
+                  <div className="flex items-center gap-2">
+                    <span className="font-heading text-sm font-extrabold text-slate-900 dark:text-white">
+                      مجمع المنصات
+                    </span>
+                    <span className="hidden text-slate-400 sm:inline">|</span>
+                    <span className="hidden text-xs font-extrabold tracking-wide text-emerald-600 sm:inline dark:text-emerald-400">
+                      Mujamma Al-Minasat
+                    </span>
+                  </div>
+                  <span className="block text-[10px] font-bold tracking-wide text-emerald-600 sm:hidden dark:text-emerald-400">
                     Mujamma Al-Minasat
                   </span>
                 </div>
               </div>
             </div>
 
-            {/* Account Selector + Demo/Live Toggle */}
-            <div className="flex flex-1 flex-wrap items-center gap-2 lg:flex-initial">
-              <div className="min-w-[185px] flex-1 sm:w-60 sm:flex-initial">
-                <SmartDropdown
-                  value={activeAccount.id}
-                  options={accountOptions}
-                  onChange={setActiveAccountId}
-                  searchable
-                  menuWidthClass="min-w-[260px] w-full"
-                />
-              </div>
+            {/* Workspace Dropdown + Locked Live Status Badge */}
+            <div className="flex flex-1 flex-wrap items-center justify-start gap-2 sm:flex-initial">
+              <WorkspaceMenuDropdown />
 
               <div
-                role="group"
-                aria-label="تبديل وضع التشغيل"
-                className="hidden items-center rounded-2xl border border-slate-200/80 bg-slate-100/90 p-1 sm:inline-flex dark:border-slate-700/80 dark:bg-slate-900/90"
+                aria-label="حالة التشغيل الحقيقي"
+                className="hidden items-center gap-2 rounded-2xl border border-emerald-500/40 bg-emerald-500/12 px-3 py-1.5 text-[11px] font-extrabold text-emerald-700 sm:inline-flex dark:text-emerald-200"
               >
-                <button
-                  type="button"
-                  onClick={() => setMode('sandbox')}
-                  className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold transition ${
-                    mode === 'sandbox'
-                      ? 'bg-indigo-600 text-white shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                  }`}
-                >
-                  <TestTube2 className="h-3.5 w-3.5" />
-                  <span>تجريبي</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMode('live')}
-                  className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold transition ${
-                    mode === 'live'
-                      ? 'bg-emerald-600 text-white shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                  }`}
-                >
-                  <Radio className="h-3.5 w-3.5" />
-                  <span>حقيقي</span>
-                </button>
+                <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
+                <Radio className="h-3.5 w-3.5" />
+                <span>متصل • وضع حقيقي</span>
               </div>
             </div>
 
@@ -456,7 +410,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               <button
                 type="button"
                 onClick={() => openNewPostModal()}
-                className="inline-flex h-9 items-center gap-1.5 rounded-2xl border border-emerald-500/35 bg-emerald-500/12 px-3 text-xs font-extrabold text-emerald-700 transition hover:bg-emerald-500/20 dark:text-emerald-300"
+                className="inline-flex h-9 items-center gap-1.5 rounded-2xl border border-emerald-500/40 bg-emerald-500/15 px-3 text-xs font-extrabold text-emerald-700 transition hover:bg-emerald-500/24 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/40 dark:text-emerald-200"
               >
                 <PlusCircle className="h-4 w-4" />
                 <span className="hidden sm:inline">إنشاء منشور جديد</span>
@@ -466,9 +420,9 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 type="button"
                 onClick={toggleTheme}
                 aria-label={theme === 'dark' ? 'الوضع الفاتح' : 'الوضع الداكن'}
-                className="inline-flex h-9 items-center gap-1.5 rounded-2xl border border-slate-200/80 bg-white/90 px-3 text-xs font-bold text-slate-700 shadow-sm transition hover:border-indigo-400 dark:border-slate-700/80 dark:bg-slate-900/85 dark:text-slate-200"
+                className="emerald-surface-btn inline-flex h-9 items-center gap-1.5 rounded-2xl px-3 text-xs font-bold shadow-sm"
               >
-                {theme === 'dark' ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4 text-indigo-600" />}
+                {theme === 'dark' ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4 text-emerald-600" />}
                 <span className="hidden xl:inline">{theme === 'dark' ? 'فاتح' : 'داكن'}</span>
               </button>
 
@@ -478,8 +432,8 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 aria-label="الإعدادات"
                 className={`inline-flex h-9 items-center gap-1.5 rounded-2xl border px-3 text-xs font-bold shadow-sm transition ${
                   activeTab === 'settings'
-                    ? 'border-indigo-500 bg-indigo-500/15 text-indigo-700 dark:text-indigo-300'
-                    : 'border-slate-200/80 bg-white/90 text-slate-700 hover:border-indigo-400 dark:border-slate-700/80 dark:bg-slate-900/85 dark:text-slate-200'
+                    ? 'emerald-surface-btn-active'
+                    : 'emerald-surface-btn'
                 }`}
               >
                 <Settings className="h-4 w-4" />
@@ -491,7 +445,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 <button
                   type="button"
                   onClick={() => setSignInModalOpen(true)}
-                  className="inline-flex h-9 items-center gap-2 rounded-2xl border border-emerald-500/35 bg-emerald-500/10 px-2.5 text-xs font-extrabold text-slate-900 transition hover:bg-emerald-500/20 dark:text-white"
+                  className="inline-flex h-9 items-center gap-2 rounded-2xl border border-emerald-500/40 bg-emerald-500/14 px-2.5 text-xs font-extrabold text-slate-900 transition hover:bg-emerald-500/22 dark:text-white"
                   title={authUser.email}
                 >
                   {authUser.avatarUrl ? (
@@ -516,6 +470,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         </header>
 
         <main className="mx-auto w-full max-w-7xl flex-1 px-3 py-5 sm:px-6 sm:py-7">
+          <QuickActionsBar />
           {children}
         </main>
       </div>
@@ -523,7 +478,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="شريط التنقل للجوال"
-        className="fixed bottom-0 left-0 right-0 z-40 grid grid-cols-5 border-t border-slate-200/80 bg-white/95 px-1 py-1.5 backdrop-blur-2xl lg:hidden dark:border-slate-800 dark:bg-[#070B14]/95"
+        className="fixed bottom-0 left-0 right-0 z-40 grid grid-cols-5 border-t border-slate-200/80 bg-white/95 px-1 py-1.5 backdrop-blur-2xl lg:hidden dark:border-white/10 dark:bg-[#0f172a]/95"
       >
         {mobileBottomItems.map((item) => {
           const active = activeTab === item.id;
@@ -533,13 +488,13 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               type="button"
               onClick={() => go(item.id)}
               className={`relative flex flex-col items-center justify-center gap-1 rounded-xl py-1 text-[11px] font-bold transition ${
-                active ? 'text-indigo-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'
+                active ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-300'
               }`}
             >
               {item.icon}
               <span className="truncate">{item.label}</span>
               {item.badge !== undefined && item.badge > 0 && (
-                <span className="absolute right-3 top-0.5 rounded-full bg-sky-500 px-1.5 text-[9px] font-extrabold text-white">
+                <span className="absolute right-3 top-0.5 rounded-full bg-emerald-500 px-1.5 text-[9px] font-extrabold text-white">
                   {item.badge}
                 </span>
               )}

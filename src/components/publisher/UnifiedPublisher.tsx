@@ -124,7 +124,7 @@ export const UnifiedPublisher: React.FC = () => {
     return `${yyyy}-${mm}-${dd}T20:00`;
   });
 
-  const [simulateFailurePlatform, setSimulateFailurePlatform] = useState<PlatformId | null>(null);
+  const [simulateFailurePlatform] = useState<PlatformId | null>(null);
   const [showOverrides, setShowOverrides] = useState(false);
   const [showSaveSetModal, setShowSaveSetModal] = useState(false);
   const [newSetName, setNewSetName] = useState('');
@@ -905,8 +905,8 @@ export const UnifiedPublisher: React.FC = () => {
                   onClick={() => setPublishTiming('now')}
                   className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
                     publishTiming === 'now'
-                      ? 'bg-white text-slate-900 shadow-sm dark:bg-indigo-600 dark:text-white'
-                      : 'text-slate-600 dark:text-slate-300'
+                      ? 'emerald-surface-btn-active'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-emerald-100'
                   }`}
                 >
                   نشر فوري
@@ -916,29 +916,14 @@ export const UnifiedPublisher: React.FC = () => {
                   onClick={() => setPublishTiming('schedule')}
                   className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
                     publishTiming === 'schedule'
-                      ? 'bg-white text-slate-900 shadow-sm dark:bg-emerald-600 dark:text-white'
-                      : 'text-slate-600 dark:text-slate-300'
+                      ? 'emerald-surface-btn-active'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-emerald-100'
                   }`}
                 >
                   جدولة ذكية
                 </button>
               </div>
 
-              {mode === 'sandbox' && publishTiming === 'now' && (
-                <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
-                  <input
-                    type="checkbox"
-                    checked={simulateFailurePlatform !== null}
-                    onChange={(e) =>
-                      setSimulateFailurePlatform(
-                        e.target.checked ? (selectedPlatforms[0] ?? 'tiktok') : null,
-                      )
-                    }
-                    className="h-4 w-4 rounded accent-indigo-500"
-                  />
-                  <span>اختبار معالجة تعثر منصة</span>
-                </label>
-              )}
             </div>
 
             {publishTiming === 'schedule' && (

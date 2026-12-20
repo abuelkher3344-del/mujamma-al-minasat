@@ -38,8 +38,9 @@ export type ContentLength =
   | '30s'
   | '60s'
   | '3m'
-  | 'long_post'
-  | 'thread';
+  | '5m'
+  | '10m'
+  | '15m';
 
 export type TargetAudience =
   | 'entrepreneurs'
@@ -49,10 +50,12 @@ export type TargetAudience =
   | 'general_gulf_arab';
 
 export type ContentDialect =
-  | 'modern_arabic'
-  | 'gulf_saudi'
-  | 'egyptian'
-  | 'english';
+  | 'narrative_story'
+  | 'documentary_vo'
+  | 'calm_voice'
+  | 'reverent_voice'
+  | 'energetic_delivery'
+  | 'modern_arabic';
 
 export type ContentCategory =
   | 'tech_ai'
@@ -62,7 +65,15 @@ export type ContentCategory =
   | 'news_trends'
   | 'ecommerce';
 
-export type AspectRatio = '16:9' | '9:16' | '1:1' | '4:5';
+export type AspectRatio =
+  | '9:16'
+  | '16:9'
+  | '1:1'
+  | '4:5'
+  | '4:3'
+  | '21:9'
+  | 'youtube_cover'
+  | 'social_cover';
 
 export type AppMode = 'sandbox' | 'live';
 

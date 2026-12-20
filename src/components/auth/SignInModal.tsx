@@ -378,13 +378,13 @@ export const SignInModal: React.FC = () => {
             {/* Divider */}
             <div className="flex items-center gap-3">
               <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
-              <span className="text-[11px] font-bold text-slate-400">أو الدخول التجريبي المحلي ببريد Gmail</span>
+              <span className="text-[11px] font-bold text-slate-400">أو الدخول المحلي ببريد Gmail (مساحة معزولة)</span>
               <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
             </div>
 
             {/* Local / Demo Gmail Sign-In */}
-            <form onSubmit={handleDemoSubmit} className="space-y-3 rounded-2xl border border-indigo-500/25 bg-indigo-500/5 p-4">
-              <div className="flex items-center gap-2 text-xs font-extrabold text-indigo-700 dark:text-indigo-300">
+            <form onSubmit={handleDemoSubmit} className="space-y-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/8 p-4">
+              <div className="flex items-center gap-2 text-xs font-extrabold text-emerald-700 dark:text-emerald-300">
                 <Sparkles className="h-4 w-4" />
                 <span>جلسة محلية فورية (تعمل دون إنترنت أو مفاتيح OAuth)</span>
               </div>

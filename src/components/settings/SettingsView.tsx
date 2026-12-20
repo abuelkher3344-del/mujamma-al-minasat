@@ -35,7 +35,6 @@ export const SettingsView: React.FC = () => {
     activeAccount,
     togglePlatformConnection,
     mode,
-    setMode,
     theme,
     toggleTheme,
     settingsSection,
@@ -47,7 +46,6 @@ export const SettingsView: React.FC = () => {
     credentials,
     updateCredentials,
     clearAllCredentials,
-    loadDemoData,
     clearInboxThreads,
     clearScheduledPosts,
     clearPublishHistory,
@@ -148,7 +146,7 @@ export const SettingsView: React.FC = () => {
           </button>
         </div>
 
-        <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-200/70 pt-4 dark:border-slate-800">
+        <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-200/70 pt-4 dark:border-white/10">
           {sectionTabs.map((t) => (
             <button
               key={t.id}
@@ -156,8 +154,8 @@ export const SettingsView: React.FC = () => {
               onClick={() => setSettingsSection(t.id)}
               className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2 text-xs font-extrabold transition ${
                 settingsSection === t.id
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-900 dark:text-slate-300'
+                  ? 'emerald-surface-btn-active'
+                  : 'emerald-surface-btn'
               }`}
             >
               {t.icon}
@@ -184,8 +182,8 @@ export const SettingsView: React.FC = () => {
                   onClick={() => setSettingsPlatform(pid)}
                   className={`flex w-full items-center justify-between gap-2 rounded-2xl px-3 py-2.5 text-xs font-bold transition ${
                     selected
-                      ? 'bg-indigo-600 text-white shadow-sm'
-                      : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800/70'
+                      ? 'emerald-surface-btn-active'
+                      : 'emerald-surface-btn border-transparent'
                   }`}
                 >
                   <span className="flex items-center gap-2.5">
@@ -195,10 +193,10 @@ export const SettingsView: React.FC = () => {
                   <span
                     className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
                       selected
-                        ? 'bg-white/20 text-white'
+                        ? 'bg-emerald-500/25 text-emerald-800 dark:text-emerald-100'
                         : st !== 'disconnected'
-                          ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'
-                          : 'bg-slate-200 text-slate-500 dark:bg-slate-800'
+                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                          : 'bg-slate-200/80 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
                     }`}
                   >
                     {st !== 'disconnected' ? 'متصل' : 'غير مربوط'}
@@ -224,7 +222,7 @@ export const SettingsView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => togglePlatformConnection(settingsPlatform)}
-                  className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-extrabold dark:border-slate-700 dark:bg-slate-900"
+                  className="emerald-surface-btn rounded-xl px-3.5 py-2 text-xs font-extrabold"
                 >
                   {activeAccount.connectedPlatforms.includes(settingsPlatform) ? 'فصل الحساب' : '+ تفعيل المنصة'}
                 </button>
@@ -307,7 +305,7 @@ export const SettingsView: React.FC = () => {
                     type="checkbox"
                     checked={activePSettings.autoHashtags}
                     onChange={(e) => updatePlatformSettings(settingsPlatform, { autoHashtags: e.target.checked })}
-                    className="h-4 w-4 accent-indigo-600"
+                    className="h-4 w-4 accent-emerald-500"
                   />
                   <span>تفعيل الوسوم التلقائية</span>
                 </label>
@@ -316,7 +314,7 @@ export const SettingsView: React.FC = () => {
                     type="checkbox"
                     checked={activePSettings.watermark}
                     onChange={(e) => updatePlatformSettings(settingsPlatform, { watermark: e.target.checked })}
-                    className="h-4 w-4 accent-indigo-600"
+                    className="h-4 w-4 accent-emerald-500"
                   />
                   <span>إضافة علامة مائية للفيديو</span>
                 </label>
@@ -325,7 +323,7 @@ export const SettingsView: React.FC = () => {
                     type="checkbox"
                     checked={activePSettings.autoReplyEnabled}
                     onChange={(e) => updatePlatformSettings(settingsPlatform, { autoReplyEnabled: e.target.checked })}
-                    className="h-4 w-4 accent-indigo-600"
+                    className="h-4 w-4 accent-emerald-500"
                   />
                   <span>تفعيل الرد التلقائي على التعليقات</span>
                 </label>
@@ -416,7 +414,7 @@ export const SettingsView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setSignInModalOpen(true)}
-                      className="rounded-xl bg-white px-3 py-1.5 text-xs font-bold text-slate-800 dark:bg-slate-900 dark:text-slate-100"
+                      className="emerald-surface-btn rounded-xl px-3 py-1.5 text-xs font-bold"
                     >
                       تبديل الحساب
                     </button>
@@ -457,7 +455,7 @@ export const SettingsView: React.FC = () => {
                       type="checkbox"
                       checked={notificationPrefs[k]}
                       onChange={(e) => updateNotificationPrefs({ [k]: e.target.checked })}
-                      className="h-4 w-4 accent-indigo-600"
+                      className="h-4 w-4 accent-emerald-500"
                     />
                   </label>
                 ))}
@@ -468,7 +466,7 @@ export const SettingsView: React.FC = () => {
             <div className="glass-panel space-y-3 rounded-3xl p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h4 className="font-heading text-sm font-extrabold">استقلال مساحة العميل وحماية التحديثات</h4>
-                <span className="rounded-full bg-indigo-500/15 px-2.5 py-0.5 text-[10px] font-extrabold text-indigo-700 dark:text-indigo-300" dir="ltr">
+                <span className="rounded-full border border-emerald-500/35 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:text-emerald-200" dir="ltr">
                   {workspaceId} • Schema v{schemaVersion}
                 </span>
               </div>
@@ -627,7 +625,7 @@ export const SettingsView: React.FC = () => {
                     type="button"
                     onClick={() => updateAppearance({ direction: dir })}
                     className={`rounded-xl px-3 py-1.5 text-xs font-extrabold ${
-                      appearance.direction === dir ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800'
+                      appearance.direction === dir ? 'emerald-surface-btn-active' : 'emerald-surface-btn'
                     }`}
                   >
                     {dir.toUpperCase()}
@@ -647,39 +645,22 @@ export const SettingsView: React.FC = () => {
                 step={0.05}
                 value={appearance.fontScale}
                 onChange={(e) => updateAppearance({ fontScale: Number(e.target.value) })}
-                className="mt-2 w-full accent-indigo-600"
+                className="mt-2 w-full accent-emerald-500"
               />
             </div>
           </div>
 
           <div className="space-y-4">
             <h3 className="font-heading text-base font-extrabold">وضع التشغيل والبيانات</h3>
-            <div className="flex items-center justify-between rounded-2xl border border-slate-200/70 p-3.5 dark:border-slate-800">
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-emerald-500/35 bg-emerald-500/10 p-3.5">
               <div>
-                <p className="text-xs font-extrabold">وضع التطبيق</p>
-                <p className="text-[11px] text-slate-500">{mode === 'sandbox' ? 'تجريبي آمن (Demo)' : 'تشغيل فعلي (Live APIs)'}</p>
+                <p className="text-xs font-extrabold text-emerald-800 dark:text-emerald-200">وضع التشغيل الفعلي</p>
+                <p className="text-[11px] text-emerald-700/80 dark:text-emerald-200/80">المنصة مثبّتة دائماً على الوضع الحقيقي الآمن</p>
               </div>
-              <button
-                type="button"
-                onClick={() => setMode(mode === 'sandbox' ? 'live' : 'sandbox')}
-                className="rounded-xl border border-indigo-500/40 bg-indigo-500/10 px-4 py-2 text-xs font-extrabold text-indigo-700 dark:text-indigo-300"
-              >
-                تبديل إلى {mode === 'sandbox' ? 'الحقيقي' : 'التجريبي'}
-              </button>
-            </div>
-
-            <div className="flex items-center justify-between rounded-2xl border border-slate-200/70 p-3.5 dark:border-slate-800">
-              <div>
-                <p className="text-xs font-extrabold">تحميل بيانات تجريبية (اختياري)</p>
-                <p className="text-[11px] text-slate-500">إضافة رسائل ومنشورات وإحصائيات تجريبية محايدة للاختبار فقط</p>
-              </div>
-              <button
-                type="button"
-                onClick={loadDemoData}
-                className="rounded-xl bg-amber-500/15 px-3.5 py-2 text-xs font-extrabold text-amber-700 dark:text-amber-300"
-              >
-                تحميل بيانات تجريبية
-              </button>
+              <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-emerald-400/50 bg-emerald-500/15 px-3 py-1 text-[11px] font-extrabold text-emerald-700 dark:text-emerald-200">
+                <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
+                متصل • وضع حقيقي
+              </span>
             </div>
 
             <div className="space-y-2 rounded-2xl border border-rose-500/25 bg-rose-500/5 p-3.5">
@@ -748,7 +729,7 @@ export const SettingsView: React.FC = () => {
                 type="button"
                 disabled={testingGemini}
                 onClick={handleTestGemini}
-                className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold dark:border-slate-700 dark:bg-slate-900"
+                className="emerald-surface-btn rounded-xl px-4 py-2 text-xs font-bold"
               >
                 {testingGemini ? 'جاري الفحص...' : 'اختبار اتصال Gemini'}
               </button>

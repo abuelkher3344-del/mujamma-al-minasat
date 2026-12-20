@@ -6,29 +6,29 @@ export const AppBrandLogo: React.FC<{ className?: string }> = ({ className = 'w-
   <svg viewBox="0 0 64 64" fill="none" className={className} aria-hidden="true">
     <defs>
       <linearGradient id="brandBgPro" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stopColor="#0B1120" />
-        <stop offset="55%" stopColor="#312E81" />
-        <stop offset="100%" stopColor="#059669" />
+        <stop offset="0%" stopColor="#0f172a" />
+        <stop offset="55%" stopColor="#0f3f3c" />
+        <stop offset="100%" stopColor="#10b981" />
       </linearGradient>
       <linearGradient id="brandGlow" x1="16" y1="16" x2="48" y2="48" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stopColor="#A5B4FC" />
-        <stop offset="100%" stopColor="#34D399" />
+        <stop offset="0%" stopColor="#34d399" />
+        <stop offset="100%" stopColor="#2dd4bf" />
       </linearGradient>
     </defs>
     <rect width="64" height="64" rx="18" fill="url(#brandBgPro)" />
-    <rect x="2" y="2" width="60" height="60" rx="16" stroke="url(#brandGlow)" strokeOpacity="0.4" strokeWidth="1.5" />
-    <circle cx="32" cy="32" r="18" stroke="url(#brandGlow)" strokeWidth="2.2" strokeOpacity="0.45" strokeDasharray="4 3" />
+    <rect x="1.5" y="1.5" width="61" height="61" rx="16.5" stroke="#34d399" strokeOpacity="0.65" strokeWidth="1.6" />
+    <circle cx="32" cy="32" r="18" stroke="url(#brandGlow)" strokeWidth="2.1" strokeOpacity="0.48" strokeDasharray="4 3" />
     <path
       d="M21 24C21 21.7909 22.7909 20 25 20H39C41.2091 20 43 21.7909 43 24V35C43 37.2091 41.2091 39 39 39H31L24.5 44.5V39H25C22.7909 39 21 37.2091 21 35V24Z"
-      fill="#FFFFFF"
-      fillOpacity="0.12"
-      stroke="#E0E7FF"
+      fill="#10b981"
+      fillOpacity="0.16"
+      stroke="#ecfdf5"
       strokeWidth="2.3"
       strokeLinejoin="round"
     />
-    <circle cx="32" cy="29.5" r="4.5" fill="#34D399" />
-    <circle cx="19" cy="19" r="3" fill="#818CF8" />
-    <circle cx="45" cy="19" r="3" fill="#34D399" />
+    <circle cx="32" cy="29.5" r="4.5" fill="#34d399" />
+    <circle cx="19" cy="19" r="3" fill="#2dd4bf" />
+    <circle cx="45" cy="19" r="3" fill="#34d399" />
   </svg>
 );
 
@@ -132,7 +132,8 @@ export const PlatformChip: React.FC<{
   size?: 'xs' | 'sm' | 'md' | 'lg';
   className?: string;
   muted?: boolean;
-}> = ({ platform, size = 'md', className = '', muted = false }) => {
+}> = ({ platform, size = 'md', className = '', muted: _muted = false }) => {
+  void _muted;
   const spec = PLATFORM_SPECS[platform];
   const dims =
     size === 'xs'
@@ -145,12 +146,14 @@ export const PlatformChip: React.FC<{
   const icon =
     size === 'xs' ? 'h-3 w-3' : size === 'sm' ? 'h-3.5 w-3.5' : size === 'lg' ? 'h-6 w-6' : 'h-[18px] w-[18px]';
   const darkGlyph = platform === 'snapchat';
+  const isDarkBrand = platform === 'x' || platform === 'threads';
+  const background = isDarkBrand ? '#1e293b' : spec.brandGradient ?? spec.brandColor;
   return (
     <span
-      className={`inline-flex shrink-0 items-center justify-center shadow-sm ring-1 ring-black/5 transition dark:ring-white/10 ${dims} ${
-        muted ? 'opacity-40 grayscale' : ''
-      } ${className}`}
-      style={{ background: spec.brandGradient ?? spec.brandColor, color: darkGlyph ? '#111111' : '#FFFFFF' }}
+      className={`inline-flex shrink-0 items-center justify-center opacity-100 shadow-sm transition ${
+        isDarkBrand ? 'ring-1 ring-white/30' : 'ring-1 ring-white/20'
+      } ${dims} ${className}`}
+      style={{ background, color: darkGlyph ? '#111111' : '#FFFFFF' }}
     >
       <PlatformIcon platform={platform} className={icon} />
     </span>

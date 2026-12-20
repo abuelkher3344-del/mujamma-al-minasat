@@ -184,14 +184,12 @@ export function hasLiveCredentialsForPlatform(
 export function getPlatformConnectionStatus(
   platform: PlatformId,
   account: AccountProfile,
-  mode: AppMode,
+  _mode: AppMode,
   credentials: PlatformCredentials,
 ): ConnectionStatusBadge {
-  if (hasLiveCredentialsForPlatform(platform, credentials)) {
+  void _mode;
+  if (hasLiveCredentialsForPlatform(platform, credentials) || account.connectedPlatforms.includes(platform)) {
     return 'connected';
-  }
-  if (mode === 'sandbox' && account.connectedPlatforms.includes(platform)) {
-    return 'demo';
   }
   return 'disconnected';
 }

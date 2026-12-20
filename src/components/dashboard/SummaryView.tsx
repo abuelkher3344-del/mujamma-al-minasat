@@ -5,7 +5,6 @@ import {
   BarChart3,
   CalendarClock,
   CheckCircle2,
-  Database,
   Inbox,
   LogIn,
   Megaphone,
@@ -49,7 +48,6 @@ export const SummaryView: React.FC = () => {
     authUser,
     setSignInModalOpen,
     analyticsDemoEnabled,
-    loadDemoData,
     clearInboxThreads,
     clearScheduledPosts,
     clearPublishHistory,
@@ -105,7 +103,7 @@ export const SummaryView: React.FC = () => {
       case 'analytics':
         return {
           title: 'تأكيد تصفير ومسح الإحصائيات',
-          message: 'سيتم تصفير أرقام المتابعين والوصول والمشاهدات وحملات الإعلانات التجريبية فقط دون حذف روابطك أو رسائلك.',
+          message: 'سيتم تصفير أرقام المتابعين والوصول والمشاهدات وحملات الإعلانات فقط دون حذف روابطك أو رسائلك.',
           onConfirm: () => {
             clearAnalyticsStats();
             setClearTarget(null);
@@ -138,10 +136,10 @@ export const SummaryView: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-indigo-500/15 px-3 py-0.5 text-[11px] font-extrabold text-indigo-700 dark:text-indigo-300">
+              <span className="rounded-full border border-emerald-500/35 bg-emerald-500/15 px-3 py-0.5 text-[11px] font-extrabold text-emerald-700 dark:text-emerald-200">
                 مجمع المنصات • Mujamma Al-Minasat
               </span>
-              <span className="rounded-full bg-emerald-500/15 px-3 py-0.5 text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300">
+              <span className="rounded-full border border-teal-500/30 bg-teal-500/12 px-3 py-0.5 text-[11px] font-extrabold text-teal-700 dark:text-teal-200">
                 {activeAccount.connectedPlatforms.length} / {PLATFORM_ORDER.length} منصات متصلة
               </span>
             </div>
@@ -154,32 +152,22 @@ export const SummaryView: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            {!analyticsDemoEnabled && activeAccountPosts.length === 0 && inboxThreads.length === 0 && (
-              <button
-                type="button"
-                onClick={loadDemoData}
-                className="inline-flex items-center gap-2 rounded-2xl border border-amber-500/35 bg-amber-500/10 px-4 py-2.5 text-xs font-extrabold text-amber-800 transition hover:bg-amber-500/20 dark:text-amber-200"
-              >
-                <Database className="h-4 w-4" />
-                <span>تحميل بيانات تجريبية</span>
-              </button>
-            )}
             {!authUser && (
               <button
                 type="button"
                 onClick={() => setSignInModalOpen(true)}
-                className="inline-flex items-center gap-2 rounded-2xl border border-indigo-500/35 bg-indigo-500/10 px-4 py-2.5 text-xs font-extrabold text-indigo-700 transition hover:bg-indigo-500/20 dark:text-indigo-300"
+                className="emerald-surface-btn inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-extrabold"
               >
-                <LogIn className="h-4 w-4" />
+                <LogIn className="h-4 w-4 text-emerald-500" />
                 <span>تسجيل الدخول بـ Gmail</span>
               </button>
             )}
             <button
               type="button"
               onClick={() => navigate('ai_studio')}
-              className="inline-flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-white px-4 py-2.5 text-xs font-extrabold text-slate-800 shadow-sm transition hover:border-indigo-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+              className="emerald-surface-btn inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-extrabold"
             >
-              <Sparkles className="h-4 w-4 text-violet-500" />
+              <Sparkles className="h-4 w-4 text-emerald-500" />
               <span>الاستوديو الذكي</span>
             </button>
             <button
@@ -193,7 +181,7 @@ export const SummaryView: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('publisher')}
-              className="inline-flex items-center gap-2 rounded-2xl border border-indigo-500/35 bg-indigo-500/10 px-4 py-2.5 text-xs font-extrabold text-indigo-700 transition hover:bg-indigo-500/20 dark:text-indigo-200"
+              className="inline-flex items-center gap-2 rounded-2xl border border-emerald-500/40 bg-emerald-500/15 px-4 py-2.5 text-xs font-extrabold text-emerald-700 transition hover:bg-emerald-500/22 dark:text-emerald-200"
             >
               <Send className="h-4 w-4" />
               <span>الناشر الموحد</span>
@@ -222,13 +210,13 @@ export const SummaryView: React.FC = () => {
                 }
                 className={`flex shrink-0 items-center gap-2 rounded-2xl border px-3 py-1.5 text-xs font-bold transition ${
                   connected
-                    ? 'border-emerald-500/30 bg-white/90 text-slate-800 hover:border-indigo-400 dark:border-emerald-500/25 dark:bg-slate-900/90 dark:text-slate-100'
-                    : 'border-slate-200/70 bg-slate-100/70 text-slate-500 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-400'
+                    ? 'border-emerald-500/40 bg-emerald-500/10 text-slate-900 hover:border-emerald-400/70 dark:bg-[#16202a] dark:text-white'
+                    : 'border-slate-200/80 bg-white/85 text-slate-800 hover:border-emerald-400/50 dark:border-white/10 dark:bg-[#16202a]/90 dark:text-slate-100'
                 }`}
               >
-                <PlatformChip platform={pid} size="xs" muted={!connected} />
+                <PlatformChip platform={pid} size="xs" />
                 <span>{spec.nameAr}</span>
-                <span className={`h-2 w-2 rounded-full ${connected ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-700'}`} />
+                <span className={`h-2 w-2 rounded-full ${connected ? 'bg-emerald-400 shadow-[0_0_6px_#34d399]' : 'bg-slate-400 dark:bg-slate-500'}`} />
               </button>
             );
           })}
@@ -262,11 +250,11 @@ export const SummaryView: React.FC = () => {
               <p className="font-heading mt-1 text-2xl font-extrabold text-slate-900 dark:text-white" dir="ltr">
                 {formatCompact(analytics.reach)}
               </p>
-              <p className="mt-1 text-[11px] font-extrabold text-indigo-600 dark:text-indigo-400" dir="ltr">
+              <p className="mt-1 text-[11px] font-extrabold text-teal-600 dark:text-teal-300" dir="ltr">
                 معدل التفاعل {formatPercent(analytics.engagementRate)}
               </p>
             </div>
-            <MiniSparkline values={analytics.series.map((s) => s.reach)} color="#6366F1" />
+            <MiniSparkline values={analytics.series.map((s) => s.reach)} color="#14B8A6" />
           </div>
         </div>
 
@@ -333,7 +321,7 @@ export const SummaryView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('analytics')}
-                className="inline-flex items-center gap-1 rounded-xl bg-indigo-500/10 px-3 py-1.5 text-xs font-extrabold text-indigo-700 hover:bg-indigo-500/20 dark:text-indigo-300"
+                className="inline-flex items-center gap-1 rounded-xl border border-emerald-500/30 bg-emerald-500/12 px-3 py-1.5 text-xs font-extrabold text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-200"
               >
                 <BarChart3 className="h-3.5 w-3.5" />
                 <span>التحليلات العميقة</span>
@@ -343,7 +331,7 @@ export const SummaryView: React.FC = () => {
           <AreaLineChart
             labels={analytics.series.map((s) => s.label)}
             series={[
-              { key: 'reach', label: 'الوصول', color: '#6366F1', values: analytics.series.map((s) => s.reach) },
+              { key: 'reach', label: 'الوصول', color: '#14B8A6', values: analytics.series.map((s) => s.reach) },
               { key: 'engagement', label: 'التفاعل', color: '#10B981', values: analytics.series.map((s) => s.engagement) },
             ]}
           />
@@ -390,7 +378,7 @@ export const SummaryView: React.FC = () => {
                   key={t.id}
                   type="button"
                   onClick={() => navigate('inbox')}
-                  className="flex w-full items-start gap-3 rounded-2xl border border-slate-200/70 bg-white/70 p-3 text-right transition hover:border-indigo-400 dark:border-slate-800 dark:bg-slate-900/60"
+                  className="flex w-full items-start gap-3 rounded-2xl border border-slate-200/70 bg-white/70 p-3 text-right transition hover:border-emerald-400/60 dark:border-white/10 dark:bg-[#111827]/75"
                 >
                   <PlatformChip platform={t.platform} size="sm" />
                   <div className="min-w-0 flex-1">
@@ -441,7 +429,7 @@ export const SummaryView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('publisher')}
-                className="text-xs font-extrabold text-indigo-600 hover:underline dark:text-emerald-400"
+                className="text-xs font-extrabold text-emerald-600 hover:underline dark:text-emerald-400"
               >
                 + إنشاء منشور
               </button>

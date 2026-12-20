@@ -129,7 +129,7 @@ export function SmartDropdown<T extends string = string>({
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => (open ? closeMenu() : openMenu())}
-        className={`group flex w-full items-center justify-between gap-2.5 rounded-2xl border border-slate-200/80 bg-white/90 px-3.5 py-2.5 text-right text-sm font-medium text-slate-800 shadow-sm transition hover:border-sky-400/60 hover:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/30 dark:border-slate-700/70 dark:bg-slate-900/75 dark:text-slate-100 dark:hover:border-sky-400/50 ${triggerClassName}`}
+        className={`group flex w-full items-center justify-between gap-2.5 rounded-2xl border border-slate-200/80 bg-white/90 px-3.5 py-2.5 text-right text-sm font-medium text-slate-800 shadow-sm transition hover:border-emerald-500/50 hover:bg-emerald-50/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/35 dark:border-white/10 dark:bg-[#16202a] dark:text-slate-100 dark:hover:border-emerald-400/55 dark:hover:bg-emerald-500/15 dark:active:bg-emerald-500/20 dark:focus-visible:bg-emerald-500/15 ${triggerClassName}`}
       >
         <div className="flex min-w-0 items-center gap-2.5">
           {selectedOption?.icon && (
@@ -144,7 +144,7 @@ export function SmartDropdown<T extends string = string>({
             <span
               className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${
                 selectedOption.badgeClass ??
-                'bg-sky-500/12 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300'
+                'bg-emerald-500/15 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-200'
               }`}
             >
               {selectedOption.badge}
@@ -153,7 +153,7 @@ export function SmartDropdown<T extends string = string>({
         </div>
         <ChevronDown
           className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 ${
-            open ? 'rotate-180 text-sky-600 dark:text-sky-400' : ''
+            open ? 'rotate-180 text-emerald-600 dark:text-emerald-400' : ''
           }`}
         />
       </button>
@@ -161,7 +161,7 @@ export function SmartDropdown<T extends string = string>({
       {open && (
         <div
           role="listbox"
-          className={`animate-dropdown glass-card-strong absolute z-50 mt-2 overflow-hidden rounded-2xl border border-slate-200/80 shadow-2xl dark:border-slate-700/80 ${menuWidthClass} ${
+          className={`animate-dropdown glass-card-strong absolute z-50 mt-2 overflow-hidden rounded-2xl border border-slate-200/80 shadow-2xl dark:border-white/10 dark:bg-[#16202a]/96 ${menuWidthClass} ${
             align === 'end' ? 'left-0' : 'right-0'
           }`}
         >
@@ -203,10 +203,10 @@ export function SmartDropdown<T extends string = string>({
                     }}
                     className={`flex w-full items-start justify-between gap-2.5 rounded-xl px-3 py-2.5 text-right transition ${
                       isSelected
-                        ? 'bg-sky-500/12 text-sky-900 dark:bg-sky-400/15 dark:text-sky-100'
+                        ? 'bg-emerald-500/15 text-emerald-900 dark:bg-emerald-500/20 dark:text-emerald-100'
                         : isFocused
-                          ? 'bg-slate-100/80 text-slate-900 dark:bg-slate-800/70 dark:text-slate-100'
-                          : 'text-slate-700 hover:bg-slate-100/70 dark:text-slate-200 dark:hover:bg-slate-800/50'
+                          ? 'bg-emerald-50/70 text-slate-900 dark:bg-emerald-500/10 dark:text-white'
+                          : 'text-slate-700 hover:bg-emerald-50/60 dark:text-slate-200 dark:hover:bg-emerald-500/10'
                     }`}
                   >
                     <div className="flex min-w-0 items-start gap-2.5">
@@ -233,7 +233,7 @@ export function SmartDropdown<T extends string = string>({
                       </div>
                     </div>
                     {isSelected && (
-                      <Check className="mt-1 h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400" />
+                      <Check className="mt-1 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                     )}
                   </button>
                 );
@@ -249,7 +249,7 @@ export function SmartDropdown<T extends string = string>({
                   setOpen(false);
                   footerAction.onClick();
                 }}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900/5 px-3 py-2 text-xs font-bold text-sky-700 transition hover:bg-sky-500/15 dark:bg-slate-800 dark:text-sky-300"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500/12 px-3 py-2 text-xs font-bold text-emerald-700 transition hover:bg-emerald-500/20 dark:bg-emerald-500/15 dark:text-emerald-200"
               >
                 {footerAction.icon}
                 <span>{footerAction.label}</span>

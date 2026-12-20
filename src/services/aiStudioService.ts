@@ -40,12 +40,13 @@ const TONE_LABELS: Record<ScriptTone, string> = {
 };
 
 const LENGTH_LABELS: Record<ContentLength, string> = {
-  '15s': '15 ثانية (سريع جداً ومكثف، حوالي 35 كلمة)',
+  '15s': '15 ثانية (سريع خاطف، حوالي 35 كلمة)',
   '30s': '30 ثانية (ريلز وشورتس قياسي، حوالي 70 كلمة)',
   '60s': '60 ثانية (دقيقة كاملة متكاملة، حوالي 135 كلمة)',
-  '3m': '3 دقائق (حلقة شرح عميقة، حوالي 380 كلمة)',
-  long_post: 'بوست طويل احترافي (مقال منصات متكامل)',
-  thread: 'ثريد متسلسل (5 إلى 7 تغريدات مرقمة)',
+  '3m': '3 دقائق (حلقة شرح متوسطة، حوالي 400 كلمة)',
+  '5m': '5 دقائق (حلقة متكاملة بتفاصيل وأمثلة، حوالي 680 كلمة)',
+  '10m': '10 دقائق (حلقة عميقة موثقة، حوالي 1,350 كلمة)',
+  '15m': '15 دقيقة (حلقة مطولة بفصول متدرجة، حوالي 2,000 كلمة)',
 };
 
 const AUDIENCE_LABELS: Record<TargetAudience, string> = {
@@ -53,14 +54,16 @@ const AUDIENCE_LABELS: Record<TargetAudience, string> = {
   shoppers: 'المتسوقون والعملاء الباحثون عن قيمة',
   students: 'الطلاب والمتعلمون',
   creators: 'صناع المحتوى والمسوقون',
-  general_gulf_arab: 'جمهور عام خليجي وعربي',
+  general_gulf_arab: 'جمهور عام عربي',
 };
 
 const DIALECT_LABELS: Record<ContentDialect, string> = {
-  modern_arabic: 'العربية الفصحى العصرية الواضحة',
-  gulf_saudi: 'اللهجة السعودية / الخليجية البيضاء الجذابة',
-  egyptian: 'اللهجة المصرية العصرية القريبة من الجمهور',
-  english: 'English (Modern, crisp social media copy)',
+  narrative_story: 'صوت قصصي سردي مشوّق ومترابط',
+  documentary_vo: 'تعليق وثائقي معرفي رصين وعميق',
+  calm_voice: 'صوت هادئ مريح ومتزن',
+  reverent_voice: 'أصوات خاشعة بنبرة روحانية مؤثرة ووقورة',
+  energetic_delivery: 'إلقاء حماسي سريع الإيقاع وعالي الطاقة',
+  modern_arabic: 'عربي فصيح معاصر واضح ومباشر',
 };
 
 function buildLocalHookIdeas(
@@ -68,82 +71,122 @@ function buildLocalHookIdeas(
   tone: ScriptTone,
   dialect: ContentDialect,
 ): AIHookIdea[] {
-  if (dialect === 'english') {
+  if (dialect === 'narrative_story') {
     return [
       {
         id: 'hook-1',
-        style: 'Curiosity Shock',
-        text: `Stop scrolling! Almost everyone gets "${topic}" completely wrong — here is the 30-second fix.`,
+        style: 'افتتاحية قصصية',
+        text: `في ليلة واحدة تغيّرت القاعدة تماماً… يومها اكتشفنا الحقيقة المخفية خلف "${topic}".`,
       },
       {
         id: 'hook-2',
-        style: 'Direct Benefit',
-        text: `If you want 3x better results with "${topic}" without burning hours every week, watch this till the end.`,
+        style: 'مشهد بداية',
+        text: `كان كل شيء يبدو عادياً، حتى ظهرت لحظة فارقة كشفت سر "${topic}" من زاوية لم يتوقعها أحد.`,
       },
       {
         id: 'hook-3',
-        style: 'Story Hook',
-        text: `Last month we tested 5 approaches to "${topic}", and only one outperformed everything else.`,
+        style: 'تحوّل درامي',
+        text: `هذه القصة القصيرة عن "${topic}" ستختصر عليك سنوات من المحاولة والتكرار.`,
       },
     ];
   }
 
-  if (dialect === 'gulf_saudi') {
+  if (dialect === 'documentary_vo') {
     return [
       {
         id: 'hook-1',
-        style: 'صدمة فضول',
-        text: `لحظة! لو للحين تسوي "${topic}" بالطريقة التقليدية، ترى فاتك نص النتيجة! شوف الطريقة الصح.`,
+        style: 'مدخل وثائقي',
+        text: `وراء كل نجاح لافت في "${topic}" منظومة دقيقة من الأسباب لا يراها المتابع للوهلة الأولى.`,
       },
       {
         id: 'hook-2',
-        style: 'فائدة مباشرة',
-        text: `تبغى نتائج مضاعفة في "${topic}" بأقل وقت وجهد؟ ركّز معي في الثلاث خطوات الجاية.`,
+        style: 'حقيقة معرفية',
+        text: `كيف تحوّل "${topic}" من فكرة هامشية إلى عامل حاسم؟ إليك القراءة الموثقة خطوة بخطوة.`,
       },
       {
         id: 'hook-3',
-        style: 'سرد واقعي',
-        text: `قبل فترة جربنا أكثر من أسلوب في "${topic}"، والسر اللي فرق معنا فعلاً كان أبسط مما تتخيل!`,
+        style: 'سؤال تحليلي',
+        text: `ما الذي يميّز التجارب المتقدمة في "${topic}" عن غيرها؟ الأرقام والتفاصيل تجيبنا هنا.`,
       },
     ];
   }
 
-  if (dialect === 'egyptian') {
+  if (dialect === 'calm_voice') {
     return [
       {
         id: 'hook-1',
-        style: 'خطف انتباه',
-        text: `استنى ثانية! لو لسه بتعمل "${topic}" بالطريقة القديمة، يبقى الفيديو ده هيوفر عليك وقت ومجهود رهيب.`,
+        style: 'افتتاحية هادئة',
+        text: `خذ نفساً عميقاً ودعنا نرتّب فكرة "${topic}" بهدوء ووضوح في خطوات بسيطة ومريحة.`,
       },
       {
         id: 'hook-2',
-        style: 'وعد واضح',
-        text: `إزاي تضاعف نتايجك في "${topic}" في خطوات بسيطة تطبقها النهارده فوراً؟ تعالى أقولك السر.`,
+        style: 'تأمل عملي',
+        text: `ليس كل تقدم يحتاج ضجيجاً؛ أحياناً تكفي خطوة هادئة متقنة في "${topic}" لتصنع الأثر الأكبر.`,
       },
       {
         id: 'hook-3',
-        style: 'قصة قصيرة',
-        text: `في الأول كنت فاكر "${topic}" محتاج تعقيد كبير، لحد ما جربنا التعديل البسيط ده والفرق كان خيالي!`,
+        style: 'مدخل لطيف',
+        text: `إذا شعرت بتشتّت حول "${topic}"، فهذا الدليل الهادئ صُمم ليعيد لك الصورة الكاملة ببساطة.`,
       },
     ];
   }
 
-  const toneTag = tone === 'modern_youth' ? 'بأسلوب عصري سريع' : 'بصيغة قوية';
+  if (dialect === 'reverent_voice') {
+    return [
+      {
+        id: 'hook-1',
+        style: 'مدخل خاشع',
+        text: `في سكون اللحظة، دعنا نتأمّل معاني "${topic}" بقلب حاضر وكلمة صادقة تمسّ الوجدان.`,
+      },
+      {
+        id: 'hook-2',
+        style: 'رسالة روحانية',
+        text: `توقّف قليلاً وتفكّر في "${topic}"… فربما تكون هذه التذكرة الهادئة بداية خير وطمأنينة.`,
+      },
+      {
+        id: 'hook-3',
+        style: 'وقفة إيمانية',
+        text: `حين يُقال الكلام بإخلاص وسكينة، يصل أثر "${topic}" إلى القلوب قبل العقول.`,
+      },
+    ];
+  }
+
+  if (dialect === 'energetic_delivery') {
+    return [
+      {
+        id: 'hook-1',
+        style: 'طاقة عالية',
+        text: `توقف الآن! هل ما زلت تضيّع وقتك في "${topic}" بالطريقة البطيئة؟ إليك القفزة السريعة فوراً!`,
+      },
+      {
+        id: 'hook-2',
+        style: 'إيقاع خاطف',
+        text: `ثلاث حركات حاسمة فقط تنقل نتائجك في "${topic}" إلى مستوى مختلف تماماً — ركّز معي!`,
+      },
+      {
+        id: 'hook-3',
+        style: 'تحدٍّ حماسي',
+        text: `ابدأ اليوم بهذه الخطوة الذكية في "${topic}"، وراقب الفرق الواضح من أول محاولة!`,
+      },
+    ];
+  }
+
+  const toneTag = tone === 'modern_youth' ? 'بأسلوب عصري سريع' : 'بصيغة فصيحة قوية';
   return [
     {
       id: 'hook-1',
-      style: `سؤال استفزازي (${toneTag})`,
-      text: `توقف لحظة! لماذا ينجح 10% فقط في "${topic}" بينما يكرر الباقون نفس الخطأ كل يوم؟`,
+      style: `سؤال محوري (${toneTag})`,
+      text: `توقف لحظة! لماذا ينجح القليل فقط في "${topic}" بينما يكرر الباقون نفس الخطأ كل يوم؟`,
     },
     {
       id: 'hook-2',
       style: 'نتيجة ملموسة',
-      text: `إليك الطريقة العملية لإتقان "${topic}" ومضاعفة نتائجك خلال وقت قياسي دون أي تعقيد.`,
+      text: `إليك الطريقة العملية لإتقان "${topic}" ومضاعفة نتائجك خلال وقت قياسي دون تعقيد.`,
     },
     {
       id: 'hook-3',
-      style: 'حكاية تحوّل',
-      text: `قبل عدة أسابيع غيّرنا تفصيلاً واحداً فقط في "${topic}"، وكانت النتيجة قفزة لم نتوقعها أبداً.`,
+      style: 'خلاصة تحوّل',
+      text: `قبل عدة أسابيع غيّرنا تفصيلاً واحداً فقط في "${topic}"، وكانت النتيجة قفزة لم نتوقعها.`,
     },
   ];
 }
@@ -162,55 +205,31 @@ function buildLocalSmartPackage(params: {
   const primaryHook = hooks[0].text;
   const audienceLabel = AUDIENCE_LABELS[params.audience];
 
-  let body = '';
-  let cta = '';
+  const isExtended = params.length === '5m' || params.length === '10m' || params.length === '15m';
 
-  if (params.dialect === 'english') {
-    body = [
-      `Tailored for ${audienceLabel}: mastering "${cleanTopic}" comes down to three high-leverage moves.`,
-      `1) Nail the first 3 seconds with clarity and visual contrast.`,
-      `2) Deliver one actionable takeaway per section instead of generic fluff.`,
-      `3) Adapt ratio and caption rhythm natively for every platform.`,
-    ].join('\n\n');
-    cta = 'Save this post for your next workflow and drop your favorite tip in the comments!';
-  } else if (params.dialect === 'gulf_saudi') {
-    body = [
-      `المحتوى هذا موجه خصيصاً لـ ${audienceLabel}: عشان تضبط "${cleanTopic}" صح، امشِ على هالقاعدة:`,
-      `1️⃣ وضوح الفكرة من أول ثانية بدون مقدمات طويلة.`,
-      `2️⃣ قدّم خطوة تطبيقية وحدة يقدر المتابع ينفذها اليوم فوراً.`,
-      `3️⃣ نسّق المقاس والنص على حسب المنصة عشان الخوارزمية تدعمك.`,
-    ].join('\n\n');
-    cta = 'احفظ المقطع عندك للرجعة السريعة، واكتب لي في التعليقات وش أكثر تحدي يواجهك!';
-  } else if (params.dialect === 'egyptian') {
-    body = [
-      `الكلام ده مهم جداً لـ ${audienceLabel}: علشان تطلع بأعلى نتيجة من "${cleanTopic}" ركز في 3 حاجات:`,
-      `1️⃣ ادخل في المفيد من أول 3 ثواني وبلاش مقدمات مملة.`,
-      `2️⃣ قدّم مثال عملي حقيقي يلمس مشكلة الجمهور بشكل مباشر.`,
-      `3️⃣ اختم بسؤال ذكي يخلي الناس تشارك برأيها في الكومنتات.`,
-    ].join('\n\n');
-    cta = 'اعمل Save للفيديو علشان ترجعله وقت التنفيذ، واكتبلي رأيك تحت في الكومنتات!';
-  } else {
-    body =
-      params.length === 'thread'
-        ? [
-            `1/5 لماذا أصبح "${cleanTopic}" أولوية قصوى لـ ${audienceLabel} في 2026؟ التفاصيل في هذا الثريد المختصر 🧵`,
-            `2/5 الخطأ الأول: النشر العشوائي دون تكييف الرسالة والمقاس لكل منصة.`,
-            `3/5 الخطوة الذكية: البدء بفكرة جوهرية واحدة وتفريعها إلى فيديو قصير ومنشور تحليلي.`,
-            `4/5 الأداة الأهم: قياس الأداء وتكرار الصيغ التي حققت أعلى حفظ ومشاركة.`,
-            `5/5 الخلاصة: الاستمرارية الذكية تتفوق دائماً على العمل العشوائي المكثف.`,
-          ].join('\n\n')
-        : [
-            `في هذا المحتوى المخصص لـ ${audienceLabel} نضع بين يديك خلاصة "${cleanTopic}" بأسلوب ${TONE_LABELS[params.tone]}:`,
-            `أولاً — التأسيس والتركيز: حدد الفائدة الواحدة التي تغير يوم جمهورك واجعلها محور الرسالة.`,
-            `ثانياً — التنفيذ البصري والنصي: اعتمد إيقاعاً واضحاً وفواصل مريحة تجذب الانتباه وتزيد مدة المشاهدة.`,
-            `ثالثاً — التوزيع الذكي: انشر المحتوى بالصيغة الأنسب لكل منصة وتابع التفاعل لتطوير النسخ القادمة.`,
-          ].join('\n\n');
+  const baseSections = [
+    `في هذا المحتوى المخصص لـ ${audienceLabel} نقدم "${cleanTopic}" بأسلوب ${DIALECT_LABELS[params.dialect]} ونبرة ${TONE_LABELS[params.tone]}:`,
+    `أولاً — التأسيس والتركيز: حدد الفكرة الجوهرية التي تصنع الفارق واجعلها محور الرسالة.`,
+    `ثانياً — البناء والإيقاع: استخدم فواصل واضحة وانتقالات متوازنة تلائم مدة ${LENGTH_LABELS[params.length]}.`,
+    `ثالثاً — التطبيق والتأثير: اختم برسالة عملية قابلة للتنفيذ الفوري وحفظها للعودة إليها.`,
+  ];
 
-    cta =
-      params.tone === 'marketing'
+  const extendedSections = isExtended
+    ? [
+        `رابعاً — التعمق والتحليل: استعرض مثالاً واقعياً أو قصة دالة تثبت الفكرة وتربطها بتجربة الجمهور اليومية.`,
+        `خامساً — الأخطاء الشائعة: نبّه إلى أبرز عقبتين في "${cleanTopic}" مع البديل العملي الأسهل.`,
+        `سادساً — خلاصة الفصول: لخّص النقاط الرئيسية في ثلاث خطوات واضحة قبل الانتقال إلى الدعوة للتفاعل.`,
+      ]
+    : [];
+
+  const body = [...baseSections, ...extendedSections].join('\n\n');
+
+  const cta =
+    params.dialect === 'reverent_voice'
+      ? 'نسأل الله أن ينفع بهذه الكلمات، ويسعدنا مشاركتها مع من تحب لعلها تكون أثراً طيباً باقياً.'
+      : params.tone === 'marketing'
         ? 'ابدأ التطبيق الآن عبر الرابط المرفق، واحفظ المنشور للعودة إليه في حملتك القادمة!'
         : 'احفظ المنشور للرجوع إليه لاحقاً، وشاركنا في التعليقات الخطوة التي ستبدأ بها اليوم.';
-  }
 
   const fullScript = `🎬 الجملة الخطافية (Hook — أول 3 ثوانٍ):\n${primaryHook}\n\n📝 صلب الموضوع (${LENGTH_LABELS[params.length]}):\n${body}\n\n📣 دعوة لاتخاذ إجراء (CTA):\n${cta}`;
   const stats = calculateArabicReadingStats(`${primaryHook} ${body} ${cta}`);
@@ -222,31 +241,25 @@ function buildLocalSmartPackage(params: {
     .slice(0, 3)
     .join('_')}`;
 
-  const hashtags =
-    params.dialect === 'english'
-      ? ['#ContentCreator', '#DigitalGrowth', '#SocialMediaStrategy', '#AIWorkflow', '#ReelsTips', '#Marketing2026']
-      : Array.from(
-          new Set([
-            topicTag.length > 2 ? topicTag : '#صناعة_المحتوى',
-            '#محتوى_عربي',
-            '#تسويق_رقمي',
-            '#نمو_الحسابات',
-            '#إنتاجية',
-            '#نصائح_يومية',
-          ]),
-        );
+  const hashtags = Array.from(
+    new Set([
+      topicTag.length > 2 ? topicTag : '#صناعة_المحتوى',
+      '#محتوى_عربي',
+      '#إنتاجية',
+      '#نمو_الحسابات',
+      '#تسويق_رقمي',
+      '#إلهام',
+    ]),
+  );
 
-  const keywords =
-    params.dialect === 'english'
-      ? [cleanTopic, 'content strategy', 'hook ideas', 'social media growth', 'creator tools', 'SEO workflow']
-      : [cleanTopic, 'صناعة المحتوى', 'زيادة التفاعل', 'جملة خطافية', 'تحسين السيو', 'استراتيجية النشر'];
+  const keywords = [cleanTopic, 'صناعة المحتوى', 'زيادة التفاعل', 'جملة خطافية', 'تحسين السيو', 'استراتيجية النشر'];
 
   const visualPrompts: AIVisualPrompt[] = [
     {
       id: 'vp-1',
-      title: 'استوديو إنديجو وزمردي فاخر (Studio Pro)',
-      promptAr: `خلفية استوديو عصرية فخمة لموضوع "${cleanTopic}" بإضاءة بنفسجية داكنة ولمسات زمردية مشرقة ومساحة نظيفة للخط العربي`,
-      promptEn: `Ultra sleek modern creator studio background for "${cleanTopic}", midnight slate with deep indigo and luminous emerald rim lighting, glassmorphic depth, clean space for bold typography, no text`,
+      title: 'استوديو زمردي وسليت فاخر (Emerald Pro)',
+      promptAr: `خلفية استوديو هادئة فخمة لموضوع "${cleanTopic}" بتدرجات slate داكنة ولمسات أخضر زمردي مشرقة ومساحة نظيفة للخط العربي`,
+      promptEn: `Ultra sleek modern creator studio background for "${cleanTopic}", calm dark slate with luminous emerald and soft teal rim lighting, glassmorphic depth, clean space for bold typography, no text`,
       recommendedRatio: params.aspectRatio,
     },
     {
@@ -623,8 +636,8 @@ export async function generateTrendingHashtags(params: {
   return Array.from(
     new Set([
       ...pkg.hashtags,
-      params.dialect === 'english' ? '#TrendingNow' : '#اكسبلور',
-      params.dialect === 'english' ? '#CreatorEconomy' : '#صناع_المحتوى_العرب',
+      '#اكسبلور',
+      '#صناع_المحتوى_العرب',
     ]),
   ).slice(0, 8);
 }
@@ -672,8 +685,8 @@ export async function generateProImagePrompt(params: {
   }
 
   return {
-    promptAr: `تكوين بصري سينمائي لموضوع "${cleanTopic}" بإضاءة استوديو احترافية (إنديجو عميق ولمسات زمردية) مع مساحة نظيفة لإبراز العنوان العربي بمقاس ${params.aspectRatio}`,
-    promptEn: `Cinematic editorial studio thumbnail background for "${cleanTopic}", ${params.aspectRatio} composition, midnight slate with deep indigo and glowing emerald accents, ultra sharp focal balance, clean negative space for Arabic typography, no text`,
+    promptAr: `تكوين بصري سينمائي لموضوع "${cleanTopic}" بإضاءة استوديو هادئة (slate داكن ولمسات زمردية) مع مساحة نظيفة لإبراز العنوان العربي بمقاس ${params.aspectRatio}`,
+    promptEn: `Cinematic editorial studio thumbnail background for "${cleanTopic}", ${params.aspectRatio} composition, calm dark slate with glowing emerald and teal accents, ultra sharp focal balance, clean negative space for Arabic typography, no text`,
   };
 }
 
@@ -825,12 +838,20 @@ export async function generateAIThumbnailImage(params: {
         ? 'vertical 9:16 portrait composition'
         : params.aspectRatio === '4:5'
           ? 'vertical 4:5 portrait editorial composition'
-          : 'balanced 1:1 square composition';
+          : params.aspectRatio === '4:3'
+            ? 'classic 4:3 horizontal composition'
+            : params.aspectRatio === '21:9'
+              ? 'ultra-wide cinematic 21:9 panoramic composition'
+              : params.aspectRatio === 'youtube_cover'
+                ? 'wide YouTube channel banner 2560x1440 composition with centered safe area'
+                : params.aspectRatio === 'social_cover'
+                  ? 'ultra-wide social profile cover banner 1584x396 composition'
+                  : 'balanced 1:1 square composition';
 
   const interaction = await ai.interactions.create({
     model: 'gemini-nano-banana-2.1',
     response_modalities: ['image'],
-    input: `${params.prompt.trim()}. Clean editorial thumbnail background, ${ratioPrompt}, rich midnight slate, deep indigo and emerald studio lighting, high aesthetic quality, leave clean visual breathing room for Arabic overlay typography, no text or letters in the image.`,
+    input: `${params.prompt.trim()}. Clean editorial thumbnail background, ${ratioPrompt}, calm dark slate with luminous emerald and teal studio lighting, high aesthetic quality, leave clean visual breathing room for Arabic overlay typography, no text or letters in the image.`,
   });
 
   const typed = interaction as unknown as {

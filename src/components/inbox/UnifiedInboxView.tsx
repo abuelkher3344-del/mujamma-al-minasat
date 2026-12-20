@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
   CheckCheck,
-  Database,
   Inbox,
   Loader2,
   MailOpen,
@@ -33,7 +32,6 @@ export const UnifiedInboxView: React.FC<{ lockedPlatform?: PlatformId }> = ({ lo
     credentials,
     addToast,
     clearInboxThreads,
-    loadDemoData,
   } = useApp();
 
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
@@ -120,16 +118,6 @@ export const UnifiedInboxView: React.FC<{ lockedPlatform?: PlatformId }> = ({ lo
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              {inboxThreads.length === 0 && (
-                <button
-                  type="button"
-                  onClick={loadDemoData}
-                  className="inline-flex items-center gap-1 rounded-xl border border-amber-500/35 bg-amber-500/10 px-3 py-1.5 text-xs font-extrabold text-amber-800 hover:bg-amber-500/20 dark:text-amber-200"
-                >
-                  <Database className="h-3.5 w-3.5" />
-                  <span>تحميل بيانات تجريبية</span>
-                </button>
-              )}
               <button
                 type="button"
                 disabled={inboxThreads.length === 0}
@@ -146,8 +134,8 @@ export const UnifiedInboxView: React.FC<{ lockedPlatform?: PlatformId }> = ({ lo
                   onClick={() => setStatusFilter(st)}
                   className={`rounded-xl px-3 py-1.5 text-xs font-extrabold transition ${
                     statusFilter === st
-                      ? 'bg-indigo-600 text-white'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-900 dark:text-slate-300'
+                      ? 'emerald-surface-btn-active'
+                      : 'emerald-surface-btn'
                   }`}
                 >
                   {st === 'unresolved' ? 'قيد المتابعة' : st === 'unread' ? 'غير مقروء' : 'الكل'}
@@ -162,8 +150,8 @@ export const UnifiedInboxView: React.FC<{ lockedPlatform?: PlatformId }> = ({ lo
               onClick={() => setPlatformFilter('all')}
               className={`rounded-xl px-3 py-1.5 text-xs font-bold ${
                 platformFilter === 'all'
-                  ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                  : 'bg-slate-100 text-slate-600 dark:bg-slate-900 dark:text-slate-300'
+                  ? 'emerald-surface-btn-active'
+                  : 'emerald-surface-btn'
               }`}
             >
               كل المنصات
@@ -175,8 +163,8 @@ export const UnifiedInboxView: React.FC<{ lockedPlatform?: PlatformId }> = ({ lo
                 onClick={() => setPlatformFilter(pid)}
                 className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1 text-[11px] font-bold transition ${
                   platformFilter === pid
-                    ? 'border-indigo-500 bg-indigo-500/15 text-indigo-700 dark:text-indigo-200'
-                    : 'border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
+                    ? 'emerald-surface-btn-active'
+                    : 'emerald-surface-btn'
                 }`}
               >
                 <PlatformChip platform={pid} size="xs" />
