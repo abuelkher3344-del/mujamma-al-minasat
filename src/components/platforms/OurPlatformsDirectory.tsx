@@ -19,6 +19,7 @@ import {
 } from '../../constants/platformLinks';
 import { useApp } from '../../context/appContextStore';
 import { PlatformChip } from '../ui/BrandIcons';
+import { ConfirmDialog } from '../ui/ConfirmDialog';
 
 interface OurPlatformsDirectoryProps {
   compact?: boolean;
@@ -42,6 +43,7 @@ export const OurPlatformsDirectory: React.FC<OurPlatformsDirectoryProps> = ({
   } = useApp();
   const [category, setCategory] = useState<'all' | CustomPlatformCategory>('all');
   const [query, setQuery] = useState('');
+  const [confirmClearOpen, setConfirmClearOpen] = useState(false);
 
   const categories = useMemo(() => getPlatformCategories(platformLinks), [platformLinks]);
 
@@ -159,7 +161,7 @@ export const OurPlatformsDirectory: React.FC<OurPlatformsDirectoryProps> = ({
           {platformLinks.length > 0 && (
             <button
               type="button"
-              onClick={clearPlatformLinks}
+              onClick={() => setConfirmClearOpen(true)}
               className="inline-flex items-center gap-1.5 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-500/20 dark:text-rose-300"
             >
               <Trash2 className="h-3.5 w-3.5" />
@@ -167,14 +169,14 @@ export const OurPlatformsDirectory: React.FC<OurPlatformsDirectoryProps> = ({
             </button>
           )}
 
-          {(platformLinks.length === 0 || platformLinksSource === 'custom') && (
+          {platformLinks.length === 0 && (
             <button
               type="button"
               onClick={resetDemoPlatformLinks}
-              className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:border-indigo-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+              className="inline-flex items-center gap-1.5 rounded-2xl border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-xs font-bold text-amber-800 hover:bg-amber-500/20 dark:text-amber-200"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              <span>استعادة القائمة التجريبية</span>
+              <span>تحميل روابط تجريبية</span>
             </button>
           )}
 
@@ -294,6 +296,18 @@ export const OurPlatformsDirectory: React.FC<OurPlatformsDirectoryProps> = ({
           ))}
         </div>
       )}
+
+      <ConfirmDialog
+        open={confirmClearOpen}
+        title="تأكيد إفراغ قائمة الروابط"
+        message="سيتم حذف جميع الروابط من القائمة المحلية داخل المتصفح فقط (لن تتأثر الرسائل أو المنشورات أو ملفاتك على جهازك)."
+        confirmLabel="تأكيد الإفراغ"
+        onConfirm={() => {
+          clearPlatformLinks();
+          setConfirmClearOpen(false);
+        }}
+        onCancel={() => setConfirmClearOpen(false)}
+      />
     </section>
   );
 };

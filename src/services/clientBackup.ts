@@ -35,6 +35,7 @@ export interface ClientWorkspaceData {
   smartLinkPage: SmartLinkPage;
   youtubeVideos: YouTubeVideo[];
   emailLogs: EmailLogEntry[];
+  analyticsDemoEnabled?: boolean;
   publishWebhookUrl?: string;
 }
 

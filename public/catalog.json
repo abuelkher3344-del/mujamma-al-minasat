@@ -1,55 +1,6 @@
 {
   "catalogType": "public-demo-neutral",
-  "version": 1,
-  "description": "قائمة تجريبية عامة محايدة تُستخدم فقط عند أول فتح لحساب جديد لم يسبق له حفظ بيانات.",
-  "links": [
-    {
-      "id": "demo-web",
-      "title": "الموقع التجريبي الرئيسي",
-      "tag": "موقع ويب",
-      "platform": "website",
-      "url": "https://example.com/",
-      "category": "web"
-    },
-    {
-      "id": "demo-yt",
-      "title": "قناة يوتيوب تجريبية",
-      "tag": "يوتيوب",
-      "platform": "youtube",
-      "url": "https://www.youtube.com/@example",
-      "category": "youtube"
-    },
-    {
-      "id": "demo-ig",
-      "title": "حساب إنستغرام تجريبي",
-      "tag": "إنستغرام",
-      "platform": "instagram",
-      "url": "https://www.instagram.com/example/",
-      "category": "social"
-    },
-    {
-      "id": "demo-tt",
-      "title": "حساب تيك توك تجريبي",
-      "tag": "تيك توك",
-      "platform": "tiktok",
-      "url": "https://www.tiktok.com/@example",
-      "category": "social"
-    },
-    {
-      "id": "demo-x",
-      "title": "حساب X تجريبي",
-      "tag": "X (تويتر)",
-      "platform": "x",
-      "url": "https://x.com/example",
-      "category": "social"
-    },
-    {
-      "id": "demo-tg",
-      "title": "قناة تليجرام تجريبية",
-      "tag": "تليجرام",
-      "platform": "telegram",
-      "url": "https://t.me/example",
-      "category": "messaging"
-    }
-  ]
+  "version": 2,
+  "description": "قائمة عامة فارغة ونظيفة للمستخدمين الجدد. يمكن إضافة روابط يدوياً أو استيراد ملف JSON محلي.",
+  "links": []
 }

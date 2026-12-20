@@ -3,7 +3,7 @@ import { BarChart3, ExternalLink, Megaphone, MessageCircle, Send, Settings } fro
 import { getLinksByPlatformTypes } from '../../constants/platformLinks';
 import { getFormatLabel } from '../../constants/platforms';
 import { useApp } from '../../context/appContextStore';
-import { formatCompact, formatCurrency, getPlatformAnalytics } from '../../services/mockData';
+import { formatCompact, formatCurrency, resolvePlatformAnalytics } from '../../services/mockData';
 import { ContentType, PlatformId } from '../../types';
 import { UnifiedInboxView } from '../inbox/UnifiedInboxView';
 import { PlatformChip } from '../ui/BrandIcons';
@@ -12,7 +12,7 @@ import { AreaLineChart } from '../ui/Charts';
 type MetaTab = 'publish' | 'inbox' | 'analytics' | 'ads';
 
 export const MetaSuiteView: React.FC = () => {
-  const { activeAccount, publishOrSchedulePost, adCampaigns, navigate, platformLinks } = useApp();
+  const { activeAccount, publishOrSchedulePost, adCampaigns, navigate, platformLinks, analyticsDemoEnabled } = useApp();
   const [tab, setTab] = useState<MetaTab>('publish');
   const [publishToFb, setPublishToFb] = useState(true);
   const [publishToIg, setPublishToIg] = useState(true);
@@ -22,8 +22,14 @@ export const MetaSuiteView: React.FC = () => {
 
   const [inboxNetwork, setInboxNetwork] = useState<'facebook' | 'instagram'>('instagram');
 
-  const fbStats = useMemo(() => getPlatformAnalytics('facebook', 30, activeAccount.id), [activeAccount.id]);
-  const igStats = useMemo(() => getPlatformAnalytics('instagram', 30, activeAccount.id), [activeAccount.id]);
+  const fbStats = useMemo(
+    () => resolvePlatformAnalytics(analyticsDemoEnabled, 'facebook', 30, activeAccount.id),
+    [analyticsDemoEnabled, activeAccount.id],
+  );
+  const igStats = useMemo(
+    () => resolvePlatformAnalytics(analyticsDemoEnabled, 'instagram', 30, activeAccount.id),
+    [analyticsDemoEnabled, activeAccount.id],
+  );
   const metaAds = useMemo(() => adCampaigns.filter((c) => c.network === 'meta'), [adCampaigns]);
   const metaLinks = useMemo(
     () => getLinksByPlatformTypes(platformLinks, ['facebook', 'instagram']),

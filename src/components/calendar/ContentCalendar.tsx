@@ -8,11 +8,13 @@ import {
   Plus,
   RefreshCw,
   Send,
+  Trash2,
 } from 'lucide-react';
 import { PLATFORM_SPECS } from '../../constants/platforms';
 import { useApp } from '../../context/appContextStore';
 import { PostRecord } from '../../types';
 import { PlatformIcon } from '../ui/BrandIcons';
+import { ConfirmDialog } from '../ui/ConfirmDialog';
 
 const WEEKDAYS_AR = ['السبت', 'الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
 
@@ -34,7 +36,14 @@ export const ContentCalendar: React.FC = () => {
     publishScheduledNow,
     reschedulePost,
     retryPost,
+    clearScheduledPosts,
   } = useApp();
+
+  const [confirmClearOpen, setConfirmClearOpen] = useState(false);
+  const scheduledCount = useMemo(
+    () => activeAccountPosts.filter((p) => p.status === 'scheduled').length,
+    [activeAccountPosts],
+  );
 
   const today = useMemo(() => new Date(), []);
   const [viewMonth, setViewMonth] = useState<Date>(
@@ -134,6 +143,16 @@ export const ContentCalendar: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={scheduledCount === 0}
+            onClick={() => setConfirmClearOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs font-extrabold text-rose-600 transition hover:bg-rose-500/20 disabled:opacity-40 dark:text-rose-300"
+          >
+            <Trash2 className="h-4 w-4" />
+            <span>مسح المنشورات المجدولة</span>
+          </button>
+
           <button
             type="button"
             onClick={() => setAgendaMode((prev) => !prev)}
@@ -465,6 +484,17 @@ export const ContentCalendar: React.FC = () => {
           </div>
         </section>
       </div>
+
+      <ConfirmDialog
+        open={confirmClearOpen}
+        title="تأكيد مسح المنشورات المجدولة"
+        message="سيتم حذف جميع المنشورات المجدولة فقط دون التأثير على سجل النشر المنشور أو الرسائل أو الإحصائيات."
+        onConfirm={() => {
+          clearScheduledPosts();
+          setConfirmClearOpen(false);
+        }}
+        onCancel={() => setConfirmClearOpen(false)}
+      />
     </div>
   );
 };

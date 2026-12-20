@@ -12,7 +12,7 @@ import {
 import { getLinksByPlatformType } from '../../constants/platformLinks';
 import { PLATFORM_SPECS, getFormatLabel } from '../../constants/platforms';
 import { useApp } from '../../context/appContextStore';
-import { formatCompact, formatPercent, getPlatformAnalytics } from '../../services/mockData';
+import { formatCompact, formatPercent, resolvePlatformAnalytics } from '../../services/mockData';
 import { getPlatformConnectionStatus } from '../../services/platformEngine';
 import { ContentType, MediaItem, PlatformId } from '../../types';
 import { UnifiedInboxView } from '../inbox/UnifiedInboxView';
@@ -31,6 +31,7 @@ export const PlatformWorkspaceView: React.FC<{ platform: PlatformId }> = ({ plat
     platformSettings,
     navigate,
     platformLinks,
+    analyticsDemoEnabled,
   } = useApp();
 
   const spec = PLATFORM_SPECS[platform];
@@ -53,8 +54,8 @@ export const PlatformWorkspaceView: React.FC<{ platform: PlatformId }> = ({ plat
   );
   const fallbackCustomUrl = credentials.platformUrls?.[platform]?.trim();
   const analytics = useMemo(
-    () => getPlatformAnalytics(platform, 30, activeAccount.id),
-    [platform, activeAccount.id],
+    () => resolvePlatformAnalytics(analyticsDemoEnabled, platform, 30, activeAccount.id),
+    [analyticsDemoEnabled, platform, activeAccount.id],
   );
 
   const handlePublish = async (e: React.FormEvent) => {

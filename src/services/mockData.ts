@@ -294,6 +294,95 @@ export interface WebsiteAnalytics {
   gbp: { searches: number; mapViews: number; calls: number; directions: number; websiteClicks: number; rating: number; reviews: number };
 }
 
+export function getZeroPlatformAnalytics(
+  platform: PlatformId | 'all',
+  rangeDays = 30,
+): PlatformAnalytics {
+  const now = Date.now();
+  const series: SeriesPoint[] = Array.from({ length: rangeDays }, (_, idx) => {
+    const date = new Date(now - (rangeDays - 1 - idx) * DAY);
+    return {
+      date: date.toISOString(),
+      label: shortDateFmt.format(date),
+      followers: 0,
+      reach: 0,
+      impressions: 0,
+      engagement: 0,
+      views: 0,
+    };
+  });
+
+  return {
+    platform,
+    followers: 0,
+    followersDelta: 0,
+    followersDeltaPct: 0,
+    reach: 0,
+    reachDeltaPct: 0,
+    impressions: 0,
+    views: 0,
+    engagement: 0,
+    engagementRate: 0,
+    engagementDeltaPct: 0,
+    postsCount: 0,
+    clicks: 0,
+    series,
+    countries: COUNTRIES.map((c) => ({ ...c, value: 0 })),
+    cities: CITIES.slice(0, 6).map((name) => ({ name, value: 0 })),
+    languages: LANGUAGES.map((name) => ({ name, value: 0 })),
+    gender: { male: 0, female: 0, other: 0 },
+    ages: AGE_RANGES.map((name) => ({ name, value: 0 })),
+    topContent: [],
+    sentiment: { positive: 0, neutral: 0, negative: 0 },
+    formatBreakdown: [],
+    bestTimes: Array.from({ length: 7 }, () => Array.from({ length: 8 }, () => 0)),
+  };
+}
+
+export function resolvePlatformAnalytics(
+  demoEnabled: boolean,
+  platform: PlatformId | 'all',
+  rangeDays = 30,
+  accountId = 'main',
+): PlatformAnalytics {
+  return demoEnabled
+    ? getPlatformAnalytics(platform, rangeDays, accountId)
+    : getZeroPlatformAnalytics(platform, rangeDays);
+}
+
+export function getZeroWebsiteAnalytics(rangeDays = 30): WebsiteAnalytics {
+  const series = Array.from({ length: rangeDays }, (_, idx) => {
+    const date = new Date(Date.now() - (rangeDays - 1 - idx) * DAY);
+    return { label: shortDateFmt.format(date), sessions: 0, pageviews: 0 };
+  });
+
+  return {
+    sessions: 0,
+    users: 0,
+    pageviews: 0,
+    bounceRate: 0,
+    avgDurationSec: 0,
+    conversions: 0,
+    series,
+    sources: [],
+    topPages: [],
+    devices: [],
+    gbp: {
+      searches: 0,
+      mapViews: 0,
+      calls: 0,
+      directions: 0,
+      websiteClicks: 0,
+      rating: 0,
+      reviews: 0,
+    },
+  };
+}
+
+export function resolveWebsiteAnalytics(demoEnabled: boolean, rangeDays = 30): WebsiteAnalytics {
+  return demoEnabled ? getWebsiteAnalytics(rangeDays) : getZeroWebsiteAnalytics(rangeDays);
+}
+
 export function getWebsiteAnalytics(rangeDays = 30): WebsiteAnalytics {
   const rand = seededRandom(`website-${rangeDays}`);
   const series = Array.from({ length: rangeDays }, (_, idx) => {
@@ -359,26 +448,10 @@ interface ThreadSeed {
 }
 
 const THREAD_SEEDS: ThreadSeed[] = [
-  { platform: 'youtube', kind: 'comment', name: 'أحمد السبيعي', handle: '@ahmed.dev', text: 'شرح رائع جداً! هل يمكن عمل حلقة عن جدولة الشورتس؟', postTitle: 'كيف تبني نظام نشر يومي في 15 دقيقة', sentiment: 'positive', minutesAgo: 6 },
-  { platform: 'instagram', kind: 'dm', name: 'نورة القحطاني', handle: '@noura.designs', text: 'السلام عليكم، كم السعر للباقة الشهرية لإدارة الحسابات؟', sentiment: 'neutral', minutesAgo: 14 },
-  { platform: 'tiktok', kind: 'comment', name: 'Yousef', handle: '@yousef_ksa', text: 'الفيديو ما اشتغل عندي بالكامل 😕', postTitle: '5 أدوات ذكاء اصطناعي تختصر عليك ساعات العمل', sentiment: 'negative', minutesAgo: 22 },
-  { platform: 'facebook', kind: 'dm', name: 'سارة محمود', handle: 'Sara Mahmoud', text: 'مرحباً، هل تقدمون دورات حضورية في القاهرة؟', sentiment: 'neutral', minutesAgo: 41 },
-  { platform: 'x', kind: 'comment', name: 'فهد العتيبي', handle: '@fahad_ot', text: 'أفضل ثريد قرأته هذا الأسبوع عن صناعة المحتوى 👏', postTitle: 'أخطاء تقتل وصول منشوراتك', sentiment: 'positive', minutesAgo: 58 },
-  { platform: 'whatsapp', kind: 'dm', name: 'متجر لمسة', handle: '+966 55 *** 2210', text: 'نبغى نتعاون معكم في حملة إعلانية للعيد، متى نقدر نتواصل؟', sentiment: 'positive', minutesAgo: 75 },
-  { platform: 'telegram', kind: 'dm', name: 'Omar Haddad', handle: '@omarh', text: 'رابط الملف في القناة لا يعمل، أرجو التحديث.', sentiment: 'negative', minutesAgo: 96 },
-  { platform: 'linkedin', kind: 'comment', name: 'Dr. Laila Mansour', handle: 'Laila Mansour', text: 'Insightful breakdown — would love to share this with my team.', postTitle: 'نظام المحتوى الموحد للشركات', sentiment: 'positive', minutesAgo: 130 },
-  { platform: 'instagram', kind: 'comment', name: 'ريم', handle: '@reem.cafe', text: 'وين ألقى القالب اللي استخدمتوه بالريلز؟ 😍', postTitle: 'خلف الكواليس: يوم في الاستوديو', sentiment: 'positive', minutesAgo: 160 },
-  { platform: 'youtube', kind: 'comment', name: 'Khaled M.', handle: '@khaledm', text: 'الصوت منخفض شوي في الدقيقة 4، غير كذا ممتاز', postTitle: 'شرح سريع: الإعلانات الممولة بميزانية صغيرة', sentiment: 'neutral', minutesAgo: 210 },
-  { platform: 'snapchat', kind: 'dm', name: 'عبدالله', handle: 'abdullah.snap', text: 'متى السناب القادم؟ ننتظر المسابقة 🔥', sentiment: 'positive', minutesAgo: 260 },
-  { platform: 'threads', kind: 'comment', name: 'Mona', handle: '@mona.writes', text: 'أتفق تماماً، الاستمرارية أهم من الكمال.', postTitle: 'الاستمرارية في النشر', sentiment: 'positive', minutesAgo: 320 },
-  { platform: 'facebook', kind: 'comment', name: 'محمد علي', handle: 'Mohamed Ali', text: 'الإعلان يظهر لي بكثرة ومزعج بصراحة', postTitle: 'عرض الباقة السنوية', sentiment: 'negative', minutesAgo: 380 },
-  { platform: 'tiktok', kind: 'dm', name: 'Lina Beauty', handle: '@lina.beauty', text: 'Hi! Interested in a paid collab for our new launch 💄', sentiment: 'positive', minutesAgo: 450 },
-  { platform: 'bluesky', kind: 'comment', name: 'Tariq', handle: '@tariq.bsky.social', text: 'Great to see Arabic creators on Bluesky!', postTitle: 'مرحباً بلوسكاي', sentiment: 'positive', minutesAgo: 520, resolved: true },
-  { platform: 'pinterest', kind: 'comment', name: 'Hana', handle: '@hana.pins', text: 'هل يتوفر هذا التصميم بمقاس A4 للطباعة؟', postTitle: 'لوحة أفكار المحتوى', sentiment: 'neutral', minutesAgo: 610 },
-  { platform: 'gbp', kind: 'comment', name: 'زائر من الخرائط', handle: 'مراجعة Google ★★★★★', text: 'خدمة ممتازة وتعامل راقٍ، أنصح بهم بشدة.', postTitle: 'مراجعات الفرع الرئيسي', sentiment: 'positive', minutesAgo: 700 },
-  { platform: 'website', kind: 'comment', name: 'Majed', handle: 'majed@example.com', text: 'مقال مفيد، هل يمكن إضافة أمثلة عملية أكثر؟', postTitle: 'نظام المحتوى الموحد', sentiment: 'neutral', minutesAgo: 820, resolved: true },
-  { platform: 'instagram', kind: 'dm', name: 'Faisal Studio', handle: '@faisal.studio', text: 'تم استلام الفاتورة، شكراً لكم 🙏', sentiment: 'positive', minutesAgo: 1300, resolved: true },
-  { platform: 'youtube', kind: 'comment', name: 'سلمى', handle: '@salma.learns', text: 'ممكن ترجمة إنجليزية للحلقات؟', postTitle: 'تحدي 30 يوم نشر — النتائج الحقيقية', sentiment: 'neutral', minutesAgo: 1600 },
+  { platform: 'youtube', kind: 'comment', name: 'متابع تجريبي 1', handle: '@demo_user_1', text: 'رسالة تجريبية للمعاينة — يمكنك مسحها أو تحميل بياناتك الفعلية.', postTitle: 'منشور تجريبي 1', sentiment: 'positive', minutesAgo: 12 },
+  { platform: 'instagram', kind: 'dm', name: 'عميل تجريبي 2', handle: '@demo_user_2', text: 'مرحباً، هذا استفسار تجريبي لاختبار الردود السريعة.', sentiment: 'neutral', minutesAgo: 35 },
+  { platform: 'telegram', kind: 'dm', name: 'مستخدم تجريبي 3', handle: '@demo_user_3', text: 'نموذج رسالة تجريبية داخل صندوق الوارد الموحد.', sentiment: 'positive', minutesAgo: 80 },
+  { platform: 'x', kind: 'comment', name: 'زائر تجريبي 4', handle: '@demo_user_4', text: 'تعليق تجريبي للاختبار فقط.', postTitle: 'منشور تجريبي 2', sentiment: 'neutral', minutesAgo: 140, resolved: true },
 ];
 
 export function createSeedInboxThreads(): InboxThread[] {
@@ -465,21 +538,25 @@ export function createSeedCampaigns(): AdCampaign[] {
   ];
 }
 
-export function createSeedSmartLinks(handle: string): SmartLinkPage {
+export function createSeedSmartLinks(handle: string, withDemoLinks = false): SmartLinkPage {
   return {
     slug: handle.replace('@', '').replace(/[^a-z0-9.-]/gi, '') || 'mujamma',
     title: 'مجمع المنصات | Mujamma Al-Minasat',
-    bio: 'صفحة روابط تجريبية موحدة — يمكنك تخصيصها أو استيراد روابطك محلياً ✨',
+    bio: withDemoLinks
+      ? 'صفحة روابط تجريبية موحدة — يمكنك تخصيصها أو استيراد روابطك محلياً ✨'
+      : 'صفحة روابط نظيفة — أضف روابطك أو قم بمزامنتها من دليل المنصات.',
     theme: 'midnight',
-    views: 18420,
-    links: DEMO_PLATFORM_LINKS.map((item) => ({
-      id: `sl-${item.id}`,
-      label: item.title,
-      url: item.url,
-      clicks: 0,
-      enabled: true,
-      platform: item.platform,
-    })),
+    views: 0,
+    links: withDemoLinks
+      ? DEMO_PLATFORM_LINKS.map((item) => ({
+          id: `sl-${item.id}`,
+          label: item.title,
+          url: item.url,
+          clicks: 0,
+          enabled: true,
+          platform: item.platform,
+        }))
+      : [],
   };
 }
 

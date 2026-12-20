@@ -1,4 +1,4 @@
-export const CURRENT_SCHEMA_VERSION = 2;
+export const CURRENT_SCHEMA_VERSION = 3;
 export const GLOBAL_PREFIX = 'mujamma_global_';
 export const WORKSPACE_PREFIX = 'mujamma_ws_';
 export const LEGACY_PREFIX = 'mujamma_v1_';
@@ -183,6 +183,81 @@ export function migrateClientWorkspace(workspaceId: string): {
       }
 
       const currentVersion = readScopedStorage<number>(workspaceId, 'schema_version', 0);
+      if (currentVersion < 3) {
+        // One-time cleanup of old hardcoded dummy seeds while preserving all user-created/imported data.
+        const savedPosts = readScopedStorage<{ id?: string }[] | null>(workspaceId, 'posts', null);
+        if (Array.isArray(savedPosts)) {
+          const userPosts = savedPosts.filter((p) => !String(p?.id ?? '').startsWith('post-seed-'));
+          if (userPosts.length !== savedPosts.length) {
+            writeScopedStorage(workspaceId, 'posts', userPosts);
+          }
+        }
+
+        const savedInbox = readScopedStorage<{ id?: string; messages?: { id?: string }[] }[] | null>(
+          workspaceId,
+          'inbox_threads',
+          null,
+        );
+        if (Array.isArray(savedInbox)) {
+          const userInbox = savedInbox.filter(
+            (t) =>
+              !(
+                /^thread-\d+$/.test(String(t?.id ?? '')) &&
+                Array.isArray(t?.messages) &&
+                t.messages.length === 1 &&
+                /^msg-\d+-1$/.test(String(t.messages[0]?.id ?? ''))
+              ),
+          );
+          if (userInbox.length !== savedInbox.length) {
+            writeScopedStorage(workspaceId, 'inbox_threads', userInbox);
+          }
+        }
+
+        const savedCampaigns = readScopedStorage<{ id?: string }[] | null>(
+          workspaceId,
+          'ad_campaigns',
+          null,
+        );
+        if (Array.isArray(savedCampaigns)) {
+          const userCampaigns = savedCampaigns.filter((c) => !/^cmp-[1-6]$/.test(String(c?.id ?? '')));
+          if (userCampaigns.length !== savedCampaigns.length) {
+            writeScopedStorage(workspaceId, 'ad_campaigns', userCampaigns);
+          }
+        }
+
+        const savedVideos = readScopedStorage<{ id?: string }[] | null>(
+          workspaceId,
+          'youtube_videos',
+          null,
+        );
+        if (Array.isArray(savedVideos)) {
+          const userVideos = savedVideos.filter((v) => !/^yt-[1-6]$/.test(String(v?.id ?? '')));
+          if (userVideos.length !== savedVideos.length) {
+            writeScopedStorage(workspaceId, 'youtube_videos', userVideos);
+          }
+        }
+
+        const savedSource = readScopedStorage<string>(workspaceId, 'platform_links_source', 'demo');
+        if (savedSource === 'demo') {
+          const savedLinks = readScopedStorage<{ id?: string }[] | null>(
+            workspaceId,
+            'platform_links',
+            null,
+          );
+          if (
+            Array.isArray(savedLinks) &&
+            savedLinks.length > 0 &&
+            savedLinks.every((l) => String(l?.id ?? '').startsWith('demo-'))
+          ) {
+            writeScopedStorage(workspaceId, 'platform_links', []);
+          }
+        }
+
+        if (!hasScopedStorageKey(workspaceId, 'analytics_demo_enabled')) {
+          writeScopedStorage(workspaceId, 'analytics_demo_enabled', false);
+        }
+      }
+
       if (currentVersion < CURRENT_SCHEMA_VERSION) {
         // Additive-only migration: never remove or overwrite existing client records.
         writeScopedStorage(workspaceId, 'schema_version', CURRENT_SCHEMA_VERSION);

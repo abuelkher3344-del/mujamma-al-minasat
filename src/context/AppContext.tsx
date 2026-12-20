@@ -254,9 +254,9 @@ const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     ...readScopedStorage<Partial<AppearancePrefs>>(workspaceId, 'appearance', {}),
   }));
 
-  // Posts & studio
+  // Posts & studio (start completely clean/zeroed for new users)
   const [posts, setPosts] = useState<PostRecord[]>(() =>
-    readScopedStorage<PostRecord[]>(workspaceId, 'posts', createInitialPosts()),
+    readScopedStorage<PostRecord[]>(workspaceId, 'posts', []),
   );
   const [hashtagSets, setHashtagSets] = useState<HashtagSet[]>(() =>
     readScopedStorage<HashtagSet[]>(workspaceId, 'hashtag_sets', DEFAULT_HASHTAG_SETS),
@@ -273,33 +273,36 @@ const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
   );
   const [platformLinks, setPlatformLinks] = useState<CustomPlatformLink[]>(() => {
     const saved = readScopedStorage<CustomPlatformLink[] | null>(workspaceId, 'platform_links', null);
-    return Array.isArray(saved) ? saved : DEMO_PLATFORM_LINKS;
+    return Array.isArray(saved) ? saved : [];
   });
   const [platformLinksSource, setPlatformLinksSource] = useState<'demo' | 'custom'>(() => {
     const saved = readScopedStorage<string>(workspaceId, 'platform_links_source', 'demo');
     return saved === 'custom' ? 'custom' : 'demo';
   });
+  const [analyticsDemoEnabled, setAnalyticsDemoEnabled] = useState<boolean>(() =>
+    readScopedStorage<boolean>(workspaceId, 'analytics_demo_enabled', false),
+  );
   const [newPostModalOpen, setNewPostModalOpen] = useState(false);
   const [newPostModalTargets, setNewPostModalTargets] = useState<string[]>(() =>
     platformLinks.map((item) => item.id),
   );
 
-  // Inbox, Ads, SmartLinks, YouTube
+  // Inbox, Ads, SmartLinks, YouTube (start completely clean/zeroed for new users)
   const [inboxThreads, setInboxThreads] = useState<InboxThread[]>(() =>
-    readScopedStorage<InboxThread[]>(workspaceId, 'inbox_threads', createSeedInboxThreads()),
+    readScopedStorage<InboxThread[]>(workspaceId, 'inbox_threads', []),
   );
   const [adCampaigns, setAdCampaigns] = useState<AdCampaign[]>(() =>
-    readScopedStorage<AdCampaign[]>(workspaceId, 'ad_campaigns', createSeedCampaigns()),
+    readScopedStorage<AdCampaign[]>(workspaceId, 'ad_campaigns', []),
   );
   const [smartLinkPage, setSmartLinkPage] = useState<SmartLinkPage>(() =>
     readScopedStorage<SmartLinkPage>(
       workspaceId,
       'smartlink_page',
-      createSeedSmartLinks(INITIAL_ACCOUNTS[0].handle),
+      createSeedSmartLinks(INITIAL_ACCOUNTS[0].handle, false),
     ),
   );
   const [youtubeVideos, setYoutubeVideos] = useState<YouTubeVideo[]>(() =>
-    readScopedStorage<YouTubeVideo[]>(workspaceId, 'youtube_videos', createSeedYouTubeVideos()),
+    readScopedStorage<YouTubeVideo[]>(workspaceId, 'youtube_videos', []),
   );
 
   // Persist strictly inside this client's isolated namespace
@@ -370,21 +373,21 @@ const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
   }, [workspaceId, platformLinksSource]);
 
   useEffect(() => {
+    writeScopedStorage(workspaceId, 'analytics_demo_enabled', analyticsDemoEnabled);
+  }, [workspaceId, analyticsDemoEnabled]);
+
+  useEffect(() => {
     writeScopedStorage(workspaceId, 'youtube_videos', youtubeVideos);
   }, [workspaceId, youtubeVideos]);
 
-  // First-run ONLY: hydrate neutral public catalog.json for brand-new workspaces that have NEVER saved links
+  // First-run ONLY: hydrate neutral empty public catalog.json for brand-new workspaces
   useEffect(() => {
     if (hasSavedLinksOnMount) return;
     let cancelled = false;
     const hydrate = async () => {
       const neutralCatalog = await fetchPublicDemoCatalog();
-      if (cancelled) return;
-      setPlatformLinks((prev) => {
-        // Never overwrite if the client edited/imported before fetch returned
-        if (prev !== DEMO_PLATFORM_LINKS) return prev;
-        return neutralCatalog;
-      });
+      if (cancelled || neutralCatalog.length === 0) return;
+      setPlatformLinks((prev) => (prev.length === 0 ? neutralCatalog : prev));
     };
     void hydrate();
     return () => {
@@ -1146,21 +1149,77 @@ const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     [addToast],
   );
 
-  const resetSandboxData = useCallback(() => {
+  const loadDemoData = useCallback(() => {
     setPosts(createInitialPosts());
-    setHashtagSets(DEFAULT_HASHTAG_SETS);
-    setAccounts(INITIAL_ACCOUNTS);
     setInboxThreads(createSeedInboxThreads());
     setAdCampaigns(createSeedCampaigns());
-    setSmartLinkPage(createSeedSmartLinks(INITIAL_ACCOUNTS[0].handle));
-    setPlatformLinks(DEMO_PLATFORM_LINKS);
-    setPlatformLinksSource('demo');
     setYoutubeVideos(createSeedYouTubeVideos());
+    setAnalyticsDemoEnabled(true);
+    setPlatformLinks((prev) => {
+      if (prev.length > 0) return prev;
+      setPlatformLinksSource('demo');
+      return DEMO_PLATFORM_LINKS;
+    });
+    setSmartLinkPage((prev) =>
+      prev.links.length > 0 ? prev : createSeedSmartLinks(INITIAL_ACCOUNTS[0].handle, true),
+    );
     addToast({
       type: 'info',
-      title: 'تمت استعادة البيانات التجريبية الافتراضية',
+      title: 'تم تحميل بيانات تجريبية محايدة للمعاينة',
+      message: 'يمكنك مسح أي قسم على حدة في أي وقت بزر المسح المخصص له.',
     });
   }, [addToast]);
+
+  const clearInboxThreads = useCallback(() => {
+    setInboxThreads([]);
+    addToast({
+      type: 'info',
+      title: 'تم مسح الرسائل والتعليقات فقط',
+      message: 'بقيت باقي الأقسام والمنصات والإعدادات كما هي.',
+    });
+  }, [addToast]);
+
+  const clearScheduledPosts = useCallback(() => {
+    setPosts((prev) => prev.filter((p) => p.status !== 'scheduled'));
+    addToast({
+      type: 'info',
+      title: 'تم مسح المنشورات المجدولة فقط',
+      message: 'بقي سجل النشر المنشور والرسائل والإحصائيات كما هي.',
+    });
+  }, [addToast]);
+
+  const clearPublishHistory = useCallback(() => {
+    setPosts((prev) => prev.filter((p) => p.status === 'scheduled'));
+    addToast({
+      type: 'info',
+      title: 'تم مسح سجل النشر الموحد فقط',
+      message: 'بقيت المنشورات المجدولة والرسائل والروابط كما هي.',
+    });
+  }, [addToast]);
+
+  const clearAnalyticsStats = useCallback(() => {
+    setAnalyticsDemoEnabled(false);
+    setAdCampaigns([]);
+    setAccounts((prev) => prev.map((acc) => ({ ...acc, followersCount: 0, monthlyViews: 0 })));
+    setPosts((prev) =>
+      prev.map((p) => ({
+        ...p,
+        metrics: { views: 0, likes: 0, comments: 0, shares: 0 },
+      })),
+    );
+    setYoutubeVideos((prev) =>
+      prev.map((v) => ({ ...v, views: 0, likes: 0, comments: 0, watchHours: 0, ctr: 0 })),
+    );
+    addToast({
+      type: 'info',
+      title: 'تم تصفير ومسح الإحصائيات فقط',
+      message: 'أصبحت أرقام المتابعين والوصول والمشاهدات صفراً (0).',
+    });
+  }, [addToast]);
+
+  const resetSandboxData = useCallback(() => {
+    loadDemoData();
+  }, [loadDemoData]);
 
   const exportClientBackupJson = useCallback(
     async (
@@ -1190,6 +1249,7 @@ const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
           smartLinkPage,
           youtubeVideos,
           emailLogs,
+          analyticsDemoEnabled,
           publishWebhookUrl: readPublishWebhookUrl(workspaceId) || undefined,
         },
       };
@@ -1236,6 +1296,7 @@ const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
       smartLinkPage,
       youtubeVideos,
       emailLogs,
+      analyticsDemoEnabled,
     ],
   );
 
@@ -1279,6 +1340,9 @@ const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
       if (d.smartLinkPage) setSmartLinkPage(d.smartLinkPage);
       if (Array.isArray(d.youtubeVideos)) setYoutubeVideos(d.youtubeVideos);
       if (Array.isArray(d.emailLogs)) setEmailLogs(d.emailLogs);
+      if (typeof d.analyticsDemoEnabled === 'boolean') {
+        setAnalyticsDemoEnabled(d.analyticsDemoEnabled);
+      }
       if (typeof d.publishWebhookUrl === 'string') {
         writePublishWebhookUrl(d.publishWebhookUrl, workspaceId);
       }
@@ -1362,6 +1426,12 @@ const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     publishScheduledNow,
     reschedulePost,
     deletePost,
+    analyticsDemoEnabled,
+    loadDemoData,
+    clearInboxThreads,
+    clearScheduledPosts,
+    clearPublishHistory,
+    clearAnalyticsStats,
     resetSandboxData,
     inboxThreads,
     unreadInboxCount,

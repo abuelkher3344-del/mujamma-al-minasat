@@ -288,12 +288,14 @@ export const PUBLIC_CATALOG_URL = './catalog.json';
 export async function fetchPublicDemoCatalog(): Promise<CustomPlatformLink[]> {
   try {
     const response = await fetch(PUBLIC_CATALOG_URL, { cache: 'no-store' });
-    if (!response.ok) return DEMO_PLATFORM_LINKS;
+    if (!response.ok) return [];
     const raw = await response.text();
-    const parsed = parseCustomPlatformLinksJson(raw);
-    return parsed.ok && parsed.links.length > 0 ? parsed.links : DEMO_PLATFORM_LINKS;
+    const parsed = JSON.parse(raw) as { links?: unknown };
+    if (Array.isArray(parsed?.links) && parsed.links.length === 0) return [];
+    const validated = parseCustomPlatformLinksJson(raw);
+    return validated.ok ? validated.links : [];
   } catch {
-    return DEMO_PLATFORM_LINKS;
+    return [];
   }
 }
 

@@ -1,12 +1,12 @@
 import React, { useMemo, useState } from 'react';
-import { Download, BarChart3, Globe2, Heart, MessageSquare, TrendingUp, Users } from 'lucide-react';
+import { Database, Download, BarChart3, Globe2, Heart, MessageSquare, Trash2, TrendingUp, Users } from 'lucide-react';
 import { PLATFORM_ORDER, PLATFORM_SPECS, getFormatLabel } from '../../constants/platforms';
 import { useApp } from '../../context/appContextStore';
 import {
   formatCompact,
   formatPercent,
-  getPlatformAnalytics,
-  getWebsiteAnalytics,
+  resolvePlatformAnalytics,
+  resolveWebsiteAnalytics,
 } from '../../services/mockData';
 import { PlatformId } from '../../types';
 import {
@@ -16,20 +16,22 @@ import {
   HorizontalBars,
 } from '../ui/Charts';
 import { PlatformChip } from '../ui/BrandIcons';
+import { ConfirmDialog } from '../ui/ConfirmDialog';
 
 type AnalyticsTab = 'overview' | 'demographics' | 'content' | 'website';
 
 export const AnalyticsView: React.FC = () => {
-  const { activeAccount, addToast } = useApp();
+  const { activeAccount, addToast, analyticsDemoEnabled, loadDemoData, clearAnalyticsStats } = useApp();
   const [selectedPlatform, setSelectedPlatform] = useState<PlatformId | 'all'>('all');
   const [rangeDays, setRangeDays] = useState<7 | 30 | 90>(30);
   const [subTab, setSubTab] = useState<AnalyticsTab>('overview');
+  const [confirmClearOpen, setConfirmClearOpen] = useState(false);
 
   const data = useMemo(
-    () => getPlatformAnalytics(selectedPlatform, rangeDays, activeAccount.id),
-    [selectedPlatform, rangeDays, activeAccount.id],
+    () => resolvePlatformAnalytics(analyticsDemoEnabled, selectedPlatform, rangeDays, activeAccount.id),
+    [analyticsDemoEnabled, selectedPlatform, rangeDays, activeAccount.id],
   );
-  const web = useMemo(() => getWebsiteAnalytics(rangeDays), [rangeDays]);
+  const web = useMemo(() => resolveWebsiteAnalytics(analyticsDemoEnabled, rangeDays), [analyticsDemoEnabled, rangeDays]);
 
   const handleExportCsv = () => {
     const rows = [
@@ -86,6 +88,24 @@ export const AnalyticsView: React.FC = () => {
                 </button>
               ))}
             </div>
+            {!analyticsDemoEnabled && (
+              <button
+                type="button"
+                onClick={loadDemoData}
+                className="inline-flex items-center gap-1.5 rounded-2xl border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-xs font-extrabold text-amber-800 hover:bg-amber-500/20 dark:text-amber-200"
+              >
+                <Database className="h-3.5 w-3.5" />
+                <span>تحميل بيانات تجريبية</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setConfirmClearOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-extrabold text-rose-600 hover:bg-rose-500/20 dark:text-rose-300"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              <span>مسح الإحصائيات</span>
+            </button>
             <button
               type="button"
               onClick={handleExportCsv}
@@ -373,6 +393,17 @@ export const AnalyticsView: React.FC = () => {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={confirmClearOpen}
+        title="تأكيد تصفير ومسح الإحصائيات"
+        message="سيتم تصفير أرقام المتابعين والوصول والمشاهدات وحملات الإعلانات فقط دون حذف روابطك أو رسائلك أو منشوراتك."
+        onConfirm={() => {
+          clearAnalyticsStats();
+          setConfirmClearOpen(false);
+        }}
+        onCancel={() => setConfirmClearOpen(false)}
+      />
     </div>
   );
 };

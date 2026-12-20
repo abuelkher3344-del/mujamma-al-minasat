@@ -1,10 +1,11 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowUpRight,
   BarChart3,
   CalendarClock,
   CheckCircle2,
+  Database,
   Inbox,
   LogIn,
   Megaphone,
@@ -20,13 +21,16 @@ import {
   formatCompact,
   formatCurrency,
   formatPercent,
-  getPlatformAnalytics,
   relativeTimeAr,
+  resolvePlatformAnalytics,
 } from '../../services/mockData';
 import { getPlatformConnectionStatus } from '../../services/platformEngine';
 import { AreaLineChart, MiniSparkline } from '../ui/Charts';
 import { PlatformChip } from '../ui/BrandIcons';
+import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { OurPlatformsDirectory } from '../platforms/OurPlatformsDirectory';
+
+type ClearSectionTarget = null | 'inbox' | 'scheduled' | 'history' | 'analytics';
 
 export const SummaryView: React.FC = () => {
   const {
@@ -44,11 +48,19 @@ export const SummaryView: React.FC = () => {
     adCampaigns,
     authUser,
     setSignInModalOpen,
+    analyticsDemoEnabled,
+    loadDemoData,
+    clearInboxThreads,
+    clearScheduledPosts,
+    clearPublishHistory,
+    clearAnalyticsStats,
   } = useApp();
 
+  const [clearTarget, setClearTarget] = useState<ClearSectionTarget>(null);
+
   const analytics = useMemo(
-    () => getPlatformAnalytics('all', 14, activeAccount.id),
-    [activeAccount.id],
+    () => resolvePlatformAnalytics(analyticsDemoEnabled, 'all', 14, activeAccount.id),
+    [analyticsDemoEnabled, activeAccount.id],
   );
 
   const scheduledPosts = useMemo(
@@ -56,7 +68,53 @@ export const SummaryView: React.FC = () => {
     [activeAccountPosts],
   );
 
-  const recentPosts = useMemo(() => activeAccountPosts.slice(0, 5), [activeAccountPosts]);
+  const recentPosts = useMemo(
+    () => activeAccountPosts.filter((p) => p.status !== 'scheduled').slice(0, 5),
+    [activeAccountPosts],
+  );
+
+  const confirmClearConfig = useMemo(() => {
+    switch (clearTarget) {
+      case 'inbox':
+        return {
+          title: 'تأكيد مسح الرسائل والتعليقات',
+          message: 'سيتم حذف جميع الرسائل والتعليقات من هذه المساحة فقط دون التأثير على المنشورات أو الروابط أو الإعدادات.',
+          onConfirm: () => {
+            clearInboxThreads();
+            setClearTarget(null);
+          },
+        };
+      case 'scheduled':
+        return {
+          title: 'تأكيد مسح المنشورات المجدولة',
+          message: 'سيتم حذف المنشورات المجدولة فقط دون التأثير على سجل النشر المنشور أو الرسائل أو الإحصائيات.',
+          onConfirm: () => {
+            clearScheduledPosts();
+            setClearTarget(null);
+          },
+        };
+      case 'history':
+        return {
+          title: 'تأكيد مسح سجل النشر الموحد',
+          message: 'سيتم حذف المنشورات في سجل النشر الموحد فقط دون التأثير على المنشورات المجدولة أو الرسائل أو الروابط.',
+          onConfirm: () => {
+            clearPublishHistory();
+            setClearTarget(null);
+          },
+        };
+      case 'analytics':
+        return {
+          title: 'تأكيد تصفير ومسح الإحصائيات',
+          message: 'سيتم تصفير أرقام المتابعين والوصول والمشاهدات وحملات الإعلانات التجريبية فقط دون حذف روابطك أو رسائلك.',
+          onConfirm: () => {
+            clearAnalyticsStats();
+            setClearTarget(null);
+          },
+        };
+      default:
+        return null;
+    }
+  }, [clearTarget, clearInboxThreads, clearScheduledPosts, clearPublishHistory, clearAnalyticsStats]);
   const failedCount = useMemo(
     () => activeAccountPosts.filter((p) => p.status === 'failed').length,
     [activeAccountPosts],
@@ -96,6 +154,16 @@ export const SummaryView: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
+            {!analyticsDemoEnabled && activeAccountPosts.length === 0 && inboxThreads.length === 0 && (
+              <button
+                type="button"
+                onClick={loadDemoData}
+                className="inline-flex items-center gap-2 rounded-2xl border border-amber-500/35 bg-amber-500/10 px-4 py-2.5 text-xs font-extrabold text-amber-800 transition hover:bg-amber-500/20 dark:text-amber-200"
+              >
+                <Database className="h-4 w-4" />
+                <span>تحميل بيانات تجريبية</span>
+              </button>
+            )}
             {!authUser && (
               <button
                 type="button"
@@ -253,14 +321,24 @@ export const SummaryView: React.FC = () => {
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">ملخص الأداء عبر جميع المنصات</p>
             </div>
-            <button
-              type="button"
-              onClick={() => navigate('analytics')}
-              className="inline-flex items-center gap-1 rounded-xl bg-indigo-500/10 px-3 py-1.5 text-xs font-extrabold text-indigo-700 hover:bg-indigo-500/20 dark:text-indigo-300"
-            >
-              <BarChart3 className="h-3.5 w-3.5" />
-              <span>التحليلات العميقة</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setClearTarget('analytics')}
+                className="inline-flex items-center gap-1 rounded-xl border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-[11px] font-extrabold text-rose-600 hover:bg-rose-500/20 dark:text-rose-300"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                <span>مسح الإحصائيات</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('analytics')}
+                className="inline-flex items-center gap-1 rounded-xl bg-indigo-500/10 px-3 py-1.5 text-xs font-extrabold text-indigo-700 hover:bg-indigo-500/20 dark:text-indigo-300"
+              >
+                <BarChart3 className="h-3.5 w-3.5" />
+                <span>التحليلات العميقة</span>
+              </button>
+            </div>
           </div>
           <AreaLineChart
             labels={analytics.series.map((s) => s.label)}
@@ -279,16 +357,32 @@ export const SummaryView: React.FC = () => {
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">رد مباشر من صندوق الوارد الموحد</p>
             </div>
-            <button
-              type="button"
-              onClick={() => navigate('inbox')}
-              className="inline-flex items-center gap-1 rounded-xl bg-sky-500/10 px-3 py-1.5 text-xs font-extrabold text-sky-700 hover:bg-sky-500/20 dark:text-sky-300"
-            >
-              <span>فتح الصندوق</span>
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setClearTarget('inbox')}
+                disabled={inboxThreads.length === 0}
+                className="inline-flex items-center gap-1 rounded-xl border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-[11px] font-extrabold text-rose-600 hover:bg-rose-500/20 disabled:opacity-40 dark:text-rose-300"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                <span>مسح</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('inbox')}
+                className="inline-flex items-center gap-1 rounded-xl bg-sky-500/10 px-3 py-1.5 text-xs font-extrabold text-sky-700 hover:bg-sky-500/20 dark:text-sky-300"
+              >
+                <span>فتح الصندوق</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
           </div>
-          <div className="space-y-2.5">
+          {topThreads.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-slate-300 p-6 text-center text-xs font-bold text-slate-400 dark:border-slate-700">
+              لا توجد رسائل أو تعليقات حالياً (0).
+            </div>
+          ) : (
+            <div className="space-y-2.5">
             {topThreads.map((t) => {
               const last = t.messages[t.messages.length - 1];
               return (
@@ -314,7 +408,8 @@ export const SummaryView: React.FC = () => {
                 </button>
               );
             })}
-          </div>
+            </div>
+          )}
         </div>
       </div>
 
@@ -333,16 +428,32 @@ export const SummaryView: React.FC = () => {
                 </span>
               )}
             </div>
-            <button
-              type="button"
-              onClick={() => navigate('publisher')}
-              className="text-xs font-extrabold text-indigo-600 hover:underline dark:text-emerald-400"
-            >
-              + إنشاء منشور
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setClearTarget('history')}
+                disabled={recentPosts.length === 0}
+                className="inline-flex items-center gap-1 rounded-xl border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 text-[11px] font-extrabold text-rose-600 hover:bg-rose-500/20 disabled:opacity-40 dark:text-rose-300"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                <span>مسح السجل</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('publisher')}
+                className="text-xs font-extrabold text-indigo-600 hover:underline dark:text-emerald-400"
+              >
+                + إنشاء منشور
+              </button>
+            </div>
           </div>
 
-          <div className="space-y-3">
+          {recentPosts.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-slate-300 p-6 text-center text-xs font-bold text-slate-400 dark:border-slate-700">
+              سجل النشر الموحد فارغ حالياً (0).
+            </div>
+          ) : (
+            <div className="space-y-3">
             {recentPosts.map((post) => (
               <div
                 key={post.id}
@@ -427,7 +538,8 @@ export const SummaryView: React.FC = () => {
                 </div>
               </div>
             ))}
-          </div>
+            </div>
+          )}
         </div>
 
         <div className="glass-panel rounded-3xl p-5 lg:col-span-5">
@@ -438,14 +550,25 @@ export const SummaryView: React.FC = () => {
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">معاينة جدول النشر التلقائي</p>
             </div>
-            <button
-              type="button"
-              onClick={() => navigate('planning')}
-              className="inline-flex items-center gap-1 rounded-xl bg-amber-500/15 px-3 py-1.5 text-xs font-extrabold text-amber-700 dark:text-amber-300"
-            >
-              <CalendarClock className="h-3.5 w-3.5" />
-              <span>التقويم</span>
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setClearTarget('scheduled')}
+                disabled={scheduledPosts.length === 0}
+                className="inline-flex items-center gap-1 rounded-xl border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-[11px] font-extrabold text-rose-600 hover:bg-rose-500/20 disabled:opacity-40 dark:text-rose-300"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                <span>مسح</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('planning')}
+                className="inline-flex items-center gap-1 rounded-xl bg-amber-500/15 px-3 py-1.5 text-xs font-extrabold text-amber-700 dark:text-amber-300"
+              >
+                <CalendarClock className="h-3.5 w-3.5" />
+                <span>التقويم</span>
+              </button>
+            </div>
           </div>
 
           {scheduledPosts.length === 0 ? (
@@ -478,6 +601,14 @@ export const SummaryView: React.FC = () => {
           )}
         </div>
       </div>
+
+      <ConfirmDialog
+        open={confirmClearConfig !== null}
+        title={confirmClearConfig?.title ?? ''}
+        message={confirmClearConfig?.message ?? ''}
+        onConfirm={() => confirmClearConfig?.onConfirm()}
+        onCancel={() => setClearTarget(null)}
+      />
     </div>
   );
 };

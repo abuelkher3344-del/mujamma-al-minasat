@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   CheckCheck,
+  Database,
   Inbox,
   Loader2,
   MailOpen,
@@ -8,6 +9,7 @@ import {
   Search,
   Send,
   Sparkles,
+  Trash2,
 } from 'lucide-react';
 import { PLATFORM_ORDER, PLATFORM_SPECS } from '../../constants/platforms';
 import { useApp } from '../../context/appContextStore';
@@ -19,6 +21,7 @@ import {
 } from '../../services/mockData';
 import { PlatformId } from '../../types';
 import { PlatformChip } from '../ui/BrandIcons';
+import { ConfirmDialog } from '../ui/ConfirmDialog';
 
 export const UnifiedInboxView: React.FC<{ lockedPlatform?: PlatformId }> = ({ lockedPlatform }) => {
   const {
@@ -29,7 +32,11 @@ export const UnifiedInboxView: React.FC<{ lockedPlatform?: PlatformId }> = ({ lo
     unreadInboxCount,
     credentials,
     addToast,
+    clearInboxThreads,
+    loadDemoData,
   } = useApp();
+
+  const [confirmClearOpen, setConfirmClearOpen] = useState(false);
 
   const [platformFilter, setPlatformFilter] = useState<PlatformId | 'all'>(lockedPlatform ?? 'all');
   const [kindFilter, setKindFilter] = useState<'all' | 'dm' | 'comment'>('all');
@@ -113,6 +120,25 @@ export const UnifiedInboxView: React.FC<{ lockedPlatform?: PlatformId }> = ({ lo
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
+              {inboxThreads.length === 0 && (
+                <button
+                  type="button"
+                  onClick={loadDemoData}
+                  className="inline-flex items-center gap-1 rounded-xl border border-amber-500/35 bg-amber-500/10 px-3 py-1.5 text-xs font-extrabold text-amber-800 hover:bg-amber-500/20 dark:text-amber-200"
+                >
+                  <Database className="h-3.5 w-3.5" />
+                  <span>تحميل بيانات تجريبية</span>
+                </button>
+              )}
+              <button
+                type="button"
+                disabled={inboxThreads.length === 0}
+                onClick={() => setConfirmClearOpen(true)}
+                className="inline-flex items-center gap-1 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-xs font-extrabold text-rose-600 hover:bg-rose-500/20 disabled:opacity-40 dark:text-rose-300"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                <span>مسح الرسائل والتعليقات</span>
+              </button>
               {(['unresolved', 'unread', 'all'] as const).map((st) => (
                 <button
                   key={st}
@@ -405,6 +431,17 @@ export const UnifiedInboxView: React.FC<{ lockedPlatform?: PlatformId }> = ({ lo
           )}
         </div>
       </div>
+
+      <ConfirmDialog
+        open={confirmClearOpen}
+        title="تأكيد مسح الرسائل والتعليقات"
+        message="سيتم حذف جميع الرسائل والتعليقات من هذه المساحة فقط دون التأثير على المنشورات أو الروابط أو الإعدادات."
+        onConfirm={() => {
+          clearInboxThreads();
+          setConfirmClearOpen(false);
+        }}
+        onCancel={() => setConfirmClearOpen(false)}
+      />
     </div>
   );
 };

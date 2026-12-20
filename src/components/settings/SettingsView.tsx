@@ -27,6 +27,7 @@ import { buildGmailComposeUrl, buildWelcomeEmail } from '../../services/emailSer
 import { getPlatformConnectionStatus } from '../../services/platformEngine';
 import { ContentType, PlatformCredentials, SettingsSection } from '../../types';
 import { GmailGlyph, PlatformChip } from '../ui/BrandIcons';
+import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { ClientBackupPanel } from './ClientBackupPanel';
 
 export const SettingsView: React.FC = () => {
@@ -46,7 +47,11 @@ export const SettingsView: React.FC = () => {
     credentials,
     updateCredentials,
     clearAllCredentials,
-    resetSandboxData,
+    loadDemoData,
+    clearInboxThreads,
+    clearScheduledPosts,
+    clearPublishHistory,
+    clearAnalyticsStats,
     authUser,
     setSignInModalOpen,
     signOut,
@@ -62,6 +67,9 @@ export const SettingsView: React.FC = () => {
   } = useApp();
 
   const [draftCreds, setDraftCreds] = useState<PlatformCredentials>(() => ({ ...credentials }));
+  const [confirmAction, setConfirmAction] = useState<
+    null | 'credentials' | 'inbox' | 'scheduled' | 'history' | 'analytics'
+  >(null);
   const [revealed, setRevealed] = useState<Record<string, boolean>>({});
   const [testingGemini, setTestingGemini] = useState(false);
   const [geminiResult, setGeminiResult] = useState<{ ok: boolean; message: string } | null>(null);
@@ -662,16 +670,52 @@ export const SettingsView: React.FC = () => {
 
             <div className="flex items-center justify-between rounded-2xl border border-slate-200/70 p-3.5 dark:border-slate-800">
               <div>
-                <p className="text-xs font-extrabold">استعادة البيانات التجريبية</p>
-                <p className="text-[11px] text-slate-500">إعادة تعيين المنشورات والرسائل والحملات الافتراضية</p>
+                <p className="text-xs font-extrabold">تحميل بيانات تجريبية (اختياري)</p>
+                <p className="text-[11px] text-slate-500">إضافة رسائل ومنشورات وإحصائيات تجريبية محايدة للاختبار فقط</p>
               </div>
               <button
                 type="button"
-                onClick={resetSandboxData}
+                onClick={loadDemoData}
                 className="rounded-xl bg-amber-500/15 px-3.5 py-2 text-xs font-extrabold text-amber-700 dark:text-amber-300"
               >
-                استعادة
+                تحميل بيانات تجريبية
               </button>
+            </div>
+
+            <div className="space-y-2 rounded-2xl border border-rose-500/25 bg-rose-500/5 p-3.5">
+              <p className="text-xs font-extrabold text-rose-700 dark:text-rose-300">
+                أزرار مسح منفصلة لكل قسم (مع تأكيد)
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setConfirmAction('inbox')}
+                  className="rounded-xl border border-rose-500/30 bg-white px-2.5 py-2 text-[11px] font-bold text-rose-600 hover:bg-rose-500/10 dark:bg-slate-900 dark:text-rose-300"
+                >
+                  مسح الرسائل والتعليقات
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmAction('scheduled')}
+                  className="rounded-xl border border-rose-500/30 bg-white px-2.5 py-2 text-[11px] font-bold text-rose-600 hover:bg-rose-500/10 dark:bg-slate-900 dark:text-rose-300"
+                >
+                  مسح المنشورات المجدولة
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmAction('history')}
+                  className="rounded-xl border border-rose-500/30 bg-white px-2.5 py-2 text-[11px] font-bold text-rose-600 hover:bg-rose-500/10 dark:bg-slate-900 dark:text-rose-300"
+                >
+                  مسح سجل النشر الموحد
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmAction('analytics')}
+                  className="rounded-xl border border-rose-500/30 bg-white px-2.5 py-2 text-[11px] font-bold text-rose-600 hover:bg-rose-500/10 dark:bg-slate-900 dark:text-rose-300"
+                >
+                  مسح الإحصائيات
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -730,7 +774,7 @@ export const SettingsView: React.FC = () => {
             <ClientBackupPanel compact />
             <button
               type="button"
-              onClick={clearAllCredentials}
+              onClick={() => setConfirmAction('credentials')}
               className="inline-flex items-center gap-1.5 rounded-xl bg-rose-500/15 px-3.5 py-2 text-xs font-extrabold text-rose-600 dark:text-rose-300"
             >
               <Trash2 className="h-4 w-4" />
@@ -739,6 +783,31 @@ export const SettingsView: React.FC = () => {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={confirmAction !== null}
+        title={
+          confirmAction === 'credentials'
+            ? 'تأكيد مسح مفاتيح API المحلية'
+            : confirmAction === 'inbox'
+              ? 'تأكيد مسح الرسائل والتعليقات'
+              : confirmAction === 'scheduled'
+                ? 'تأكيد مسح المنشورات المجدولة'
+                : confirmAction === 'history'
+                  ? 'تأكيد مسح سجل النشر الموحد'
+                  : 'تأكيد تصفير ومسح الإحصائيات'
+        }
+        message="سيُحذف القسم المحدد فقط داخل هذه المساحة دون التأثير على بقية أقسام التطبيق."
+        onConfirm={() => {
+          if (confirmAction === 'credentials') clearAllCredentials();
+          else if (confirmAction === 'inbox') clearInboxThreads();
+          else if (confirmAction === 'scheduled') clearScheduledPosts();
+          else if (confirmAction === 'history') clearPublishHistory();
+          else if (confirmAction === 'analytics') clearAnalyticsStats();
+          setConfirmAction(null);
+        }}
+        onCancel={() => setConfirmAction(null)}
+      />
     </div>
   );
 };

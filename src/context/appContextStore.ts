@@ -115,6 +115,12 @@ export interface AppContextValue {
   publishScheduledNow: (postId: string) => Promise<void>;
   reschedulePost: (postId: string, nextIso: string) => void;
   deletePost: (postId: string) => void;
+  analyticsDemoEnabled: boolean;
+  loadDemoData: () => void;
+  clearInboxThreads: () => void;
+  clearScheduledPosts: () => void;
+  clearPublishHistory: () => void;
+  clearAnalyticsStats: () => void;
   resetSandboxData: () => void;
 
   // Unified Inbox

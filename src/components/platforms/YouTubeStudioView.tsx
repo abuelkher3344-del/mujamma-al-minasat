@@ -12,7 +12,7 @@ import {
 import { getLinksByPlatformType } from '../../constants/platformLinks';
 import { SANDBOX_SAMPLE_COVERS } from '../../constants/presets';
 import { useApp } from '../../context/appContextStore';
-import { YOUTUBE_PLAYLISTS, formatCompact, getPlatformAnalytics } from '../../services/mockData';
+import { YOUTUBE_PLAYLISTS, formatCompact, resolvePlatformAnalytics } from '../../services/mockData';
 import { YouTubeVideo } from '../../types';
 import { UnifiedInboxView } from '../inbox/UnifiedInboxView';
 import { PlatformChip } from '../ui/BrandIcons';
@@ -29,6 +29,7 @@ export const YouTubeStudioView: React.FC = () => {
     publishOrSchedulePost,
     navigate,
     platformLinks,
+    analyticsDemoEnabled,
   } = useApp();
 
   const [tab, setTab] = useState<StudioTab>('videos');
@@ -46,8 +47,8 @@ export const YouTubeStudioView: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
 
   const ytAnalytics = useMemo(
-    () => getPlatformAnalytics('youtube', 30, activeAccount.id),
-    [activeAccount.id],
+    () => resolvePlatformAnalytics(analyticsDemoEnabled, 'youtube', 30, activeAccount.id),
+    [analyticsDemoEnabled, activeAccount.id],
   );
 
   const youtubeLinks = useMemo(

@@ -328,38 +328,15 @@ export const SANDBOX_SAMPLE_COVERS: { id: string; label: string; url: string; ra
 
 export const INITIAL_ACCOUNTS: AccountProfile[] = [
   {
-    id: 'acc-main-studio',
-    name: 'استوديو آفاق الرقمية',
-    handle: '@afaq.digital',
-    role: 'القناة الرئيسية للتقنية وصناعة المحتوى',
-    avatarInitials: 'آف',
+    id: 'acc-main-workspace',
+    name: 'مساحة العمل الرئيسية',
+    handle: '@workspace',
+    role: 'الحساب الأساسي لإدارة المنصات',
+    avatarInitials: 'م',
     accentColor: '#4F46E5',
-    connectedPlatforms: [
-      'youtube',
-      'facebook',
-      'instagram',
-      'tiktok',
-      'x',
-      'snapchat',
-      'telegram',
-      'whatsapp',
-      'linkedin',
-      'threads',
-      'website',
-    ],
-    followersCount: 214500,
-    monthlyViews: 1280000,
-  },
-  {
-    id: 'acc-academy',
-    name: 'أكاديمية مسار الإبداع',
-    handle: '@masar.academy',
-    role: 'حساب الدورات والشروحات التعليمية',
-    avatarInitials: 'مس',
-    accentColor: '#10B981',
-    connectedPlatforms: ['youtube', 'instagram', 'facebook', 'whatsapp', 'pinterest'],
-    followersCount: 84200,
-    monthlyViews: 418400,
+    connectedPlatforms: [],
+    followersCount: 0,
+    monthlyViews: 0,
   },
 ];
 
@@ -374,8 +351,8 @@ export function createInitialPosts(): PostRecord[] {
   return [
     {
       id: 'post-seed-1',
-      accountId: 'acc-main-studio',
-      title: 'كيف تبني نظام نشر يومي لجميع منصاتك في 15 دقيقة فقط',
+      accountId: 'acc-main-workspace',
+      title: 'منشور تجريبي 1 — فيديو تعليمي',
       caption:
         'في هذه الحلقة نشرح منهجية العمل الموحد لتحويل الفكرة الواحدة إلى فيديو يوتيوب، ومقطع ريلز، ومنشور تفاعلي متزامن مع الحفاظ على أعلى جودة.',
       contentType: 'long_video',
@@ -437,8 +414,8 @@ export function createInitialPosts(): PostRecord[] {
     },
     {
       id: 'post-seed-2',
-      accountId: 'acc-main-studio',
-      title: '3 أسرار تجعل المشاهد يكمل الفيديو للنهاية',
+      accountId: 'acc-main-workspace',
+      title: 'منشور تجريبي 2 — مقطع قصير مجدول',
       caption:
         'الخطاف البصري في أول 3 ثوانٍ هو سر تضاعف المشاهدات في TikTok وInstagram Reels. طبّق هذه القاعدة في الفيديو القادم!',
       contentType: 'short_reel',
@@ -473,8 +450,8 @@ export function createInitialPosts(): PostRecord[] {
     },
     {
       id: 'post-seed-3',
-      accountId: 'acc-main-studio',
-      title: 'خطة المحتوى الأسبوعية في 5 بطاقات مركزة',
+      accountId: 'acc-main-workspace',
+      title: 'منشور تجريبي 3 — بطاقات متسلسلة',
       caption:
         'كيف تحول فكرة رئيسية واحدة إلى جدول متكامل يغطي كل المنصات بدون ضغط أو تكرار ممل.',
       contentType: 'carousel',
@@ -522,8 +499,8 @@ export function createInitialPosts(): PostRecord[] {
     },
     {
       id: 'post-seed-4',
-      accountId: 'acc-main-studio',
-      title: 'ملخص أدوات الذكاء الاصطناعي لصناع المحتوى 2026',
+      accountId: 'acc-main-workspace',
+      title: 'منشور تجريبي 4 — مشاركة رابط مجدول',
       caption:
         'مقال تفاعلي يجمع أفضل الأدوات المجانية والاحترافية لكتابة السكربت وتوليد الصور المصغرة بدقة عالية.',
       linkUrl: 'https://afaq.digital/ai-tools-2026',
@@ -550,8 +527,8 @@ export function createInitialPosts(): PostRecord[] {
     },
     {
       id: 'post-seed-5',
-      accountId: 'acc-academy',
-      title: 'مقدمة مسار احتراف التصميم والمونتاج السريع',
+      accountId: 'acc-main-workspace',
+      title: 'منشور تجريبي 5 — حلقة منشورة',
       caption:
         'الدرس الافتتاحي للدورة الجديدة: كيف تصمم هوية بصرية متماسكة تجعل محتواك معروفاً من النظرة الأولى.',
       contentType: 'long_video',

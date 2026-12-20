@@ -2,19 +2,19 @@ import React, { useMemo, useState } from 'react';
 import { ExternalLink, Globe, MapPin, Send, Settings } from 'lucide-react';
 import { getLinksByPlatformType } from '../../constants/platformLinks';
 import { useApp } from '../../context/appContextStore';
-import { formatCompact, formatPercent, getWebsiteAnalytics } from '../../services/mockData';
+import { formatCompact, formatPercent, resolveWebsiteAnalytics } from '../../services/mockData';
 import { UnifiedInboxView } from '../inbox/UnifiedInboxView';
 import { PlatformChip } from '../ui/BrandIcons';
 import { AreaLineChart, DonutChart } from '../ui/Charts';
 
 export const WebsitesView: React.FC = () => {
-  const { activeAccount, publishOrSchedulePost, navigate, platformLinks } = useApp();
+  const { activeAccount, publishOrSchedulePost, navigate, platformLinks, analyticsDemoEnabled } = useApp();
   const [sub, setSub] = useState<'website' | 'gbp'>('website');
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [sending, setSending] = useState(false);
 
-  const web = useMemo(() => getWebsiteAnalytics(30), []);
+  const web = useMemo(() => resolveWebsiteAnalytics(analyticsDemoEnabled, 30), [analyticsDemoEnabled]);
   const websiteLinks = useMemo(
     () => getLinksByPlatformType(platformLinks, 'website'),
     [platformLinks],
